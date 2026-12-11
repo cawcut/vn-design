@@ -8523,88 +8523,27 @@ async function checkPublic(packDir, m, assets) {
 
 // src/pack/check/structure.ts
 import path20 from "node:path";
-
-// src/pack/version.ts
-var PLATFORM_LABEL = { windows: "Windows", macos: "macOS" };
-var DEFAULT_MIN_VERSION = { windows: "0.6.4.282", macos: "1.7.0" };
-var normalize = (v) => v.trim().replace(/^(\d+(?:\.\d+)*)\s*\((\d+)\)$/, "$1.$2");
-function parseVersion(text) {
-  const t = normalize(text);
-  return /^\d+(\.\d+)*$/.test(t) ? t.split(".").map(Number) : null;
-}
-function compareVersions(a, b) {
-  const parts = (v) => normalize(v).split(".").map((p2) => /^\d+$/.test(p2) ? Number(p2) : -1);
-  const pa = parts(a);
-  const pb = parts(b);
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
-    if (d !== 0) return d;
-  }
-  return 0;
-}
-function readWorkspaceLine(text) {
-  const raw = /\bVN (\d+(?:\.\d+)+(?:\s*\(\d+\))?)/.exec(text)?.[1];
-  const version = raw === void 0 ? void 0 : normalize(raw);
-  const platform = /\bon (windows|macos)\b/i.exec(text)?.[1]?.toLowerCase();
-  return { ...version ? { version } : {}, ...platform ? { platform } : {} };
-}
-function parseVnRuntime(versionOrLine, platform, hostOs) {
-  const line = readWorkspaceLine(versionOrLine);
-  const version = parseVersion(versionOrLine) ? normalize(versionOrLine) : line.version;
-  if (!version) {
-    throw new UsageError("--vn-version must be a version like 0.7.1.304 or the first line of get_workspace");
-  }
-  if (platform !== void 0 && !includes(VN_PLATFORMS, platform)) {
-    throw new UsageError("--platform must be windows or macos");
-  }
-  const chosen = platform ?? line.platform ?? (includes(VN_PLATFORMS, hostOs) ? hostOs : void 0);
-  if (!chosen) throw new UsageError("give --platform windows or macos (VN does not run on this computer's system)");
-  return { version, platform: chosen };
-}
-function isMinVersion(v) {
-  if (!isObject(v)) return false;
-  const keys = Object.keys(v);
-  return keys.length > 0 && keys.every((k) => includes(VN_PLATFORMS, k) && nonEmpty(v[k]));
-}
-function minVersionFor(vn, platform) {
-  const min = isObject(vn) && isObject(vn.min_version) ? vn.min_version[platform] : void 0;
-  return nonEmpty(min) ? min.trim() : void 0;
-}
-function minVersionText(vn) {
-  const parts = VN_PLATFORMS.flatMap((p2) => {
-    const min = minVersionFor(vn, p2);
-    return min ? [`${min} (${PLATFORM_LABEL[p2]})`] : [];
-  });
-  return parts.length ? parts.join(" / ") : "?";
-}
-function vnVersionWarning(vn, run4) {
-  const min = minVersionFor(vn, run4.platform);
-  if (min === void 0) {
-    return `the pack names no oldest VN for ${run4.platform}: VN ${run4.version} is not compared`;
-  }
-  if (!parseVersion(run4.version) || !parseVersion(min)) {
-    return `VN ${run4.version} cannot be compared with the pack's oldest VN for ${run4.platform} (${min})`;
-  }
-  return compareVersions(run4.version, min) < 0 ? `VN ${run4.version} is older than the oldest this pack is meant for on ${run4.platform} (${min}): some steps may fail or look different; update VN or check each step with preview_frames` : null;
-}
-
-// src/pack/check/structure.ts
 function checkKind(m) {
   const kind = m.kind;
   if (!Array.isArray(kind) || kind.length === 0)
     return [{ rule: "kind.invalid", message: "kind must be a non-empty list" }];
   return kind.filter((k) => !includes(KNOWN_KINDS, k)).map((k) => ({ rule: "kind.unknown", message: `unknown kind: ${String(k)} (known: ${KNOWN_KINDS.join(", ")})` }));
 }
+function minVersionProblems(v) {
+  if (typeof v === "string") return v.trim() === "" ? ["vn.min_version must be filled in"] : [];
+  if (!isObject(v) || Object.keys(v).length === 0) return ["vn.min_version must be filled in"];
+  return Object.entries(v).flatMap(([platform, version]) => {
+    if (!includes(VN_PLATFORMS, platform)) {
+      return [`vn.min_version has an unknown platform: ${platform} (known: ${VN_PLATFORMS.join(", ")})`];
+    }
+    return nonEmpty(version) ? [] : [`vn.min_version.${platform} must be filled in`];
+  });
+}
 function checkVn(m) {
   const vn = m.vn;
   if (!isObject(vn)) return [{ rule: "vn.missing", message: "vn block missing" }];
   const problems = [];
-  if (!isMinVersion(vn.min_version)) {
-    problems.push({
-      rule: "vn.min_version",
-      message: `vn.min_version must be filled in as { "windows": "...", "macos": "..." } (at least one platform, each a version)`
-    });
-  }
+  for (const message of minVersionProblems(vn.min_version)) problems.push({ rule: "vn.min_version", message });
   if (!("verified_on" in vn))
     problems.push({ rule: "vn.verified_on", message: "vn.verified_on missing (use null while untested)" });
   for (const key of VN_LISTS) {
@@ -9276,6 +9215,66 @@ registerCommand("metrics summary", summary);
 
 // src/pack/commands.ts
 import path30 from "node:path";
+
+// src/pack/version.ts
+var PLATFORM_LABEL = { windows: "Windows", macos: "macOS" };
+var DEFAULT_MIN_VERSION = { windows: "0.6.4.282", macos: "1.7.0 (917)" };
+var normalize = (v) => v.trim().replace(/^(\d+(?:\.\d+)*)\s*\((\d+)\)$/, "$1.$2");
+function parseVersion(text) {
+  const t = normalize(text);
+  return /^\d+(\.\d+)*$/.test(t) ? t.split(".").map(Number) : null;
+}
+function compareVersions(a, b) {
+  const parts = (v) => normalize(v).split(".").map((p2) => /^\d+$/.test(p2) ? Number(p2) : -1);
+  const pa = parts(a);
+  const pb = parts(b);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d !== 0) return d;
+  }
+  return 0;
+}
+function readWorkspaceLine(text) {
+  const raw = /\bVN (\d+(?:\.\d+)+(?:\s*\(\d+\))?)/.exec(text)?.[1];
+  const version = raw === void 0 ? void 0 : normalize(raw);
+  const platform = /\bon (windows|macos)\b/i.exec(text)?.[1]?.toLowerCase();
+  return { ...version ? { version } : {}, ...platform ? { platform } : {} };
+}
+function parseVnRuntime(versionOrLine, platform, hostOs) {
+  const line = readWorkspaceLine(versionOrLine);
+  const version = parseVersion(versionOrLine) ? normalize(versionOrLine) : line.version;
+  if (!version) {
+    throw new UsageError("--vn-version must be a version like 0.7.1.304 or the first line of get_workspace");
+  }
+  if (platform !== void 0 && !includes(VN_PLATFORMS, platform)) {
+    throw new UsageError("--platform must be windows or macos");
+  }
+  const chosen = platform ?? line.platform ?? (includes(VN_PLATFORMS, hostOs) ? hostOs : void 0);
+  if (!chosen) throw new UsageError("give --platform windows or macos (VN does not run on this computer's system)");
+  return { version, platform: chosen };
+}
+function minVersionFor(vn, platform) {
+  const min = isObject(vn) ? vn.min_version : void 0;
+  const text = isObject(min) ? min[platform] : min;
+  return nonEmpty(text) ? text.trim() : void 0;
+}
+function minVersionText(min) {
+  if (nonEmpty(min)) return min.trim();
+  const parts = VN_PLATFORMS.flatMap(
+    (p2) => isObject(min) && nonEmpty(min[p2]) ? [`${PLATFORM_LABEL[p2]} ${min[p2].trim()}`] : []
+  );
+  return parts.length ? parts.join(", ") : "?";
+}
+function vnVersionWarning(vn, run4) {
+  const min = minVersionFor(vn, run4.platform);
+  if (min === void 0) {
+    return `the pack names no oldest VN for ${run4.platform}: VN ${run4.version} is not compared`;
+  }
+  if (!parseVersion(run4.version) || !parseVersion(min)) {
+    return `VN ${run4.version} cannot be compared with the pack's oldest VN for ${run4.platform} (${min})`;
+  }
+  return compareVersions(run4.version, min) < 0 ? `VN ${run4.version} is older than the oldest this pack is meant for on ${run4.platform} (${min}): some steps may fail or look different; update VN or check each step with preview_frames` : null;
+}
 
 // src/pack/brief.ts
 var TOKEN_GROUPS2 = ["colors", "fonts", "type_scale", "spacing"];

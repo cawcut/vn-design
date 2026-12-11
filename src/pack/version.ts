@@ -12,7 +12,7 @@ export interface VnRuntime {
 const PLATFORM_LABEL: Record<VnPlatform, string> = { windows: "Windows", macos: "macOS" };
 
 /** The oldest VN a new pack is meant for, on each platform (the pack's owner may raise it). */
-export const DEFAULT_MIN_VERSION: Record<VnPlatform, string> = { windows: "0.6.4.282", macos: "1.7.0" };
+export const DEFAULT_MIN_VERSION: Record<VnPlatform, string> = { windows: "0.6.4.282", macos: "1.7.0 (917)" };
 
 /** The build number VN for macOS writes in brackets ("1.7.0 (289)") is the last part of the version, like "1.7.0.289" on Windows. */
 const normalize = (v: string) => v.trim().replace(/^(\d+(?:\.\d+)*)\s*\((\d+)\)$/, "$1.$2");
@@ -64,26 +64,20 @@ export function parseVnRuntime(versionOrLine: string, platform: string | undefin
   return { version, platform: chosen as VnPlatform };
 }
 
-/** Whether `vn.min_version` is an object of at least one known platform, each with a version in it. */
-export function isMinVersion(v: unknown): boolean {
-  if (!isObject(v)) return false;
-  const keys = Object.keys(v);
-  return keys.length > 0 && keys.every((k) => includes(VN_PLATFORMS, k) && nonEmpty(v[k]));
-}
-
-/** The oldest VN the pack names for a platform (`vn.min_version`), if it names one. */
+/** The oldest VN the pack names for a platform (`vn.min_version`): its version for that platform, or the one text that stands for all. */
 function minVersionFor(vn: unknown, platform: VnPlatform): string | undefined {
-  const min = isObject(vn) && isObject(vn.min_version) ? vn.min_version[platform] : undefined;
-  return nonEmpty(min) ? min.trim() : undefined;
+  const min = isObject(vn) ? vn.min_version : undefined;
+  const text = isObject(min) ? min[platform] : min;
+  return nonEmpty(text) ? text.trim() : undefined;
 }
 
-/** The oldest VN of each platform, as "0.6.4.282 (Windows) / 1.7.0 (macOS)"; "?" when there is none. */
-export function minVersionText(vn: unknown): string {
-  const parts = VN_PLATFORMS.flatMap((p) => {
-    const min = minVersionFor(vn, p);
-    return min ? [`${min} (${PLATFORM_LABEL[p]})`] : [];
-  });
-  return parts.length ? parts.join(" / ") : "?";
+/** The oldest VN, for a brief: one text, or "Windows 0.6.4.282, macOS 1.7.0 (917)" for an object; "?" when there is none. */
+export function minVersionText(min: unknown): string {
+  if (nonEmpty(min)) return min.trim();
+  const parts = VN_PLATFORMS.flatMap((p) =>
+    isObject(min) && nonEmpty(min[p]) ? [`${PLATFORM_LABEL[p]} ${min[p].trim()}`] : [],
+  );
+  return parts.length ? parts.join(", ") : "?";
 }
 
 /** A warning when the VN in use is older than the pack's oldest for its platform (or cannot be compared); null when it is fine. */

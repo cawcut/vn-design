@@ -80,7 +80,7 @@ describe("initPack", () => {
     const io = memoryIo({ env: { STYLE_PACKS_ROOT: await tmp() } });
     const r = await initPack({ ...base, name: "demo" }, io);
     const manifest = JSON.parse(await readFile(path.join(r.pack, "manifest.json"), "utf8"));
-    expect(manifest.vn.min_version).toEqual({ windows: "0.6.4.282", macos: "1.7.0" });
+    expect(manifest.vn.min_version).toEqual({ windows: "0.6.4.282", macos: "1.7.0 (917)" });
     const c = await checkPack(r.pack, { public: false });
     expect(c.problems).toEqual([
       { rule: "docs.missing", message: "missing doc: style-card.md" },

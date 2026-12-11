@@ -6,7 +6,6 @@ import { main } from "../src/cli/main.js";
 import { loadPack } from "../src/pack/load.js";
 import {
   compareVersions,
-  isMinVersion,
   minVersionText,
   parseVersion,
   parseVnRuntime,
@@ -53,12 +52,11 @@ describe("comparing VN versions", () => {
     expect(readWorkspaceLine("nothing here")).toEqual({});
   });
 
-  it("reads the shape of vn.min_version and prints it for a brief", () => {
-    expect(isMinVersion(vn.min_version)).toBe(true);
-    expect(isMinVersion({ macos: "1.7.0" })).toBe(true);
-    for (const bad of ["0.6.4", {}, { linux: "1" }, { windows: " " }, null]) expect(isMinVersion(bad)).toBe(false);
-    expect(minVersionText(vn)).toBe("0.6.4.282 (Windows) / 1.7.0 (macOS)");
-    expect(minVersionText({ min_version: { macos: "1.7.0" } })).toBe("1.7.0 (macOS)");
+  it("prints vn.min_version for a brief: one text, or a version for each platform", () => {
+    expect(minVersionText(vn.min_version)).toBe("Windows 0.6.4.282, macOS 1.7.0");
+    expect(minVersionText({ macos: "1.7.0 (917)" })).toBe("macOS 1.7.0 (917)");
+    expect(minVersionText("0.6.4")).toBe("0.6.4");
+    expect(minVersionText(undefined)).toBe("?");
     expect(minVersionText({})).toBe("?");
   });
 
@@ -89,6 +87,9 @@ describe("comparing VN versions", () => {
       "VN 0.6.1.200 is older than the oldest this pack is meant for on windows (0.6.4.282)",
     );
     expect(vnVersionWarning(vn, { version: "1.6.9", platform: "macos" })).toContain("(1.7.0)");
+    expect(vnVersionWarning({ min_version: "0.6.4" }, { version: "0.5.0", platform: "windows" })).toContain(
+      "older than",
+    );
     expect(vnVersionWarning({ min_version: { macos: "1.7.0" } }, { version: "0.7.1", platform: "windows" })).toContain(
       "names no oldest VN for windows",
     );

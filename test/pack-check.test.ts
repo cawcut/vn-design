@@ -88,12 +88,21 @@ const cases: Case[] = [
     pack: { manifest: { kind: ["courseware"] } },
   },
   { rule: "vn.missing", message: "vn block missing", pack: { manifest: { vn: undefined } } },
-  ...[" ", "0.6.4", {}, { linux: "1" }, { windows: " " }].map((min_version) => ({
+  {
     rule: "vn.min_version",
-    message:
-      'vn.min_version must be filled in as { "windows": "...", "macos": "..." } (at least one platform, each a version)',
-    pack: { manifest: { vn: vn({ min_version }) } },
-  })),
+    message: "vn.min_version must be filled in",
+    pack: { manifest: { vn: vn({ min_version: {} }) } },
+  },
+  {
+    rule: "vn.min_version",
+    message: "vn.min_version.macos must be filled in",
+    pack: { manifest: { vn: vn({ min_version: { windows: "0.6.4.282", macos: " " } }) } },
+  },
+  {
+    rule: "vn.min_version",
+    message: "vn.min_version has an unknown platform: linux (known: windows, macos)",
+    pack: { manifest: { vn: vn({ min_version: { windows: "0.6.4.282", linux: "1.0" } }) } },
+  },
   {
     rule: "vn.verified_on",
     message: "vn.verified_on missing (use null while untested)",
@@ -169,6 +178,14 @@ const cases: Case[] = [
 ];
 
 describe("checkPack baseline", () => {
+  it("accepts min_version as an object with a version for each platform", async () => {
+    const r = await checkPack(
+      await makePack({ manifest: { vn: vn({ min_version: { windows: "0.6.4.282", macos: "1.7.0 (917)" } }) } }),
+      { public: true },
+    );
+    expect(r.problems).toEqual([]);
+  });
+
   it("valid pack passes, also with --public", async () => {
     const dir = await makePack();
     for (const pub of [false, true]) {

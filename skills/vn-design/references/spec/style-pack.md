@@ -89,7 +89,7 @@ structure in pages; in a video, a page is a shot or a segment.
   "docs": { "style_card": "style-card.md", "prompts": "prompts.md" },
   "source": "source/source.json",
   "vn": {
-    "min_version": { "windows": "0.6.4.282", "macos": "1.7.0" },
+    "min_version": { "windows": "0.6.4.282", "macos": "1.7.0 (917)" },
     "verified_on": null,
     "pro_required": [],
     "credit_steps": [],
@@ -123,11 +123,15 @@ every input it declares.
 
 ### 4.1 The `vn` block
 
-- `min_version`: the oldest VN version the pack is meant for, for each platform: `{ "windows": "0.6.4.282", "macos": "1.7.0" }`.
-  Required: at least one of `windows` and `macos`, each a version. A version is numbers joined by dots; macOS's
-  `1.7.0 (289)` (the build in brackets) means the same as `1.7.0.289`. `pack init` fills in the values above; raise a
-  platform's version when the pack needs a newer VN. A pack that ships SVG with SMIL animation needs
-  `0.7.0.298` on Windows and `1.8.0` on macOS, the versions that play it.
+- `min_version`: the oldest VN version the pack is meant for. Required. VN for Windows (0.6.x) and VN for macOS (1.x)
+  number their versions differently, so give one version for each platform as an object:
+  `{ "windows": "0.6.4.282", "macos": "1.7.0 (917)" }` (the platforms are `windows` and `macos`). A single text such as
+  `"0.6.4"` is still accepted. `pack brief` prints it per platform. In this repository every sample pack uses the object form,
+  and a pack that places SVG items (`add_svg`, an SVG file as an overlay) needs VN for Windows 0.7.0.298 or later and VN for
+  macOS 1.8.0 or later, so those packs say `{ "windows": "0.7.0.298", "macos": "1.8.0" }`; the other packs say
+  `0.6.4.282` and `1.7.0 (917)`. `pack init` fills in the object form for the other packs. A version is numbers joined by
+  dots; the build that macOS writes in brackets counts as the last part (`1.7.0 (917)` is `1.7.0.917`), and `plan --vn-version`
+  compares VN's own version with it and warns when VN is older than the pack's minimum.
 - `verified_on`: `null` until a run is recorded; then the VN version of the last entry
   of `runs` in `verification.json`, whatever its `result` (read the `result` and the
   `not_checked` list before relying on it). It is kept by hand: `pack check` does not
@@ -414,7 +418,7 @@ marked *public*. Each problem or warning is reported with its rule id and a mess
 | `kind.unknown` | `kind` contains an unknown kind |
 | `kind.folder_missing` | `pages/` (courseware) or `selection/` (clip-slicing) is missing |
 | `vn.missing` | there is no `vn` block |
-| `vn.min_version` | `vn.min_version` is not an object of `windows` and/or `macos`, or a version in it is empty |
+| `vn.min_version` | `vn.min_version` is empty, or an object with a platform other than `windows` and `macos`, or with an empty version |
 | `vn.verified_on` | `vn.verified_on` is absent (use `null` while untested) |
 | `vn.list` | `pro_required`, `credit_steps` or `uploads_user_media` is not a list |
 | `vn.pro_fallback` | a `pro_required` entry lacks `resource`, `kind` or `free_fallback`, or has no fallback and no `note` |
