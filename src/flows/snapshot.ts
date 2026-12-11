@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { readJson, readText } from "../pack/files.js";
-import { type Inputs, isMediaInput, type LoadedPack } from "../pack/load.js";
+import { type Inputs, isFileInput, type LoadedPack } from "../pack/load.js";
 import { isObject } from "../pack/types.js";
 import type { Facts, Sequence, Stage } from "../sequence/types.js";
 import { buildSequence } from "./index.js";
@@ -35,7 +35,7 @@ const serialize = (seq: Sequence) => `${JSON.stringify(seq, null, 2)}\n`;
 
 async function exampleInputs(pack: LoadedPack): Promise<Inputs> {
   const raw = await readExample(pack, "inputs.json");
-  const media = new Set(pack.inputs.filter(isMediaInput).map((i) => i.id));
+  const media = new Set(pack.inputs.filter(isFileInput).map((i) => i.id));
   const inputs: Inputs = {};
   for (const [k, v] of Object.entries(isObject(raw) ? raw : {})) {
     const place = (x: string) =>

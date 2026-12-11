@@ -7,6 +7,7 @@ import { type MediaSpecs, probe } from "../media/ffprobe.js";
 import { platformInfo } from "../platform/index.js";
 import { exists } from "./files.js";
 import { type Json, KNOWN_KINDS, type PackKind, SPEC_VERSION } from "./types.js";
+import { DEFAULT_MIN_VERSION } from "./version.js";
 
 const CORE_FOLDERS = ["00-style-board", "source", "tokens", "reusable", "example"];
 const KIND_FOLDERS: Record<PackKind, string[]> = {
@@ -93,7 +94,13 @@ function manifest(name: string, kinds: string[], cawcut: boolean, date: string):
     summary: "",
     docs,
     source: "source/source.json",
-    vn: { min_version: "", verified_on: null, pro_required: [], credit_steps: [], uploads_user_media: [] },
+    vn: {
+      min_version: DEFAULT_MIN_VERSION,
+      verified_on: null,
+      pro_required: [],
+      credit_steps: [],
+      uploads_user_media: [],
+    },
     inputs: [],
     cawcut: { enabled: cawcut, references: [] },
     rights_legend: {

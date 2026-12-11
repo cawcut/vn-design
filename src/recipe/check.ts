@@ -261,12 +261,15 @@ export function placeholderCount(input: PackInput): number {
   return Math.max(1, Math.min(wanted, most));
 }
 
+/** The stand-in value of a non-media input in a dry run, for the types whose value has a form. */
+const PLACEHOLDERS: Record<string, string> = { json: "planned.json", colour: "#000000" };
+
 /** Inputs with placeholder values for a dry run: every declared input, or only the required ones. */
 export function placeholderInputs(pack: LoadedPack, opts: { optional: boolean } = { optional: true }): Inputs {
   const out: Inputs = {};
   for (const input of pack.inputs) {
     if (input.optional && !opts.optional) continue;
-    const one = isMediaInput(input) ? "planned.png" : "planned";
+    const one = isMediaInput(input) ? "planned.png" : (PLACEHOLDERS[input.type] ?? "planned");
     out[input.id] = isListInput(input) ? Array.from({ length: placeholderCount(input) }, () => one) : one;
   }
   return out;

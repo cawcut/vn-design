@@ -1,4 +1,5 @@
 import { readdir } from "node:fs/promises";
+import { compareVersions } from "../pack/version.js";
 import type { ToolInfo } from "./mcp.js";
 
 /** What the public repository may know about VN's tools: names and parameter names, no descriptions. */
@@ -48,17 +49,6 @@ export function diffCapabilities(before: Capabilities, after: Capabilities): Cap
     removed: [...was.keys()].filter((n) => !now.has(n)).sort(),
     changed,
   };
-}
-
-/** Compare dotted versions number by number; a part that is not a number sorts first. */
-function compareVersions(a: string, b: string): number {
-  const pa = a.split(".").map((p) => (/^\d+$/.test(p) ? Number(p) : -1));
-  const pb = b.split(".").map((p) => (/^\d+$/.test(p) ? Number(p) : -1));
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
-    if (d !== 0) return d;
-  }
-  return 0;
 }
 
 /** The newest capability file of a platform in a folder, other than `exclude`, as a file name; null when there is none. */

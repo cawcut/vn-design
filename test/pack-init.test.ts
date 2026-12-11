@@ -79,11 +79,12 @@ describe("initPack", () => {
   it("init then check reports exactly the expected gaps", async () => {
     const io = memoryIo({ env: { STYLE_PACKS_ROOT: await tmp() } });
     const r = await initPack({ ...base, name: "demo" }, io);
+    const manifest = JSON.parse(await readFile(path.join(r.pack, "manifest.json"), "utf8"));
+    expect(manifest.vn.min_version).toEqual({ windows: "0.6.4.282", macos: "1.7.0" });
     const c = await checkPack(r.pack, { public: false });
     expect(c.problems).toEqual([
       { rule: "docs.missing", message: "missing doc: style-card.md" },
       { rule: "docs.missing", message: "missing doc: prompts.md" },
-      { rule: "vn.min_version", message: "vn.min_version must be filled in" },
       { rule: "checklist.invalid", message: "checklist.json: needs 8-12 items, found 0" },
     ]);
   });
@@ -131,12 +132,7 @@ describe("initPack", () => {
     const r = await initPack({ ...base, name }, io);
     expect(path.basename(r.pack)).toBe(name);
     const c = await checkPack(r.pack, { public: false });
-    expect(c.problems.map((p) => p.rule)).toEqual([
-      "docs.missing",
-      "docs.missing",
-      "vn.min_version",
-      "checklist.invalid",
-    ]);
+    expect(c.problems.map((p) => p.rule)).toEqual(["docs.missing", "docs.missing", "checklist.invalid"]);
   });
 });
 

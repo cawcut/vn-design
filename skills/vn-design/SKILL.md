@@ -33,7 +33,8 @@ Exit code 0 is success, 1 a failed check, 2 a usage or input error.
 
 1. Run `vn-design doctor`. Fix failures; mention warnings.
 2. Call VN's `get_workspace`. If the VN MCP server does not answer, tell the user
-   to open VN Desktop and turn on its MCP server; do not guess or retry in a loop.
+   to open VN Desktop and turn on its MCP server; do not guess or retry in a loop. Keep the first line of
+   its answer ("VN 0.7.1.304 on windows, ..."): `vn-design plan` takes it as `--vn-version`.
 3. Read `references/vn-constraints.md` once.
 
 ## Finding packs
@@ -47,7 +48,8 @@ Read the brief, not the whole style card, unless you need a detail.
 
 Before any production: collect the inputs, run `vn-design plan <pack> --inputs <file>` (with no pack, write the same
 plan yourself, see `references/create.md`), and show the user the number of VN calls, where you will stop for them,
-what costs credits and what uploads their media. Start only after they agree.
+what costs credits and what uploads their media. Pass `--vn-version "<first line of get_workspace>"` so that the plan
+warns when VN is older than the pack's `vn.min_version`; tell the user about that warning. Start only after they agree.
 That one go-ahead covers every upload the plan lists, so do not ask about those
 again while you run; credits are still quoted per call.
 

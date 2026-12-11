@@ -5,12 +5,14 @@ import { exists } from "../pack/files.js";
 import {
   type Inputs,
   type InputValue,
+  isFileInput,
   isListInput,
   isMediaInput,
   type LoadedPack,
   type PackInput,
 } from "../pack/load.js";
 import { isObject, type Json } from "../pack/types.js";
+import { type VnRuntime, vnVersionWarning } from "../pack/version.js";
 import { placeholderCount, placeholderInputs } from "../recipe/check.js";
 import {
   blockCallsOf,
@@ -22,6 +24,7 @@ import {
   simulateFacts,
 } from "../recipe/engine.js";
 import type { Facts, Mode, Stage } from "../sequence/types.js";
+import { isHex } from "../util/colour.js";
 
 const MEDIA_CHECKS = ["aspect", "minPixels", "minSec", "maxSec"];
 /** Stages of a normal production, in order (replace is only for swapping media later). */
@@ -127,7 +130,7 @@ async function checkInput(
       problems.push(`${input.id}: ${values.length} files, at most ${c.maxCount}`);
     }
   }
-  if (isMediaInput(input)) {
+  if (isFileInput(input)) {
     for (const v of new Set(values)) {
       const shape = pathShapeProblem(v);
       if (shape) {
@@ -141,7 +144,9 @@ async function checkInput(
         problems.push(`${input.id}: format ${ext} is not one of ${c.formats.join(", ")}`);
       }
     }
-    const media = MEDIA_CHECKS.filter((k) => c[k] !== undefined).map((k) => `${k} ${String(c[k])}`);
+    const media = isMediaInput(input)
+      ? MEDIA_CHECKS.filter((k) => c[k] !== undefined).map((k) => `${k} ${String(c[k])}`)
+      : [];
     if (input.type === "image" && crops) {
       media.push("rotation 0 (a turned phone photo cannot be cropped: ask for an upright copy)");
     }
@@ -151,6 +156,7 @@ async function checkInput(
     const each = Array.isArray(c.maxCharsEach) ? c.maxCharsEach : [];
     values.forEach((v, i) => {
       const at = list ? `${input.id}[${i}]` : input.id;
+      if (input.type === "colour" && !isHex(v, true)) problems.push(`${at}: not a colour (#RRGGBB): ${String(v)}`);
       const chars = [...String(v)].length;
       const max = typeof each[i] === "number" ? each[i] : c.maxChars;
       if (typeof max === "number" && chars > max) problems.push(`${at}: ${chars} characters, at most ${max}`);
@@ -175,6 +181,8 @@ export async function planProduction(opts: {
    * its revision and the item ids are left out: a plan is made before there is a project, and simulates them itself.
    */
   facts?: Facts | undefined;
+  /** The VN the production runs on (from get_workspace): a version older than the pack's vn.min_version is warned about. */
+  vn?: VnRuntime | undefined;
 }): Promise<Plan> {
   const { pack, inputs } = opts;
   const mode = opts.mode ?? "per-clip";
@@ -205,6 +213,8 @@ export async function planProduction(opts: {
 
   // A list input without files makes the dry run use placeholders, so the step counts are only an estimate.
   const warnings = [CAPABILITY_WARNING];
+  const versionWarning = opts.vn ? vnVersionWarning(pack.vn, opts.vn) : null;
+  if (versionWarning) warnings.push(versionWarning);
   // The pages are not known before explain pages: the dry run assumes the pack's usual three, or as many as the longest
   // list of files given (a picture for each page), so that the files are not counted against too few pages.
   const longestList = Math.max(0, ...Object.values(usable).map((v) => (Array.isArray(v) ? v.length : 0)));

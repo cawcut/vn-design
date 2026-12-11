@@ -14,7 +14,13 @@ export function baseManifest(): Json {
     summary: "A minimal valid pack used by tests.",
     docs: { style_card: "style-card.md", prompts: "prompts.md" },
     source: "source/source.json",
-    vn: { min_version: "0.6.4", verified_on: null, pro_required: [], credit_steps: [], uploads_user_media: [] },
+    vn: {
+      min_version: { windows: "0.6.4.282", macos: "1.7.0" },
+      verified_on: null,
+      pro_required: [],
+      credit_steps: [],
+      uploads_user_media: [],
+    },
     inputs: [{ id: "title", role: "title", type: "text", count: 1 }],
     cawcut: { enabled: false, references: [] },
     assets: [

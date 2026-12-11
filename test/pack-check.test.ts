@@ -88,11 +88,12 @@ const cases: Case[] = [
     pack: { manifest: { kind: ["courseware"] } },
   },
   { rule: "vn.missing", message: "vn block missing", pack: { manifest: { vn: undefined } } },
-  {
+  ...[" ", "0.6.4", {}, { linux: "1" }, { windows: " " }].map((min_version) => ({
     rule: "vn.min_version",
-    message: "vn.min_version must be filled in",
-    pack: { manifest: { vn: vn({ min_version: " " }) } },
-  },
+    message:
+      'vn.min_version must be filled in as { "windows": "...", "macos": "..." } (at least one platform, each a version)',
+    pack: { manifest: { vn: vn({ min_version }) } },
+  })),
   {
     rule: "vn.verified_on",
     message: "vn.verified_on missing (use null while untested)",

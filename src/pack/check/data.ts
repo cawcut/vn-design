@@ -1,8 +1,7 @@
 import path from "node:path";
 import { exists, listFiles, readJson, readText } from "../files.js";
 import { applyTheme, hasRecipe, THEME_ID } from "../load.js";
-import { normalizeAssetPath } from "../manifest.js";
-import { isObject, type Json, type Problem, type RuleId } from "../types.js";
+import { includes, isObject, type Json, nonEmpty, type Problem, type RuleId, VN_PLATFORMS } from "../types.js";
 
 const CONSTRAINT_KEYS = [
   "maxChars",
@@ -19,7 +18,6 @@ const CONSTRAINT_KEYS = [
 export const TOKEN_GROUPS = ["colors", "fonts", "type_scale", "spacing", "aspect"] as const;
 const TOKEN_SOURCES = ["measured", "seen", "inferred", "chosen", "unknown"] as const;
 const FEASIBILITY_STATUS = ["supported", "approximate", "impossible", "untested"] as const;
-const VERIFICATION_PLATFORMS = ["windows", "macos"] as const;
 const VERIFICATION_RESULTS = ["pass", "partial", "fail"] as const;
 const CHECKLIST_MIN = 8;
 const CHECKLIST_MAX = 12;
@@ -34,8 +32,6 @@ const MIN_MAX: [string, string][] = [
 const NOT_JSON = "missing or not valid JSON";
 
 const p = (rule: RuleId, message: string): Problem => ({ rule, message });
-const includes = (list: readonly string[], v: unknown) => typeof v === "string" && list.includes(v);
-const nonEmpty = (v: unknown) => typeof v === "string" && v.trim() !== "";
 
 function constraintProblems(c: unknown): string[] {
   if (c === undefined) return [];
@@ -253,7 +249,7 @@ function checkVerification(present: boolean, data: unknown): Problem[] {
     isObject(run) &&
     typeof run.date === "string" &&
     /^\d{4}-\d{2}-\d{2}$/.test(run.date) &&
-    includes(VERIFICATION_PLATFORMS, run.platform) &&
+    includes(VN_PLATFORMS, run.platform) &&
     nonEmpty(run.vn_version) &&
     Array.isArray(run.checked) &&
     Array.isArray(run.not_checked) &&
@@ -386,40 +382,4 @@ export async function checkDataFiles(packDir: string, m: Json): Promise<{ proble
     warnings.push(...coverage.gaps);
   }
   return { problems, warnings };
-}
-
-/** Public packs: every reusable asset names where it came from and under which license. */
-export function checkAssetOrigin(assets: Json[]): Problem[] {
-  return assets
-    .filter((a) => a.rights === "reusable" && !(nonEmpty(a.origin) && nonEmpty(a.license)))
-    .map((a) => p("public.asset_origin", `reusable asset without origin and license: ${String(a.path)}`));
-}
-
-/** Folders whose files ship with a public pack, and the data files in them that are not media. */
-const SHIPPED_DIRS = ["reusable", "example"];
-/** vn-design's own data files in shipped folders: they are not media and need no license entry. */
-const DATA_FILES = [
-  /^reusable\/vn-presets\.json$/,
-  /^example\/inputs\.json$/,
-  /^example\/([a-z0-9-]+\/)?(facts|sequence)\.[a-z]+\.json$/,
-  /^example\/[a-z0-9-]+\/inputs\.json$/,
-];
-
-/** Public packs: every shipped media file is listed in assets, so it carries origin and license. */
-export async function checkUnlistedFiles(packDir: string, assets: Json[]): Promise<Problem[]> {
-  const listed = new Set(
-    assets
-      .map((a) => (typeof a.path === "string" ? normalizeAssetPath(a.path) : null))
-      .filter((x): x is string => x !== null),
-  );
-  const out: Problem[] = [];
-  for (const dir of SHIPPED_DIRS) {
-    for (const f of await listFiles(path.join(packDir, dir))) {
-      const rel = `${dir}/${f.rel}`;
-      if (!DATA_FILES.some((re) => re.test(rel)) && !listed.has(rel)) {
-        out.push(p("public.asset_unlisted", `file not listed in assets (needs origin and license): ${rel}`));
-      }
-    }
-  }
-  return out.sort((a, b) => a.message.localeCompare(b.message));
 }

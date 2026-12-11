@@ -3,6 +3,7 @@ import { parseCommandArgs } from "../cli/args.js";
 import { UsageError } from "../cli/errors.js";
 import { type Command, registerCommand } from "../cli/main.js";
 import { readJson, writeFileEnsured } from "../pack/files.js";
+import { readWorkspaceLine } from "../pack/version.js";
 import { platformInfo } from "../platform/index.js";
 import { McpClient, textOf } from "./mcp.js";
 import { type Capabilities, capabilitiesOf, diffCapabilities, latestCapabilityFile } from "./snapshot.js";
@@ -48,11 +49,9 @@ const snapshotTools: Command = async (args, io) => {
   await writeJson(path.join(out, "tools.json"), { tools }, token);
   await writeJson(path.join(out, "guides", "index.json"), guide, token);
 
-  const platform =
-    (values.platform as string | undefined) ??
-    /\bon (windows|macos)\b/i.exec(workspace)?.[1]?.toLowerCase() ??
-    platformInfo(io).os;
-  const vnVersion = /\bVN (\d+(?:\.\d+)+)/.exec(workspace)?.[1] ?? "unknown";
+  const line = readWorkspaceLine(workspace);
+  const platform = (values.platform as string | undefined) ?? line.platform ?? platformInfo(io).os;
+  const vnVersion = line.version ?? "unknown";
   const result: Record<string, unknown> = { out, tools: tools.length, platform, vnVersion };
   const lines = [`wrote the snapshot of ${tools.length} tools to ${out}`];
 

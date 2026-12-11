@@ -8,6 +8,12 @@ export type PackKind = (typeof KNOWN_KINDS)[number];
 /** Folders a kind needs besides the core ones. */
 export const KIND_DIRS: Partial<Record<PackKind, string>> = { courseware: "pages", "clip-slicing": "selection" };
 export const RIGHTS = ["reference-only", "reusable"] as const;
+/** Input types whose values are media file paths. */
+export const MEDIA_INPUT_TYPES = ["image", "video", "audio", "subtitles"] as const;
+/** Every input type a manifest may declare: text, a colour (#RRGGBB), a JSON file and the media files. */
+export const INPUT_TYPES = ["text", "colour", "json", ...MEDIA_INPUT_TYPES] as const;
+/** The platforms a pack names an oldest VN version for (`vn.min_version`). */
+export const VN_PLATFORMS = ["windows", "macos"] as const;
 export const VN_LISTS = ["pro_required", "credit_steps", "uploads_user_media"] as const;
 export const REQUIRED_DOCS = ["README.md", "style-card.md", "prompts.md", "manifest.json", "source/source.json"];
 
@@ -35,6 +41,7 @@ export type RuleId =
   | "vn.list"
   | "inputs.not_list"
   | "inputs.item"
+  | "inputs.type"
   | "cawcut.enabled"
   | "cawcut.references"
   | "tokens.folder_missing"
@@ -54,8 +61,6 @@ export type RuleId =
   | "coverage.invalid"
   | "coverage.gaps"
   | "svg.audit"
-  | "public.asset_origin"
-  | "public.asset_unlisted"
   | "build.invalid"
   | "rules.invalid"
   | "public.reference_only"
@@ -64,6 +69,8 @@ export type RuleId =
   | "public.cawcut_ref_private_id"
   | "public.local_json"
   | "public.signed_url"
+  | "public.user_path"
+  | "public.non_english"
   | "public.source_path";
 
 export interface Problem {
@@ -93,3 +100,8 @@ export interface CheckResult {
 export function isObject(v: unknown): v is Json {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
+
+/** Whether `v` is one of the strings in `list`. */
+export const includes = (list: readonly string[], v: unknown): v is string => typeof v === "string" && list.includes(v);
+/** Whether `v` is a string with something in it. */
+export const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";

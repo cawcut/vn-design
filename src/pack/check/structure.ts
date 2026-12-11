@@ -1,13 +1,24 @@
 import path from "node:path";
 import { isDir } from "../files.js";
-import { isObject, type Json, KIND_DIRS, KNOWN_KINDS, type PackKind, type Problem, VN_LISTS } from "../types.js";
+import {
+  INPUT_TYPES,
+  includes,
+  isObject,
+  type Json,
+  KIND_DIRS,
+  KNOWN_KINDS,
+  type PackKind,
+  type Problem,
+  VN_LISTS,
+} from "../types.js";
+import { isMinVersion } from "../version.js";
 
 function checkKind(m: Json): Problem[] {
   const kind = m.kind;
   if (!Array.isArray(kind) || kind.length === 0)
     return [{ rule: "kind.invalid", message: "kind must be a non-empty list" }];
   return kind
-    .filter((k) => !(KNOWN_KINDS as readonly unknown[]).includes(k))
+    .filter((k) => !includes(KNOWN_KINDS, k))
     .map((k) => ({ rule: "kind.unknown", message: `unknown kind: ${String(k)} (known: ${KNOWN_KINDS.join(", ")})` }));
 }
 
@@ -15,8 +26,11 @@ function checkVn(m: Json): Problem[] {
   const vn = m.vn;
   if (!isObject(vn)) return [{ rule: "vn.missing", message: "vn block missing" }];
   const problems: Problem[] = [];
-  if (typeof vn.min_version !== "string" || vn.min_version.trim() === "") {
-    problems.push({ rule: "vn.min_version", message: "vn.min_version must be filled in" });
+  if (!isMinVersion(vn.min_version)) {
+    problems.push({
+      rule: "vn.min_version",
+      message: `vn.min_version must be filled in as { "windows": "...", "macos": "..." } (at least one platform, each a version)`,
+    });
   }
   if (!("verified_on" in vn))
     problems.push({ rule: "vn.verified_on", message: "vn.verified_on missing (use null while untested)" });
@@ -38,6 +52,21 @@ function checkInputs(m: Json): Problem[] {
     isObject(item) && ["id", "role", "type"].every((k) => item[k])
       ? []
       : [{ rule: "inputs.item" as const, message: `inputs[${i}] needs id, role and type` }],
+  );
+}
+
+/** Warnings on input types the spec does not know (a misspelt type would be read as text). */
+export function checkInputTypes(m: Json): Problem[] {
+  const inputs = Array.isArray(m.inputs) ? m.inputs : [];
+  return inputs.flatMap((item, i): Problem[] =>
+    isObject(item) && item.type && !includes(INPUT_TYPES, item.type)
+      ? [
+          {
+            rule: "inputs.type",
+            message: `inputs[${i}].type: unknown type ${String(item.type)} (known: ${INPUT_TYPES.join(", ")}); it is read as text`,
+          },
+        ]
+      : [],
   );
 }
 
