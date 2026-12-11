@@ -32,6 +32,7 @@ class Action:
     dur_scale: str | None = None  # "sqrt_rise": the default duration follows the obstacle height (a fall takes sqrt(2h/g)), from `ref_rise`
     rise_range: tuple[float, float] | None = None   # obstacle heights (body heights) this action was checked for (tools/sweep_heights.py)
     alt_of: str | None = None     # this is the front / back view of that side-view action (a rear or front camera swaps it in)
+    hold: str | None = None       # a prop the figure holds in its near hand during this action ("cup"); a segment can set its own `hold`
 
 
 class Library:
@@ -96,7 +97,7 @@ class Library:
             keys = tuple((round(1 - t, 4), p) for t, p in reversed(src.keys))
             return Action(name, view, "seq", keys, a.get("dur", src.default_sec), None, False, src.chair_pose,
                           grab=src.grab, floor=src.floor, elev_after=src.elev_after, ref_rise=src.ref_rise, x_prof=src.x_prof,
-                          unwrap=src.unwrap, alt_of=src.alt_of, dur_scale=src.dur_scale, rise_range=src.rise_range, auto=src.auto)
+                          unwrap=src.unwrap, alt_of=src.alt_of, dur_scale=src.dur_scale, rise_range=src.rise_range, auto=src.auto, hold=a.get("hold", src.hold))
         kind = a["kind"]
         if kind == "loop-mirror":
             half = [self.pose(k, view) for k in a["keys"]]
@@ -116,7 +117,7 @@ class Library:
         return Action(name, view, kind, keys, sec, rng, bool(a.get("travel")), chair, a.get("stride_of"),  # type: ignore[arg-type]
                       grab=a.get("grab"), floor=a.get("floor", "keep"), elev_after=a.get("elev_after", "keep"), ref_rise=float(a.get("ref_rise", 0.0)),
                       x_prof=tuple((float(u), float(f)) for u, f in a["x_prof"]) if "x_prof" in a else None, unwrap=bool(a.get("unwrap")),
-                      dur_scale=a.get("dur_scale"), rise_range=tuple(a["rise_range"]) if "rise_range" in a else None, alt_of=a.get("alt_of"), auto=a.get("auto"))
+                      dur_scale=a.get("dur_scale"), rise_range=tuple(a["rise_range"]) if "rise_range" in a else None, alt_of=a.get("alt_of"), auto=a.get("auto"), hold=a.get("hold"))
 
 
 ANGLE_IDX = tuple(i for i, f in enumerate(FIELDS) if f not in ("hx", "air", "air_r", "len_p", "len_q"))

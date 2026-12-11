@@ -99,8 +99,9 @@ extra structures, onlookers, obstacle position or height changing, hand passing 
 - **Skeleton version** `out-skeleton/reference.mp4` (`--style skeleton`): white skeleton on black, with only the action, blocking and camera and no colour-block look. If the model picks up the dark-blue background, the red top or the small dots into the finished video, switch to this version.
 - **Per shot**: when every shot is >= 2 seconds and you want to generate them one by one, use `out/shots/shot_NN.mp4` + `shot_NN.md`, and for models that need first/last-frame constraints also attach `shot_NN_first.png` / `shot_NN_last.png`; `index.md` marks shots that are too short.
 - **Per chunk**: when the duration is over the model's limit, use `out/chunks/chunk_NN.mp4` + `chunk_NN.md` and generate each chunk separately.
+- **Outline version** `out-outline/reference.mp4` (`--style outline`): white background, thin black outlines, light flat fills; the figure is a curly-haired character in a blue T-shirt, brown trousers and white sports shoes. Use it for a finished video in the explainer / cross-section illustration look, or when the model handles the dark-blue background badly; the actions, positions and cameras are the same as in the colour version.
 
-(All of the `out/` and `out-skeleton/` folders above are generated, not shipped: create them with `python3 -m engine.build my-timeline.json out/ --video`, or `python3 -m engine.build my-timeline.json out-skeleton/ --style skeleton --video` for the skeleton version; chunks come with `--max-seg`, see flow.md.)
+(All of the `out/`, `out-skeleton/` and `out-outline/` folders above are generated, not shipped: create them with `python3 -m engine.build my-timeline.json out/ --video`, or `python3 -m engine.build my-timeline.json out-skeleton/ --style skeleton --video` for the skeleton version; chunks come with `--max-seg`, see flow.md.)
 
 ## How to verify (a must the first time)
 1. Use this pack's `example/demo/reference.mp4` (walk, run, sit down, stand up) to generate a 4-6 second clip, doing only the walk and run segments at first.

@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from .library import Library
-from .rig import BODY_H, doc, figure_svg, load_tokens, place
+from .rig import BODY_H, doc, figure_svg, inkify, load_tokens, place
 
 PX = 90.0                     # map px per body height (plan and elevation share it, so x lines up)
 MARGIN = 60.0
@@ -162,8 +162,9 @@ def plan_inner(venue: dict[str, Any], route_marks: bool = True, tok: dict[str, A
     order = sorted(venue["facilities"], key=lambda f: (f["type"] == "zone", f.get("h", 0)))
     items = "".join(_plan_item(f, pal) for f in reversed(order) if f["type"] == "zone") \
         + "".join(_plan_item(f, pal) for f in order if f["type"] != "zone")
+    plan_w = (tok or {}).get("ink", {}).get("plan")                 # outline style: ink width in plan px
     if not route_marks:
-        return pad + items
+        return inkify(pad + items, tok or {}, plan_w)
     r = venue["route"]
     ly = r["lane_y"]
     x0, y0 = _mp(r["start_x"], ly)
@@ -176,7 +177,7 @@ def plan_inner(venue: dict[str, Any], route_marks: bool = True, tok: dict[str, A
     dots = "".join(
         f'<circle cx="{_mp(s["x"], ly)[0]:.1f}" cy="{y0:.1f}" r="13" fill="{STATION_COLORS[s["kind"]]}" stroke="#F4FAFF" stroke-width="3"/>'
         for s in venue.get("stations", []))
-    return pad + items + route + dots
+    return inkify(pad + items, tok or {}, plan_w) + route + dots
 
 
 def plan_svg(venue: dict[str, Any], cameras: list[dict[str, Any]] | None = None) -> str:

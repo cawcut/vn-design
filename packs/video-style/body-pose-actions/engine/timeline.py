@@ -5,7 +5,7 @@ the number of cycles follows from the distance, the cadence from duration / cycl
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from .library import Action, Library, blend, progress, sample
@@ -42,6 +42,7 @@ class Seg:
     w1: float = 0.0
     u0: float = 0.0        # the part of the action this segment shows (cut on the action: wide, then close-up, of the same move)
     u1: float = 1.0
+    hold: str | None = None   # prop in the near hand during this segment (the segment's own `hold`, else the action's)
 
     @property
     def end(self) -> float:
@@ -194,7 +195,8 @@ def resolve(tl: dict[str, Any], lib: Library) -> Resolved:
         warns += list(s.get("_warns", ()))
         segs.append(Seg(i, s["action"], act.view, t, dur, new_sign, x0, x1, cycles, cyc_sec, blend_s, tuple(warns), sc0, sc1, s.get("touch"),
                         float(s.get("elev", 0.0)), float(s.get("rise", 0.0)), s.get("_grab"), str(s.get("obstacle", "")),
-                        float(s.get("_w0", 0.0)), float(s.get("_w1", 0.0)), float(pu0), float(pu1)))
+                        float(s.get("_w0", 0.0)), float(s.get("_w1", 0.0)), float(pu0), float(pu1),
+                        s.get("hold", act.hold)))
         t += dur
         x_cur, sign = x1, new_sign
     boxes = tuple(Box(b["id"], b["type"], float(b["x"]), float(b["w"]), float(b["h"]), b.get("name", "")) for b in tl.get("_boxes", ()))
@@ -611,4 +613,7 @@ def frame_at(lib: Library, rs: Resolved, t: float):
         gy = rs.persp["horizon"] + (rs.cc["cam_h"] + (seg.elev if rs.cc["on_floor"] else 0.0) - seg.elev) * BODY_H * sc  # type: ignore[index]
     else:
         gy -= seg.elev * BODY_H * sc                   # the runner stands on a platform: the whole figure is drawn higher
-    return place(pose, seg.view, lib.body, 0.0, 0.0, seg.sign, rise=seg.rise), x, gy, sc, seg
+    pl = place(pose, seg.view, lib.body, 0.0, 0.0, seg.sign, rise=seg.rise)
+    if seg.hold:
+        pl = replace(pl, hold=seg.hold)
+    return pl, x, gy, sc, seg

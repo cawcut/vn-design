@@ -55,7 +55,7 @@ The SVG of one pose: 12-15 elements, about 1.1 KB (measured over 52 key poses, l
 - The hip height need not be written: the engine automatically puts the lowest foot point on the ground line (minus `air`) [meas].
 - `n`/`f` = near / far side (side view); `l`/`r` = left / right of the frame (front view).
 
-## 3. Action vocabulary (32: 15 generic in reusable/, 10 autoshow in scenarios/autoshow/, 7 parkour in scenarios/parkour/)
+## 3. Action vocabulary (35: 15 generic in reusable/, 10 autoshow in scenarios/autoshow/, 7 parkour in scenarios/parkour/, 3 sore-throat-care in scenarios/sore-throat-care/)
 
 | Action | View | Type | Default duration | Key poses | Notes |
 |---|---|---|---|---|---|
@@ -86,11 +86,31 @@ The SVG of one pose: 12-15 elements, about 1.1 KB (measured over 52 key poses, l
 | `roll` | 1.0 s | A tucked forward roll with whole-body rotation 55°...305°, the back against the ground [meas] |
 | `run_front` / `run_back` | cycle 0.7 s | Running head-on towards the camera / back view running away (loop, mirrored), elbows at right angles, knees high, two flight phases; they replace the side-view `run` only in the rear / head-on perspective cameras [meas] |
 
+**Sore-throat scenario (3 actions, side view; `hold` puts a cup in the near hand, see `engine/props.py`)**
+
+| Action | Default duration | Notes |
+|---|---|---|
+| `hold_throat` | 1.6 s | Standing -> the hand rises to the front of the throat (the elbow down) -> the head lowers a little more when swallowing -> hold |
+| `drink` | 1.6 s | Seated with a cup: the cup is brought to the mouth, the head tilts back slightly for a sip, swallows, and the cup goes back onto the lap; the action carries `hold: cup` itself |
+| `sit_decline` | cycle 0.6 s | Seated, the cup in the lap, the other hand raised to the chest with the palm outward and waved from side to side (no / saying nothing); a loop that carries `hold: cup` itself |
+
 Overview picture: [00-style-board/style-board.jpg](00-style-board/style-board.jpg); all key poses of each action: `example/sheets/<action>.png` (auto show actions in `scenarios/autoshow/sheets/`, parkour actions in `scenarios/parkour/sheets/`).
 
 
 ## 3.1 Advanced features, timing and displacement rules, adding a new action
 See [engine/README.md](engine/README.md).
+
+## 5. Three styles (the same skeleton, drawn differently)
+**Before using the pack, ask the user which one they want, and then continue** (no need to ask if they already named one).
+
+| Style | Command | Purpose | How it is drawn |
+|---|---|---|---|
+| **flat** (default) | `--style flat` | To look at, and to lay over footage in VN | Dark-blue background, flat colours, no outlines (the palette in section 1 of this card) |
+| **skeleton** | `--style skeleton` | As a reference video, so the model cannot learn the look | A white skeleton on black, props dark grey |
+| **outline** | `--style outline` | A reference for finished videos in the explainer / cross-section illustration look, or when a white background is wanted | White background, a thin black outline on every shape, light flat fills; each part is drawn as a wider black line first and then the colour, so where parts overlap there is one black line (arm over torso, near leg over far leg, shoe over trouser hem); one pose has 43-45 elements and about 6-6.7 KB (measured over all key poses) (flat: 12-15 elements and about 1.1 KB; measured over all key poses) |
+
+**The outline figure** (a character taken from the reference picture; only the drawing changes, not the skeleton and the times): head: a small round face + clumps of black curly hair (9 clumps from the side, 7 from the front, a ring from behind) + a profile nose, with ears from the front and the back; torso: a blue T-shirt, narrow at the chest (54) and wide at the hem (64); arms: a short sleeve (about 55% of the upper arm, a flat-cut cuff, a little wider than the arm), skin-coloured arms that taper from shoulder to wrist (shoulder 30 -> elbow 26 -> forearm 24 -> wrist 17), a round elbow, a small mitten hand with a thumb; legs: straight brown trousers tapering from thigh 46 -> knee 42 -> ankle 34, a flat-cut hem lifted 12 px above the ankle and lying over the mouth of the shoe, one shade darker on the far side; feet: low white slipper-shaped sports shoes (high at the ankle, low and round at the toe, one thickened black line for the sole; a white oval from the front). Colours: top `#0092ED`, trousers `#865542`, skin `#CC8B5C` (far side `#A86F45`), hair `#1A1A1A`, outline `#111111`; scene: ground and walls grey-green `#D7DAD4`, floors blue-grey `#798590`, earth grey `#C1CACA`, the car and the runway lights pipe green `#8AA745`, the car windows water blue `#74C9F3`. The part sizes are in `outline.shape` and the outline widths in `outline.ink` of `engine/tokens.json`.
+**Not learned**: the slight wobble of the hand-drawn lines in the reference picture; the proportions of the figure (in the reference the head is smaller and the body more natural: the skeleton proportions are shared by the whole pack, and changing them would move the contacts and times of every action); small props such as a phone; the cross-section scene itself (floors, pipes, toilet). **When changing the style, only change `engine/tokens.json` and the drawing functions; do not change `reusable/rig.json` and the pose tables.**
 
 ## 6. VN feasibility (VN MCP 2026-12, verified in temporary projects)
 

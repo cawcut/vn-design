@@ -236,7 +236,7 @@ it. There are 19 sample packs; here are the newest, then one for each kind of vi
 | [`film-chapter-cards`](packs/courseware/film-chapter-cards) | a few titles, each with one short line, optionally music | wide 2.35:1 cards on a grainy light-leak backdrop with scratches, typewriter captions and a cream serif title |
 | [`city-grid-beat`](packs/video-style/city-grid-beat) | a photo, a title, optionally music | one photo cut into a 3x3 grid whose cells appear on the beat |
 | [`bust-face-expressions`](packs/video-style/bust-face-expressions) | a project name (the 15 s timeline is part of the pack) | a flat bust on a plain dark-blue background that tilts its head and changes expression as each of ten pieces of headwear pops in |
-| [`body-pose-actions`](packs/video-style/body-pose-actions) | an optional timeline of actions | a flat full-body figure drawn from joint-angle tables: 32 actions (walk, run, runway catwalk, sit, parkour moves) with camera moves, for pose references; script-driven, its own Python engine |
+| [`body-pose-actions`](packs/video-style/body-pose-actions) | an optional timeline of actions | a full-body figure drawn from joint-angle tables in three styles (flat, skeleton, outline): 35 actions (walk, run, runway catwalk, sit, parkour moves, a cup in the hand) with camera moves, for pose references; script-driven, its own Python engine |
 
 #### Promos and showreels
 

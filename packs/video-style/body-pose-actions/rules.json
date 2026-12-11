@@ -39,6 +39,10 @@
     {
       "id": "R10",
       "text": "The figure carries the motion only: never put a real person, a brand logo or an app screen on it."
+    },
+    {
+      "id": "R11",
+      "text": "Ask the user which style they want (flat, skeleton or outline) before using the pack, unless they named one. The three share the skeleton, actions and positions."
     }
   ]
 }

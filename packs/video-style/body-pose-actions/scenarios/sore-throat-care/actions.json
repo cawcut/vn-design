@@ -1,0 +1,91 @@
+{
+ "actions": {
+  "hold_throat": {
+   "view": "side",
+   "kind": "seq",
+   "dur": 1.6,
+   "keys": [
+    [
+     "stand",
+     0
+    ],
+    [
+     "throat_mid",
+     0.28
+    ],
+    [
+     "throat",
+     0.5
+    ],
+    [
+     "throat_wince",
+     0.76
+    ],
+    [
+     "throat",
+     1
+    ]
+   ],
+   "label": "Hand on the throat",
+   "prompt_en": "Stands side-on: one hand rises to rest on the throat, elbow forward, head bowed slightly with a wince; the head dips a little more as they swallow, looking uncomfortable."
+  },
+  "drink": {
+   "view": "side",
+   "kind": "seq",
+   "dur": 1.6,
+   "hold": "cup",
+   "chair": "sit",
+   "keys": [
+    [
+     "sit",
+     0
+    ],
+    [
+     "sip_up",
+     0.25
+    ],
+    [
+     "sip",
+     0.5
+    ],
+    [
+     "sip_b",
+     0.68
+    ],
+    [
+     "sip",
+     0.82
+    ],
+    [
+     "sit",
+     1
+    ]
+   ],
+   "label": "Drinking from a cup",
+   "prompt_en": "Seated on the chair with a cup of warm water in hand: lifts the cup to the mouth, tips the head back slightly for a sip, swallows, then lowers the cup back to the lap."
+  },
+  "sit_decline": {
+   "view": "side",
+   "kind": "loop",
+   "cycle_sec": 0.6,
+   "cycle_range": [
+    0.4,
+    0.9
+   ],
+   "hold": "cup",
+   "chair": "sit",
+   "keys": [
+    [
+     "decline_a",
+     0
+    ],
+    [
+     "decline_b",
+     0.5
+    ]
+   ],
+   "label": "Seated, waving a hand no",
+   "prompt_en": "Seated, the cup still resting in the lap: the other hand is raised in front of the chest, palm out, swinging side to side to say no, the head swaying slightly."
+  }
+ }
+}
