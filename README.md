@@ -9,7 +9,7 @@
 
 <!-- TODO(DESIGN-01): replace with the three-part hero (agent chat -> VN MCP -> VN timeline with every layer labelled), light and dark versions. Keep the current picture until then. -->
 <p align="center">
-  <img src="docs/assets/readme-hero.webp" alt="VN-Design: AI-made video that stays editable in VN. A dark cinematic picture with light streaks and translucent panels." width="100%">
+  <img src="docs/assets/readme-hero.webp" alt="VN-Design as a conveyor belt: pictures and clips go into a machine labelled VN Design, vertical videos come out, and a robot arm packs them into boxes for TikTok, Instagram and YouTube." width="100%">
 </p>
 
 <p align="center" style="text-align:center">
