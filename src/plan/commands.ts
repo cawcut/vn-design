@@ -30,13 +30,10 @@ const plan: Command = async (args, io) => {
   const pack = await packAt(positionals[0] as string, io, { variant: values.variant, theme: values.theme });
   const { inputs, unused } = await readInputsFile(path.resolve(io.cwd, values.inputs), pack);
   const facts = typeof values.facts === "string" ? await readFacts(path.resolve(io.cwd, values.facts)) : undefined;
-  if (values.platform !== undefined && values["vn-version"] === undefined) {
-    throw new UsageError("--platform goes with --vn-version");
-  }
-  const vn =
-    typeof values["vn-version"] === "string"
-      ? parseVnRuntime(values["vn-version"], values.platform as string | undefined, platformInfo(io).os)
-      : undefined;
+  const vnText = typeof values["vn-version"] === "string" ? values["vn-version"] : undefined;
+  const platform = typeof values.platform === "string" ? values.platform : undefined;
+  if (platform !== undefined && vnText === undefined) throw new UsageError("--platform goes with --vn-version");
+  const vn = vnText === undefined ? undefined : parseVnRuntime(vnText, platform, platformInfo(io).os);
   const p = await planProduction({ pack, inputs, unused, mode, clips, facts, vn });
   return { exit: p.ok ? 0 : 1, result: p, text: planText(p) };
 };

@@ -102,6 +102,7 @@ export function isObject(v: unknown): v is Json {
 }
 
 /** Whether `v` is one of the strings in `list`. */
-export const includes = (list: readonly string[], v: unknown): v is string => typeof v === "string" && list.includes(v);
+export const includes = <T extends string>(list: readonly T[], v: unknown): v is T =>
+  typeof v === "string" && (list as readonly string[]).includes(v);
 /** Whether `v` is a string with something in it. */
 export const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";

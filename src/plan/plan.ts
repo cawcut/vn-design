@@ -213,7 +213,7 @@ export async function planProduction(opts: {
 
   // A list input without files makes the dry run use placeholders, so the step counts are only an estimate.
   const warnings = [CAPABILITY_WARNING];
-  const versionWarning = opts.vn ? vnVersionWarning(pack.vn, opts.vn) : null;
+  const versionWarning = opts.vn ? vnVersionWarning(pack.vn.min_version, opts.vn) : null;
   if (versionWarning) warnings.push(versionWarning);
   // The pages are not known before explain pages: the dry run assumes the pack's usual three, or as many as the longest
   // list of files given (a picture for each page), so that the files are not counted against too few pages.
@@ -233,7 +233,7 @@ export async function planProduction(opts: {
   if (pack.buildInvalid) inputProblems.push(`pack ${pack.name} has an invalid build block (run pack check)`);
   for (const input of pack.inputs) {
     if (isListInput(input) && !input.optional && usable[input.id] === undefined && inputs[input.id] === undefined) {
-      const noun = isMediaInput(input) ? "files" : "values";
+      const noun = isFileInput(input) ? "files" : "values";
       warnings.push(`${input.id}: no ${noun} given yet, step counts assume ${placeholderCount(input)} ${noun}`);
     }
   }

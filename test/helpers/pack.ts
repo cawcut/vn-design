@@ -4,6 +4,11 @@ import path from "node:path";
 
 type Json = Record<string, unknown>;
 
+/** The folder of a sample pack of this repository: packs/<kind>/<name>. */
+export function samplePackDir(kind: string, name: string): string {
+  return path.resolve(import.meta.dirname, "..", "..", "packs", kind, name);
+}
+
 export function baseManifest(): Json {
   return {
     pack: "demo",

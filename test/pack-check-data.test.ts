@@ -174,24 +174,21 @@ const cases: Case[] = [
 ];
 
 describe("what a public pack may contain", () => {
+  /** The rule and the place of each problem a public check finds, without the explaining text. */
   const problemsOf = async (opts: MakePackOptions) =>
     (await checkPack(await makePack(opts), { public: true })).problems.map(
-      (p) => `${p.rule}: ${p.message.split(" (")[0]}`,
+      (p) => `${p.rule} ${/ in ([^:\s]+:\d+)/.exec(p.message)?.[1] ?? p.message}`,
     );
 
   it("flags an absolute user path in a text file, only with --public", async () => {
     const opts = { files: { "example/plan.json": `{"path": "${"/Users"}/someone/Movies/pack/a.svg"}` } };
-    expect(await problemsOf(opts)).toEqual([
-      "public.user_path: absolute user path in example/plan.json:1: use a placeholder or a path inside the pack",
-    ]);
+    expect(await problemsOf(opts)).toEqual(["public.user_path example/plan.json:1"]);
     expect((await checkPack(await makePack(opts), { public: false })).problems).toEqual([]);
   });
 
   it("flags text in another script in a pack that is in English or says nothing, and names the first line", async () => {
     const found = await problemsOf({ files: { "README.md": "# demo\n\nHello\n\u4f60\u597d\n" } });
-    expect(found).toEqual([
-      "public.non_english: non-English text in README.md:4: a pack in English has no other script",
-    ]);
+    expect(found).toEqual(["public.non_english README.md:4"]);
     expect(
       await problemsOf({ files: { "tools/make.py": "# \u0436\u0443\u0440\u043d\u0430\u043b\nprint(1)\n" } }),
     ).toHaveLength(1);

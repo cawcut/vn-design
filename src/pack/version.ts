@@ -1,7 +1,7 @@
 import { UsageError } from "../cli/errors.js";
 import { includes, isObject, nonEmpty, VN_PLATFORMS } from "./types.js";
 
-export type VnPlatform = (typeof VN_PLATFORMS)[number];
+type VnPlatform = (typeof VN_PLATFORMS)[number];
 
 /** The VN a production runs on: its version and the platform it runs on. */
 export interface VnRuntime {
@@ -17,11 +17,8 @@ export const DEFAULT_MIN_VERSION: Record<VnPlatform, string> = { windows: "0.6.4
 /** The build number VN for macOS writes in brackets ("1.7.0 (289)") is the last part of the version, like "1.7.0.289" on Windows. */
 const normalize = (v: string) => v.trim().replace(/^(\d+(?:\.\d+)*)\s*\((\d+)\)$/, "$1.$2");
 
-/** "0.7.1.304" and "1.7.0 (289)" become [0, 7, 1, 304] and [1, 7, 0, 289]; null when the text is not numbers joined by dots. */
-export function parseVersion(text: string): number[] | null {
-  const t = normalize(text);
-  return /^\d+(\.\d+)*$/.test(t) ? t.split(".").map(Number) : null;
-}
+/** Whether the text is numbers joined by dots ("0.7.1.304"), or the same with macOS's build in brackets ("1.7.0 (289)"). */
+export const isVersion = (text: string) => /^\d+(\.\d+)*$/.test(normalize(text));
 
 /** Below zero, zero or above zero: a is older than, the same as or newer than b. Compared number by number; a part that is not a number sorts first. */
 export function compareVersions(a: string, b: string): number {
@@ -46,27 +43,31 @@ export function readWorkspaceLine(text: string): { version?: string; platform?: 
   return { ...(version ? { version } : {}), ...(platform ? { platform: platform as VnPlatform } : {}) };
 }
 
+/** The --platform flag: windows or macos, or undefined when it is not given. */
+export function checkPlatformFlag(value: string | undefined): VnPlatform | undefined {
+  if (value !== undefined && !includes(VN_PLATFORMS, value)) {
+    throw new UsageError(`--platform must be ${VN_PLATFORMS.join(" or ")}`);
+  }
+  return value;
+}
+
 /**
  * The VN a plan is for: `versionOrLine` is a version or the first line of get_workspace. The platform is `platform`
  * if given, else the one in that line, else the host's (when VN runs there).
  */
 export function parseVnRuntime(versionOrLine: string, platform: string | undefined, hostOs: string): VnRuntime {
   const line = readWorkspaceLine(versionOrLine);
-  const version = parseVersion(versionOrLine) ? normalize(versionOrLine) : line.version;
+  const version = isVersion(versionOrLine) ? normalize(versionOrLine) : line.version;
   if (!version) {
     throw new UsageError("--vn-version must be a version like 0.7.1.304 or the first line of get_workspace");
   }
-  if (platform !== undefined && !includes(VN_PLATFORMS, platform)) {
-    throw new UsageError("--platform must be windows or macos");
-  }
-  const chosen = platform ?? line.platform ?? (includes(VN_PLATFORMS, hostOs) ? hostOs : undefined);
+  const chosen = checkPlatformFlag(platform) ?? line.platform ?? (includes(VN_PLATFORMS, hostOs) ? hostOs : undefined);
   if (!chosen) throw new UsageError("give --platform windows or macos (VN does not run on this computer's system)");
-  return { version, platform: chosen as VnPlatform };
+  return { version, platform: chosen };
 }
 
-/** The oldest VN the pack names for a platform (`vn.min_version`): its version for that platform, or the one text that stands for all. */
-function minVersionFor(vn: unknown, platform: VnPlatform): string | undefined {
-  const min = isObject(vn) ? vn.min_version : undefined;
+/** The oldest VN the pack names for a platform (`vn.min_version`, passed as `min`): its version for that platform, or the one text that stands for all. */
+function minVersionFor(min: unknown, platform: VnPlatform): string | undefined {
   const text = isObject(min) ? min[platform] : min;
   return nonEmpty(text) ? text.trim() : undefined;
 }
@@ -81,12 +82,12 @@ export function minVersionText(min: unknown): string {
 }
 
 /** A warning when the VN in use is older than the pack's oldest for its platform (or cannot be compared); null when it is fine. */
-export function vnVersionWarning(vn: unknown, run: VnRuntime): string | null {
-  const min = minVersionFor(vn, run.platform);
+export function vnVersionWarning(minVersion: unknown, run: VnRuntime): string | null {
+  const min = minVersionFor(minVersion, run.platform);
   if (min === undefined) {
     return `the pack names no oldest VN for ${run.platform}: VN ${run.version} is not compared`;
   }
-  if (!parseVersion(run.version) || !parseVersion(min)) {
+  if (!isVersion(run.version) || !isVersion(min)) {
     return `VN ${run.version} cannot be compared with the pack's oldest VN for ${run.platform} (${min})`;
   }
   return compareVersions(run.version, min) < 0

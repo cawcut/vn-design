@@ -35,6 +35,7 @@ export function isMediaInput(input: PackInput): boolean {
 export function isFileInput(input: PackInput): boolean {
   return isMediaInput(input) || input.type === "json";
 }
+
 export interface ChecklistItem {
   id: string;
   text: string;

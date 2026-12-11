@@ -243,8 +243,7 @@ function checkVerification(present: boolean, data: unknown): Problem[] {
   const v = (d: string) => p("verification.invalid", `verification.json: ${d}`);
   if (data === undefined) return [v("not valid JSON")];
   if (!isObject(data) || !Array.isArray(data.runs)) return [v("runs must be a list")];
-  const need =
-    "needs date (YYYY-MM-DD), platform (windows or macos), vn_version, checked, not_checked and result (pass, partial, fail)";
+  const need = `needs date (YYYY-MM-DD), platform (${VN_PLATFORMS.join(" or ")}), vn_version, checked, not_checked and result (pass, partial, fail)`;
   return data.runs.flatMap((run, i) =>
     isObject(run) &&
     typeof run.date === "string" &&

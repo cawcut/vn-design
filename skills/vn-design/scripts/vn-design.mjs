@@ -6610,7 +6610,7 @@ function checkVerification(present, data) {
   const v = (d) => p("verification.invalid", `verification.json: ${d}`);
   if (data === void 0) return [v("not valid JSON")];
   if (!isObject(data) || !Array.isArray(data.runs)) return [v("runs must be a list")];
-  const need = "needs date (YYYY-MM-DD), platform (windows or macos), vn_version, checked, not_checked and result (pass, partial, fail)";
+  const need = `needs date (YYYY-MM-DD), platform (${VN_PLATFORMS.join(" or ")}), vn_version, checked, not_checked and result (pass, partial, fail)`;
   return data.runs.flatMap(
     (run4, i) => isObject(run4) && typeof run4.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(run4.date) && includes(VN_PLATFORMS, run4.platform) && nonEmpty(run4.vn_version) && Array.isArray(run4.checked) && Array.isArray(run4.not_checked) && includes(VERIFICATION_RESULTS, run4.result) ? [] : [v(`runs[${i}] ${need}`)]
   );
@@ -8416,10 +8416,10 @@ import path19 from "node:path";
 var USER_PATH = /(?:[A-Za-z]:(?:\\{1,2}|\/)[Uu][Ss][Ee][Rr][Ss](?:\\{1,2}|\/)|\/Users\/|\/home\/)(?!<|\.\.\.|\$|example\b|user\b)[A-Za-z0-9._-]+/;
 var CJK2 = /[\u2e80-\u2fdf\u3000-\u30ff\u3200-\u33ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef\u{20000}-\u{2fa1f}]/u;
 var OTHER_SCRIPT = /[\u0370-\u03ff\u0400-\u052f\u0530-\u058f\u0590-\u05ff\u0600-\u077f\u0780-\u07bf\u0900-\u0dff\u0e00-\u109f\u10a0-\u10ff\u1100-\u11ff\u1200-\u139f\u1780-\u18af\u3100-\u312f\ua000-\ua4cf]/;
+var OTHER_SCRIPT_EXCEPT_GREEK = new RegExp(OTHER_SCRIPT.source.replace("\\u0370-\\u03ff", ""));
 
 // src/pack/check/public.ts
 var TEXT_SUFFIXES = /* @__PURE__ */ new Set([".md", ".json", ".txt", ".yaml", ".yml"]);
-var GREEK = /[\u0370-\u03ff]+/g;
 var SIGNED_URL = /X-Amz-|[?&]Signature=|[?&]Expires=|[?&]token=/i;
 var CONTENT_SUFFIXES = /* @__PURE__ */ new Set([
   ...TEXT_SUFFIXES,
@@ -8438,23 +8438,41 @@ function isEnglish(source) {
   const language = isObject(source) && typeof source.language === "string" ? source.language.trim().toLowerCase() : "en";
   return language === "" || language === "en" || language.startsWith("en-");
 }
+var isOtherScript = (text) => CJK2.test(text) || OTHER_SCRIPT_EXCEPT_GREEK.test(text);
+function textProblems(rel, text, english) {
+  const problems = [];
+  if (TEXT_SUFFIXES.has(path19.extname(rel).toLowerCase()) && SIGNED_URL.test(text)) {
+    problems.push({ rule: "public.signed_url", message: `possible signed URL in ${rel}` });
+  }
+  if (USER_PATH.test(text)) {
+    problems.push({
+      rule: "public.user_path",
+      message: `absolute user path in ${rel}:${lineWhere(text, (l) => USER_PATH.test(l))}: use a placeholder or a path inside the pack`
+    });
+  }
+  if (english && isOtherScript(text)) {
+    problems.push({
+      rule: "public.non_english",
+      message: `non-English text in ${rel}:${lineWhere(text, isOtherScript)}: a pack in English has no other script (set "language" in source/source.json if it is not)`
+    });
+  }
+  return problems;
+}
+var READ_AT_ONCE = 32;
 async function scanText(packDir, english) {
   const files = (await listFiles(packDir)).filter(
     (f) => CONTENT_SUFFIXES.has(path19.extname(f.rel).toLowerCase()) && path19.basename(f.rel) !== "local.json"
   );
-  const texts = await Promise.all(
-    files.map(async (f) => (await stat3(f.abs)).size > MAX_SCAN_BYTES ? null : readFile3(f.abs, "utf8"))
-  );
-  const hits = { signedUrls: [], userPaths: [], nonEnglish: [] };
-  files.forEach((f, i) => {
-    const text = texts[i];
-    if (text == null) return;
-    if (TEXT_SUFFIXES.has(path19.extname(f.rel).toLowerCase()) && SIGNED_URL.test(text)) hits.signedUrls.push(f.rel);
-    if (USER_PATH.test(text)) hits.userPaths.push(`${f.rel}:${lineWhere(text, (l) => USER_PATH.test(l))}`);
-    const other = (t) => CJK2.test(t) || OTHER_SCRIPT.test(t.replace(GREEK, ""));
-    if (english && other(text)) hits.nonEnglish.push(`${f.rel}:${lineWhere(text, other)}`);
-  });
-  return hits;
+  const problems = [];
+  for (let i = 0; i < files.length; i += READ_AT_ONCE) {
+    const batch = await Promise.all(
+      files.slice(i, i + READ_AT_ONCE).map(
+        async (f) => (await stat3(f.abs)).size > MAX_SCAN_BYTES ? [] : textProblems(f.rel, await readFile3(f.abs, "utf8"), english)
+      )
+    );
+    problems.push(...batch.flat());
+  }
+  return problems;
 }
 async function checkPublic(packDir, m, assets) {
   const problems = [];
@@ -8502,22 +8520,7 @@ async function checkPublic(packDir, m, assets) {
       message: "local.json present: it holds private ids, remove it before publishing"
     });
   }
-  const hits = await scanText(packDir, isEnglish(source));
-  for (const rel of hits.signedUrls) {
-    problems.push({ rule: "public.signed_url", message: `possible signed URL in ${rel}` });
-  }
-  for (const at2 of hits.userPaths) {
-    problems.push({
-      rule: "public.user_path",
-      message: `absolute user path in ${at2}: use a placeholder or a path inside the pack`
-    });
-  }
-  for (const at2 of hits.nonEnglish) {
-    problems.push({
-      rule: "public.non_english",
-      message: `non-English text in ${at2}: a pack in English has no other script (set "language" in source/source.json if it is not)`
-    });
-  }
+  problems.push(...await scanText(packDir, isEnglish(source)));
   return problems;
 }
 
@@ -8530,7 +8533,7 @@ function checkKind(m) {
   return kind.filter((k) => !includes(KNOWN_KINDS, k)).map((k) => ({ rule: "kind.unknown", message: `unknown kind: ${String(k)} (known: ${KNOWN_KINDS.join(", ")})` }));
 }
 function minVersionProblems(v) {
-  if (typeof v === "string") return v.trim() === "" ? ["vn.min_version must be filled in"] : [];
+  if (typeof v === "string") return nonEmpty(v) ? [] : ["vn.min_version must be filled in"];
   if (!isObject(v) || Object.keys(v).length === 0) return ["vn.min_version must be filled in"];
   return Object.entries(v).flatMap(([platform, version]) => {
     if (!includes(VN_PLATFORMS, platform)) {
@@ -9220,10 +9223,7 @@ import path30 from "node:path";
 var PLATFORM_LABEL = { windows: "Windows", macos: "macOS" };
 var DEFAULT_MIN_VERSION = { windows: "0.6.4.282", macos: "1.7.0 (917)" };
 var normalize = (v) => v.trim().replace(/^(\d+(?:\.\d+)*)\s*\((\d+)\)$/, "$1.$2");
-function parseVersion(text) {
-  const t = normalize(text);
-  return /^\d+(\.\d+)*$/.test(t) ? t.split(".").map(Number) : null;
-}
+var isVersion = (text) => /^\d+(\.\d+)*$/.test(normalize(text));
 function compareVersions(a, b) {
   const parts = (v) => normalize(v).split(".").map((p2) => /^\d+$/.test(p2) ? Number(p2) : -1);
   const pa = parts(a);
@@ -9240,21 +9240,23 @@ function readWorkspaceLine(text) {
   const platform = /\bon (windows|macos)\b/i.exec(text)?.[1]?.toLowerCase();
   return { ...version ? { version } : {}, ...platform ? { platform } : {} };
 }
+function checkPlatformFlag(value) {
+  if (value !== void 0 && !includes(VN_PLATFORMS, value)) {
+    throw new UsageError(`--platform must be ${VN_PLATFORMS.join(" or ")}`);
+  }
+  return value;
+}
 function parseVnRuntime(versionOrLine, platform, hostOs) {
   const line = readWorkspaceLine(versionOrLine);
-  const version = parseVersion(versionOrLine) ? normalize(versionOrLine) : line.version;
+  const version = isVersion(versionOrLine) ? normalize(versionOrLine) : line.version;
   if (!version) {
     throw new UsageError("--vn-version must be a version like 0.7.1.304 or the first line of get_workspace");
   }
-  if (platform !== void 0 && !includes(VN_PLATFORMS, platform)) {
-    throw new UsageError("--platform must be windows or macos");
-  }
-  const chosen = platform ?? line.platform ?? (includes(VN_PLATFORMS, hostOs) ? hostOs : void 0);
+  const chosen = checkPlatformFlag(platform) ?? line.platform ?? (includes(VN_PLATFORMS, hostOs) ? hostOs : void 0);
   if (!chosen) throw new UsageError("give --platform windows or macos (VN does not run on this computer's system)");
   return { version, platform: chosen };
 }
-function minVersionFor(vn, platform) {
-  const min = isObject(vn) ? vn.min_version : void 0;
+function minVersionFor(min, platform) {
   const text = isObject(min) ? min[platform] : min;
   return nonEmpty(text) ? text.trim() : void 0;
 }
@@ -9265,12 +9267,12 @@ function minVersionText(min) {
   );
   return parts.length ? parts.join(", ") : "?";
 }
-function vnVersionWarning(vn, run4) {
-  const min = minVersionFor(vn, run4.platform);
+function vnVersionWarning(minVersion, run4) {
+  const min = minVersionFor(minVersion, run4.platform);
   if (min === void 0) {
     return `the pack names no oldest VN for ${run4.platform}: VN ${run4.version} is not compared`;
   }
-  if (!parseVersion(run4.version) || !parseVersion(min)) {
+  if (!isVersion(run4.version) || !isVersion(min)) {
     return `VN ${run4.version} cannot be compared with the pack's oldest VN for ${run4.platform} (${min})`;
   }
   return compareVersions(run4.version, min) < 0 ? `VN ${run4.version} is older than the oldest this pack is meant for on ${run4.platform} (${min}): some steps may fail or look different; update VN or check each step with preview_frames` : null;
@@ -10279,7 +10281,7 @@ async function planProduction(opts) {
     if (r.problems.length) delete usable[input.id];
   }
   const warnings = [CAPABILITY_WARNING];
-  const versionWarning = opts.vn ? vnVersionWarning(pack.vn, opts.vn) : null;
+  const versionWarning = opts.vn ? vnVersionWarning(pack.vn.min_version, opts.vn) : null;
   if (versionWarning) warnings.push(versionWarning);
   const longestList = Math.max(0, ...Object.values(usable).map((v) => Array.isArray(v) ? v.length : 0));
   const assumedPages = Math.max(PLACEHOLDER_PAGES, longestList);
@@ -10297,7 +10299,7 @@ async function planProduction(opts) {
   if (pack.buildInvalid) inputProblems.push(`pack ${pack.name} has an invalid build block (run pack check)`);
   for (const input of pack.inputs) {
     if (isListInput(input) && !input.optional && usable[input.id] === void 0 && inputs[input.id] === void 0) {
-      const noun = isMediaInput(input) ? "files" : "values";
+      const noun = isFileInput(input) ? "files" : "values";
       warnings.push(`${input.id}: no ${noun} given yet, step counts assume ${placeholderCount(input)} ${noun}`);
     }
   }
@@ -10458,10 +10460,10 @@ var plan = async (args, io) => {
   const pack = await packAt(positionals[0], io, { variant: values.variant, theme: values.theme });
   const { inputs, unused } = await readInputsFile(path32.resolve(io.cwd, values.inputs), pack);
   const facts = typeof values.facts === "string" ? await readFacts(path32.resolve(io.cwd, values.facts)) : void 0;
-  if (values.platform !== void 0 && values["vn-version"] === void 0) {
-    throw new UsageError("--platform goes with --vn-version");
-  }
-  const vn = typeof values["vn-version"] === "string" ? parseVnRuntime(values["vn-version"], values.platform, platformInfo(io).os) : void 0;
+  const vnText = typeof values["vn-version"] === "string" ? values["vn-version"] : void 0;
+  const platform = typeof values.platform === "string" ? values.platform : void 0;
+  if (platform !== void 0 && vnText === void 0) throw new UsageError("--platform goes with --vn-version");
+  const vn = vnText === void 0 ? void 0 : parseVnRuntime(vnText, platform, platformInfo(io).os);
   const p2 = await planProduction({ pack, inputs, unused, mode, clips, facts, vn });
   return { exit: p2.ok ? 0 : 1, result: p2, text: planText(p2) };
 };
@@ -15977,9 +15979,7 @@ var snapshotTools = async (args, io) => {
   if (!url) throw new UsageError("set VN_MCP_URL to the address of VN's MCP server");
   if (!token)
     throw new UsageError("set VN_MCP_TOKEN to the server's access token (it is read from the environment only)");
-  if (values.platform !== void 0 && values.platform !== "windows" && values.platform !== "macos") {
-    throw new UsageError("--platform must be windows or macos");
-  }
+  const platformFlag = checkPlatformFlag(typeof values.platform === "string" ? values.platform : void 0);
   const timeout = values["timeout-ms"] === void 0 ? void 0 : Number(values["timeout-ms"]);
   if (timeout !== void 0 && !(Number.isInteger(timeout) && timeout > 0)) {
     throw new UsageError("--timeout-ms must be a positive whole number");
@@ -15994,7 +15994,7 @@ var snapshotTools = async (args, io) => {
   await writeJson2(path43.join(out, "tools.json"), { tools }, token);
   await writeJson2(path43.join(out, "guides", "index.json"), guide, token);
   const line = readWorkspaceLine(workspace);
-  const platform = values.platform ?? line.platform ?? platformInfo(io).os;
+  const platform = platformFlag ?? line.platform ?? platformInfo(io).os;
   const vnVersion = line.version ?? "unknown";
   const result = { out, tools: tools.length, platform, vnVersion };
   const lines = [`wrote the snapshot of ${tools.length} tools to ${out}`];

@@ -25,7 +25,7 @@ function checkKind(m: Json): Problem[] {
 
 /** vn.min_version is one version text, or an object with a version for each platform: { "windows": "...", "macos": "..." }. */
 function minVersionProblems(v: unknown): string[] {
-  if (typeof v === "string") return v.trim() === "" ? ["vn.min_version must be filled in"] : [];
+  if (typeof v === "string") return nonEmpty(v) ? [] : ["vn.min_version must be filled in"];
   if (!isObject(v) || Object.keys(v).length === 0) return ["vn.min_version must be filled in"];
   return Object.entries(v).flatMap(([platform, version]) => {
     if (!includes(VN_PLATFORMS, platform)) {
