@@ -1,0 +1,60 @@
+{
+ "_note": "Same story as timeline.json, retimed to the Helen Sun voice-over (11.0 s): speech 0-1.96 'throat hurts', 3.76-4.76 'warm water', 4.92-5.83 'talk less', 6.11-7.80 'no spicy / smoke / alcohol', 8.19-10.68 'fever or not better in days, see a doctor'.",
+ "canvas": [
+  1920,
+  1080
+ ],
+ "fps": 30,
+ "ground_y": 0.9,
+ "scale": 1.5,
+ "camera": "static",
+ "props": [
+  {
+   "type": "chair",
+   "x": 0.665,
+   "facing": "left"
+  }
+ ],
+ "segments": [
+  {
+   "action": "hold_throat",
+   "dur": 1.5,
+   "x0": 0.28,
+   "facing": "right"
+  },
+  {
+   "action": "walk",
+   "dur": 1.0,
+   "x1": "@chair"
+  },
+  {
+   "action": "turn",
+   "to": "left",
+   "dur": 0.5
+  },
+  {
+   "action": "sit_down",
+   "dur": 1.1,
+   "hold": "cup"
+  },
+  {
+   "action": "drink",
+   "dur": 1.2
+  },
+  {
+   "action": "sit_decline",
+   "dur": 2.4
+  },
+  {
+   "action": "stand_up",
+   "dur": 1.1,
+   "hold": "cup"
+  },
+  {
+   "action": "stand_front",
+   "dur": 2.2,
+   "hold": "cup",
+   "facing": "left"
+  }
+ ]
+}

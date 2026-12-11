@@ -9,7 +9,7 @@
 
 <!-- TODO(DESIGN-01): replace with the three-part hero (agent chat -> VN MCP -> VN timeline with every layer labelled), light and dark versions. Keep the current picture until then. -->
 <p align="center">
-  <img src="docs/assets/readme-hero.webp" alt="VN-Design: AI-made video that stays editable in VN. A dark cinematic picture with light streaks and translucent panels." width="100%">
+  <img src="docs/assets/readme-hero.webp" alt="VN-Design as a conveyor belt: pictures and clips go into a machine labelled VN Design, vertical videos come out, and a robot arm packs them into boxes for TikTok, Instagram and YouTube." width="100%">
 </p>
 
 <p align="center" style="text-align:center">
@@ -236,7 +236,7 @@ it. There are 19 sample packs; here are the newest, then one for each kind of vi
 | [`film-chapter-cards`](packs/courseware/film-chapter-cards) | a few titles, each with one short line, optionally music | wide 2.35:1 cards on a grainy light-leak backdrop with scratches, typewriter captions and a cream serif title |
 | [`city-grid-beat`](packs/video-style/city-grid-beat) | a photo, a title, optionally music | one photo cut into a 3x3 grid whose cells appear on the beat |
 | [`bust-face-expressions`](packs/video-style/bust-face-expressions) | a project name (the 15 s timeline is part of the pack) | a flat bust on a plain dark-blue background that tilts its head and changes expression as each of ten pieces of headwear pops in |
-| [`body-pose-actions`](packs/video-style/body-pose-actions) | an optional timeline of actions | a flat full-body figure drawn from joint-angle tables: 32 actions (walk, run, runway catwalk, sit, parkour moves) with camera moves, for pose references; script-driven, its own Python engine |
+| [`body-pose-actions`](packs/video-style/body-pose-actions) | an optional timeline of actions | a full-body figure drawn from joint-angle tables in three styles (flat, skeleton, outline): 35 actions (walk, run, runway catwalk, sit, parkour moves, a cup in the hand) with camera moves, for pose references; script-driven, its own Python engine |
 
 #### Promos and showreels
 

@@ -6,10 +6,15 @@ from pathlib import Path
 from typing import Any
 
 from .library import Library
-from .rig import CAR_FRONT_BODY, CAR_FRONT_W, CAR_H, CAR_LEN, car_front_svg, car_svg, chair_svg, doc, figure_svg, ground_svg, place
+from .rig import CAR_FRONT_BODY, CAR_FRONT_W, CAR_H, CAR_LEN, car_front_svg, car_svg, chair_svg, doc, figure_svg, ground_svg, inkify, place
 from .timeline import BODY_H, CAR_LEN_H, Box, Resolved, cam_x_at, chair_group, frame_at
 
 TICK = 200.0   # world px between ground marks (follow camera), scaled with the figure
+
+
+def _screen(tok: dict) -> float | None:
+    """Ink width in screen px (outline style), for things drawn directly in canvas px."""
+    return (tok.get("ink") or {}).get("screen")
 
 
 def tick_elements(xs: list[float], y: float, tok: dict, style: str) -> str:
@@ -51,7 +56,7 @@ def box_inner(tok: dict, b: Box, scale: float) -> str:
     else:
         body = f'<rect x="0" y="{-h:.1f}" width="{b.w:.1f}" height="{h:.1f}" fill="{col}"/>'
     top = f'<path d="M0 {-h:.1f}L{b.w:.1f} {-h:.1f}" stroke="{c["box_top"]}" stroke-width="{6 * scale:.1f}" stroke-linecap="round"/>'
-    return body + top
+    return inkify(body, tok, tok.get("ink", {}).get("rig", 0) * scale) + top
 
 
 def box_group(tok: dict, b: Box, x: float, scale: float, ground: float) -> str:
@@ -132,7 +137,7 @@ def _persp_world(rs: Resolved, tok: dict, t: float = 0.0) -> str:
         flank = (f'<path d="M{xl_n:.1f} {yb:.1f}L{xl_n:.1f} {yb - CAR_FRONT_BODY * k:.1f}L{xl_r:.1f} {yb_r - CAR_FRONT_BODY * kr:.1f}'
                  f'L{xl_r:.1f} {yb_r:.1f}Z" fill="{c["car_cabin"]}"/>')
         car = flank + f'<g transform="translate({xn:.1f} {yb:.1f}) scale({k:.4f})">{car_front_svg(tok)}</g>'
-    return deck + edge + "".join(dots) + car
+    return inkify(deck, tok, _screen(tok)) + edge + "".join(dots) + car
 
 
 def runner_wx(rs: Resolved, t: float) -> tuple[float, Any]:
@@ -223,7 +228,7 @@ def persp_course(rs: Resolved, tok: dict, t: float) -> str:
                              (sx(y0 if sgn > 0 else y1, far), sy(h, far))], c["box_top"]))
         if not around:
             out.append(f'<rect x="{xl:.1f}" y="{sy(h, near):.1f}" width="{xr - xl:.1f}" height="{sy(0, near) - sy(h, near):.1f}" fill="{col}"/>')
-    return "".join(out)
+    return inkify("".join(out), tok, _screen(tok))
 
 
 def top_frame(lib: Library, rs: Resolved, tok: dict, t: float) -> str:
@@ -265,7 +270,7 @@ def top_frame(lib: Library, rs: Resolved, tok: dict, t: float) -> str:
     ring = ""
     if b < 120:                                               # a small runner in a wide shot gets a ring so the eye can find it
         ring = f'<circle cx="{sx_:.1f}" cy="{sy_:.1f}" r="{max(0.55 * b, 16):.1f}" fill="none" stroke="{c["light"]}" stroke-width="3"/>'
-    return doc(W, H, plan + shadow + legs + body + ring, c["background"])
+    return doc(W, H, plan + inkify(shadow + legs + body, tok, _screen(tok)) + ring, c["background"])
 
 
 def persp_runway(rs: Resolved, tok: dict, t: float = 0.0) -> str:
@@ -303,7 +308,7 @@ def persp_runway(rs: Resolved, tok: dict, t: float = 0.0) -> str:
         k = 1.5 * BODY_H * se / CAR_FRONT_W    # drawn 1.5 body heights wide (a real car is ~1.0): the model must not hide it
         car_x = rs.cars[0].back_x                # parked beside the end of the runway, nose toward the camera
         car = f'<g transform="translate({car_x:g} {ye:.1f}) scale({k:.4f})">{car_front_svg(tok)}</g>'
-    return deck + edge + "".join(dots) + car
+    return inkify(deck, tok, _screen(tok)) + edge + "".join(dots) + car
 
 
 def frame_svg(lib: Library, tok: dict, rs: Resolved, t: float, joints: bool = False) -> str:

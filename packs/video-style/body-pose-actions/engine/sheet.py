@@ -6,13 +6,14 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
 import logging
 import sys
 from pathlib import Path
 
 from . import render
 from .library import Library, Action
-from .rig import chair_svg, doc, figure_svg, ground_svg, load_tokens, place
+from .rig import STYLES, chair_svg, doc, figure_svg, ground_svg, load_tokens, place
 
 log = logging.getLogger("sheet")
 CELL_W, CELL_H, SCALE, GROUND = 300.0, 460.0, 0.52, 410.0
@@ -28,6 +29,8 @@ def cell(lib: Library, tok: dict, action: Action, pose: tuple[float, ...], x0: f
         sit = place(action.chair_pose, action.view, body, 0.0, 0.0)
         inner += chair_svg(sit.hip[1] + 24 - 0.0, sit.hip[0] - 41, 0.0, tok)
         pl = place(pose, action.view, body, 0.0, 0.0, rise=action.ref_rise)
+    if action.hold:
+        pl = replace(pl, hold=action.hold)
     inner += f'<path d="M-400 0L400 0" stroke="{tok["colors"]["ground"]}" stroke-width="5"/>' + figure_svg(pl, body, tok, joints)
     cx = x0 + CELL_W / 2
     return (f'<g transform="translate({cx:g} {y0 + GROUND:g}) scale({SCALE})">{inner}</g>'
@@ -74,9 +77,12 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--board", action="store_true")
     ap.add_argument("--joints", action="store_true")
+    ap.add_argument("--style", choices=STYLES, default=None, help="flat / skeleton / outline; ask the user which before using the pack")
     ap.add_argument("--png-width", type=int, default=1800)
     a = ap.parse_args(argv)
-    lib, tok = Library(), load_tokens()
+    if a.style is None:
+        log.warning("no --style given: using flat. Ask the user first which style they want (flat / skeleton / outline), see README.")
+    lib, tok = Library(), load_tokens(style=a.style or "flat")
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     jobs = {"board": board(lib, tok, joints=a.joints)} if a.board else {n: action_sheet(lib, tok, n, a.joints) for n in (a.actions or lib.names)}

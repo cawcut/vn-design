@@ -1,0 +1,198 @@
+{
+ "_note": "Same story and the same 11.0 s Helen Sun timing as timeline-vo.json, but cut into 8 shots: close-up on the throat, tracking walk, tilting medium for sitting down, extreme close-up of the sip, medium then hands-level close-up for the 'no' gesture, tilting wide for standing up, medium then close-up for the sign-off. Camera moves: follow (tracking), `focus` (the camera tilts to keep the head / hands / chest at a fixed height of the frame). Every shot uses `camera: follow` (even the standing close-ups) because VN plans only draw a vertical `focus` tilt for follow shots (a static shot with focus gets a ground and chair that do not tilt).",
+ "canvas": [
+  1920,
+  1080
+ ],
+ "fps": 30,
+ "ground_y": 0.9,
+ "scale": 1.5,
+ "camera": "static",
+ "props": [
+  {
+   "type": "chair",
+   "x": 0.6,
+   "facing": "left"
+  }
+ ],
+ "shots": [
+  {
+   "title": "Close-up: hand on the throat, frowning",
+   "scale": 2.6,
+   "props": [],
+   "focus": {
+    "on": "head",
+    "at": 0.4
+   },
+   "segments": [
+    {
+     "action": "hold_throat",
+     "dur": 1.5,
+     "x0": 0.45,
+     "facing": "right"
+    }
+   ],
+   "camera": "follow",
+   "follow_x": 0.5
+  },
+  {
+   "title": "Side tracking: walking to the chair, turning round",
+   "camera": "follow",
+   "follow_x": 0.4,
+   "scale": 1.25,
+   "ground_y": 0.88,
+   "props": [
+    {
+     "type": "chair",
+     "x": 0.55,
+     "facing": "left"
+    }
+   ],
+   "segments": [
+    {
+     "action": "walk",
+     "dur": 1.0,
+     "x0": 0.23,
+     "x1": "@chair",
+     "facing": "right"
+    },
+    {
+     "action": "turn",
+     "to": "left",
+     "dur": 0.5
+    }
+   ]
+  },
+  {
+   "title": "Medium shot: sitting down, the camera following the head down",
+   "camera": "follow",
+   "follow_x": 0.5,
+   "scale": 1.9,
+   "focus": {
+    "on": "head",
+    "at": 0.3
+   },
+   "segments": [
+    {
+     "action": "sit_down",
+     "dur": 1.1,
+     "x0": "@chair",
+     "facing": "left",
+     "hold": "cup"
+    }
+   ]
+  },
+  {
+   "title": "Close-up: a sip from the cup",
+   "camera": "follow",
+   "follow_x": 0.5,
+   "scale": 3.3,
+   "focus": {
+    "on": "head",
+    "at": 0.4
+   },
+   "segments": [
+    {
+     "action": "drink",
+     "dur": 1.2,
+     "x0": "@chair",
+     "facing": "left"
+    }
+   ]
+  },
+  {
+   "title": "Medium close-up: waving a hand, saying little",
+   "camera": "follow",
+   "follow_x": 0.5,
+   "scale": 2.2,
+   "focus": {
+    "on": "chest",
+    "at": 0.5
+   },
+   "segments": [
+    {
+     "action": "sit_decline",
+     "dur": 1.2,
+     "x0": "@chair",
+     "facing": "left"
+    }
+   ]
+  },
+  {
+   "title": "Close-up: the hand and the cup, no spicy food, smoking or alcohol",
+   "camera": "follow",
+   "follow_x": 0.5,
+   "scale": 3.2,
+   "focus": {
+    "on": "hands",
+    "at": 0.5
+   },
+   "segments": [
+    {
+     "action": "sit_decline",
+     "dur": 1.2,
+     "x0": "@chair",
+     "facing": "left"
+    }
+   ]
+  },
+  {
+   "title": "Medium shot: standing up, the camera following the head up",
+   "camera": "follow",
+   "follow_x": 0.5,
+   "scale": 1.6,
+   "focus": {
+    "on": "head",
+    "at": 0.35
+   },
+   "segments": [
+    {
+     "action": "stand_up",
+     "dur": 1.1,
+     "x0": "@chair",
+     "facing": "left",
+     "hold": "cup"
+    }
+   ]
+  },
+  {
+   "title": "Medium shot: standing still, front view",
+   "scale": 1.7,
+   "focus": {
+    "on": "chest",
+    "at": 0.5
+   },
+   "segments": [
+    {
+     "action": "stand_front",
+     "dur": 1.1,
+     "x0": 0.5,
+     "facing": "left",
+     "hold": "cup"
+    }
+   ],
+   "camera": "follow",
+   "follow_x": 0.5
+  },
+  {
+   "title": "Close-up: see a doctor",
+   "scale": 2.3,
+   "props": [],
+   "focus": {
+    "on": "chest",
+    "at": 0.5
+   },
+   "segments": [
+    {
+     "action": "stand_front",
+     "dur": 1.1,
+     "x0": 0.5,
+     "facing": "left",
+     "hold": "cup"
+    }
+   ],
+   "camera": "follow",
+   "follow_x": 0.5
+  }
+ ]
+}

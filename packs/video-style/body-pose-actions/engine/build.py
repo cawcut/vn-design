@@ -13,6 +13,7 @@ Writes (OUT_DIR):
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
 import json
 import logging
 import math
@@ -24,7 +25,7 @@ from typing import Any
 
 from . import render
 from .library import Library
-from .rig import Placed, bounds, doc, figure_svg, load_tokens, place
+from .rig import STYLES, Placed, bounds, doc, figure_svg, load_tokens, place
 from .check import allowed_depth, grab_error, penetration
 from .reach import target_point
 from .scene import cam_at, cam_dy, frame_ratio, frame_svg, world_ops
@@ -79,6 +80,8 @@ def flipbook(lib: Library, tok: dict, rs: Resolved, seg: Seg, fps: int, joints: 
 def still_svgs(lib: Library, tok: dict, action_name: str, joints: bool) -> list[tuple[str, str]]:
     act = lib.action(action_name)
     placed = [place(p, act.view, lib.body, 0.0, 0.0, rise=act.ref_rise) for _, p in act.keys]
+    if act.hold:
+        placed = [replace(pl, hold=act.hold) for pl in placed]
     x0, y0, x1, y1 = _union([bounds(pl, lib.body, tok) for pl in placed])
     return [(f"{action_name}_{i + 1:02d}", doc(x1 - x0, y1 - y0, figure_svg(pl, lib.body, tok, joints), None,
                                                (x0, y0, x1 - x0, y1 - y0))) for i, pl in enumerate(placed)]
@@ -240,6 +243,8 @@ def camera_text(rs: Resolved) -> str:
         return "Side tracking shot: the camera moves with the model, who stays in the middle of the frame while the runway, car and background slide past"
     if rs.scale >= 1.8:
         return "Locked-off medium close-up (waist up), the model in the middle of the frame"
+    if not rs.cars:  # no car: a plain ground line (and maybe a chair)
+        return "Locked-off side wide shot: only a ground line" + (" and one chair" if rs.chairs else "") + " in frame, no other background"
     return "Locked-off side wide shot: the whole runway and the car are in frame, the model crosses from one side to the other" + move
 
 
@@ -432,13 +437,16 @@ def main(argv: list[str]) -> int:
     ap.add_argument("out")
     ap.add_argument("--video", action="store_true", help="render reference.mp4 locally")
     ap.add_argument("--joints", action="store_true", help="draw white joint dots (clearer skeleton, more elements)")
-    ap.add_argument("--style", choices=("flat", "skeleton"), default="flat", help="skeleton = black background, white bones (pose reference)")
+    ap.add_argument("--style", choices=STYLES, default=None,
+                    help="skeleton = black background, white bones (pose reference); outline = white page, black ink outlines (cross-section illustration)")
     ap.add_argument("--max-seg", type=float, default=15.0, help="longest single generation in seconds (chunks cut on shot boundaries)")
     ap.add_argument("--flip-fps", type=int, default=12)
     ap.add_argument("--size", type=int, default=1280, help="video width in px")
     ap.add_argument("--keep-frames", action="store_true")
     a = ap.parse_args(argv)
-    lib, tok = Library(), load_tokens(style=a.style)
+    if a.style is None:
+        log.warning("no --style given: using flat. Ask the user first which style they want (flat / skeleton / outline), see README.")
+    lib, tok = Library(), load_tokens(style=a.style or "flat")
     tl = json.loads(Path(a.timeline).read_text(encoding="utf-8"))
     shots = resolve_shots(tl, lib)
     out = Path(a.out).resolve()

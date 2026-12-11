@@ -1,6 +1,9 @@
 # How to use this pack (step by step)
 
-The engine is standard-library Python 3.11; previews use macOS's built-in QuickLook (`qlmanage`) and the system ffmpeg, and nothing else needs installing. **Run `python3 -m engine.<module>` in the pack directory** (do not add `-I`, or `engine` will not be found). Write the output to your own project directory, not into the pack.
+The engine is standard-library Python 3.11, and **nothing needs installing to write only the SVGs, `script.md` and `plan.json`** (the route for building in VN, or for pasting the script into a model, with the VN MCP). Only two things need local tools: `--video` (rendering `reference.mp4` locally) and `engine.sheet` (the PNG overview sheets) need macOS's built-in QuickLook (`qlmanage`) and the system ffmpeg (`brew install ffmpeg`); if you do not want to install ffmpeg, build `plan.json` in VN and use VN to preview and export. **Run `python3 -m engine.<module>` in the pack directory** (do not add `-I`, or `engine` will not be found). Write the output to your own project directory, not into the pack.
+
+## Confirm the style first
+**Before you start, ask the user which style they want (flat / skeleton / outline), and carry on after they answer**; if they already named one, use it. The differences and purposes of the three are in style card section 5. Every `engine.build` / `engine.sheet` command after that takes `--style <the chosen style>`. If several are wanted (for example the colour version to look at and the skeleton version as a reference), ask about each and write each to its own folder: `out/`, `out-skeleton/`, `out-outline/`.
 
 ## 0. Write the timeline
 Copy `example/timeline-demo.json` and change `segments` (action name, `dur`, facing `facing`, start and end positions `x0/x1`). For action names see style-card section 3.
@@ -31,6 +34,7 @@ You get:
 ## 1.1 Skeleton version / splitting into chunks (for video models)
 ```bash
 python3 -m engine.build my.json out-skeleton/ --style skeleton --video   # white skeleton on black, posture reference
+python3 -m engine.build my.json out-outline/ --style outline --video     # black outlines on white (a cross-section illustration look); actions and positions are the same as in the colour version
 python3 -m engine.build my.json out/ --video --max-seg 15                # split every 15 seconds: out/chunks/chunk_NN.{md,mp4}
 ```
 **Per shot**: `out/shots/` holds for each shot a `shot_NN.mp4`, a `shot_NN.md` and first-frame and last-frame pngs, which suits timelines with longer shots (>= 2 seconds) that are generated shot by shot and then cut together; for the 0.3-1 second quick cuts of the samples use `chunks/`.

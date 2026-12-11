@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -56,15 +57,37 @@ class Body:
         return Body(**{k: float(v) for k, v in data.items() if k != "note"})
 
 
+STYLES = ("flat", "skeleton", "outline")
+
+
 def load_tokens(path: Path | None = None, style: str = "flat") -> dict[str, Any]:
-    """Design tokens. style "skeleton" swaps the palette for the pose-reference look (black, white bones, dim props)."""
+    """Design tokens. "skeleton" swaps the palette for the pose-reference look (black, white bones, dim props); "outline" for the
+    cross-section illustration look (white page, black ink outline on every shape, flat light fills)."""
+    if style not in STYLES:
+        raise ValueError(f"unknown style {style!r}; choose from {STYLES}")
     tok = json.loads((path or ROOT / "engine/tokens.json").read_text(encoding="utf-8"))
     tok["render_style"] = style
-    if style == "skeleton":
-        sk = tok["skeleton"]
-        tok["colors"] = {**tok["colors"], **sk["colors"]}
-        tok["stroke"] = {**tok["stroke"], **sk["stroke"]}
+    if style != "flat":
+        over = tok[style]
+        tok["colors"] = {**tok["colors"], **over["colors"]}
+        tok["stroke"] = {**tok["stroke"], **over.get("stroke", {})}
+        for extra in ("ink", "shape"):                              # drawing-only parameters of the outline style
+            if extra in over:
+                tok[extra] = over[extra]
     return tok
+
+
+_FILL_ONLY = re.compile(r'<(path|rect|circle|ellipse)\b((?:(?!stroke=)[^>])*?\bfill="#[0-9A-Fa-f]{6}"(?:(?!stroke=)[^>])*?)(/?)>')
+
+
+def inkify(svg: str, tok: Mapping[str, Any], width: float | None = None) -> str:
+    """The outline style: give every filled shape that has no stroke of its own a black ink outline (round joins). `width` is in the
+    coordinate system of `svg` (default: the ink width in rig px, for things drawn at figure scale). Other styles: returned as is."""
+    ink = tok.get("ink")
+    if tok.get("render_style") != "outline" or not ink:
+        return svg
+    w = _f(width if width is not None else ink["rig"])
+    return _FILL_ONLY.sub(lambda m: f'<{m.group(1)}{m.group(2)} stroke="{ink["color"]}" stroke-width="{w}" stroke-linejoin="round"{m.group(3)}>', svg)
 
 
 def resolve_pose(spec: Mapping[str, Any], view: str, library: Mapping[str, Mapping[str, Any]] | None = None) -> Pose:
@@ -135,6 +158,7 @@ class Placed:
     head_angle: float
     arms: tuple[tuple[Pt, Pt, Pt], tuple[Pt, Pt, Pt]]            # per limb (shoulder, elbow, wrist)
     legs: tuple[tuple[Pt, Pt, Pt, Pt, Pt], tuple[Pt, Pt, Pt, Pt, Pt]]  # per limb (hip, knee, ankle, toe, toe)
+    hold: str | None = None          # a prop held in the near hand (see engine/props.py), set by the timeline, never by `place`
 
 
 def lift_px(v: Mapping[str, float], rise: float) -> float:
@@ -199,8 +223,14 @@ def bounds(pl: Placed, body: Body, tok: Mapping[str, Any]) -> tuple[float, float
     for leg in pl.legs:
         pts += [(p[0], p[1], st["leg"] / 2) for p in leg[:3]]
         pts.append((leg[3][0], leg[3][1], st["foot"] / 2))
-    return (min(x - r for x, _, r in pts), min(y - r for _, y, r in pts),
-            max(x + r for x, _, r in pts), max(y + r for _, y, r in pts))
+    if pl.hold:                                                    # the prop sticks out around the hand
+        w = pl.arms[0][2]
+        pts.append((w[0], w[1], 60.0))
+    m = 0.0
+    if tok.get("render_style") == "outline":                       # the ink outline and the part shapes (thicker thigh, sleeve, fist) stick out
+        m = tok["ink"]["rig"] + tok["shape"]["extra"]
+    return (min(x - r for x, _, r in pts) - m, min(y - r for _, y, r in pts) - m,
+            max(x + r for x, _, r in pts) + m, max(y + r for _, y, r in pts) + m)
 
 
 def _f(x: float) -> str:
@@ -213,9 +243,20 @@ def _path(pts: Sequence[Pt]) -> str:
 
 
 def figure_svg(pl: Placed, body: Body, tok: Mapping[str, Any], joints: bool = False) -> str:
+    """The figure as SVG elements (no <svg> wrapper), plus the prop in its hand if it holds one."""
+    out = _figure_body(pl, body, tok, joints)
+    if pl.hold:
+        from .props import hold_svg                       # props imports this module
+        out += hold_svg(pl, tok)
+    return out
+
+
+def _figure_body(pl: Placed, body: Body, tok: Mapping[str, Any], joints: bool = False) -> str:
     """The figure as SVG elements (no <svg> wrapper). About a dozen elements (a bit more as a skeleton)."""
     if tok.get("render_style") == "skeleton":
         return _skeleton(pl, body, tok)
+    if tok.get("render_style") == "outline":
+        return _outlined(pl, body, tok)
     c, st = tok["colors"], tok["stroke"]
     front = pl.view in FRONTAL
     out: list[str] = []
@@ -257,6 +298,119 @@ def figure_svg(pl: Placed, body: Body, tok: Mapping[str, Any], joints: bool = Fa
     return "".join(out)
 
 
+def _lerp(a: Pt, b: Pt, k: float) -> Pt:
+    return (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)
+
+
+def _quad(p0: Pt, p1: Pt, w0: float, w1: float) -> str:
+    """A tapered bar from p0 (width w0) to p1 (width w1) with flat ends, as a closed path."""
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    n = math.hypot(dx, dy) or 1.0
+    nx, ny = -dy / n, dx / n
+    pts = [(p0[0] + nx * w0 / 2, p0[1] + ny * w0 / 2), (p1[0] + nx * w1 / 2, p1[1] + ny * w1 / 2),
+           (p1[0] - nx * w1 / 2, p1[1] - ny * w1 / 2), (p0[0] - nx * w0 / 2, p0[1] - ny * w0 / 2)]
+    return _path(pts) + "Z"
+
+
+def _disc(p: Pt, r: float) -> str:
+    """A circle as a closed path (so a limb is a handful of paths that can share one ink pass)."""
+    x, y = p
+    return f"M{_f(x - r)} {_f(y)}a{_f(r)} {_f(r)} 0 1 0 {_f(2 * r)} 0a{_f(r)} {_f(r)} 0 1 0 {_f(-2 * r)} 0Z"
+
+
+def _oval(rx: float, ry: float, c: Pt = (0.0, 0.0)) -> str:
+    """An ellipse as a closed path, centred on c."""
+    x, y = c
+    return f"M{_f(x - rx)} {_f(y)}a{_f(rx)} {_f(ry)} 0 1 0 {_f(2 * rx)} 0a{_f(rx)} {_f(ry)} 0 1 0 {_f(-2 * rx)} 0Z"
+
+
+def _outlined(pl: Placed, body: Body, tok: Mapping[str, Any]) -> str:
+    """The cross-section illustration look. The same joints as the flat figure, drawn like the reference character: a T-shirt that is
+    narrower at the chest than at the hem; short sleeves with a flat cuff; arms that taper from shoulder to wrist and end in a mitten hand
+    with a thumb; trousers that taper hip to ankle and end in a flat hem that sits over a low white sneaker. Every part is a black ink
+    shape (grown by the ink width) with the coloured shape on top, so a part that overlaps another is cut off by a thin black line (arm
+    over shirt, near leg over far leg, hem over shoe). A part made of several pieces paints all its ink first and all its colour after,
+    so no seam shows inside it. The neck goes before the torso, which covers its end."""
+    c, st, ink, sh = tok["colors"], tok["stroke"], tok["ink"], tok["shape"]
+    front = pl.view in FRONTAL
+    o = 2.0 * ink["rig"]
+    ic = ink["color"]
+
+    def solid(d: str, color: str) -> str:
+        """One part: an ink shape grown by half `o` on every side, then the colour shape."""
+        return (f'<path d="{d}" fill="{ic}" stroke="{ic}" stroke-width="{_f(o)}" stroke-linejoin="round"/>'
+                f'<path d="{d}" fill="{color}" stroke="none"/>')
+
+    def stroke(pts: Sequence[Pt], color: str, w: float) -> str:
+        """A round-capped line part (neck, torso): ink line wider by `o`, then the colour line."""
+        d = _path(pts)
+        return (f'<path d="{d}" fill="none" stroke="{ic}" stroke-width="{_f(w + o)}" stroke-linecap="round" stroke-linejoin="round"/>'
+                f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{_f(w)}" stroke-linecap="round" stroke-linejoin="round"/>')
+
+    def arm(i: int, far: bool) -> str:
+        s_, e_, w_ = pl.arms[i]
+        ws, we, ew, ww = sh["arm"]
+        skin = c["skin_far"] if far else c["skin"]
+        d = _quad(s_, e_, ws, we) + _quad(e_, w_, ew, ww) + _disc(e_, we / 2)           # upper arm, forearm, a round elbow
+        ux, uy = w_[0] - e_[0], w_[1] - e_[1]
+        n = math.hypot(ux, uy) or 1.0
+        ux, uy = ux / n, uy / n
+        nx, ny = -uy, ux
+        tx, ty = (pl.hip[0] - w_[0], -0.3) if pl.view in FRONTAL else (pl.sign, -0.5)
+        if nx * tx + ny * ty < 0:
+            nx, ny = -nx, -ny                                  # the thumb side: toward the body (head-on) or toward where it faces
+        hl, hw = sh["hand"]
+        cx, cy = w_[0] + ux * hl * 0.55, w_[1] + uy * hl * 0.55
+        ang = math.degrees(math.atan2(uy, ux))
+        hand = (f'<g transform="translate({_f(cx)} {_f(cy)}) rotate({_f(ang)})">'
+                + solid(_oval(hl, hw), skin) + "</g>")
+        tl, tw = sh["thumb"]
+        thumb = (f'<g transform="translate({_f(cx + nx * hw * 0.75 + ux * hl * 0.25)} {_f(cy + ny * hw * 0.75 + uy * hl * 0.25)}) rotate({_f(ang)})">'
+                 + solid(_oval(tl, tw), skin) + "</g>")
+        sp = _lerp(s_, e_, sh["sleeve_len"])
+        sleeve = solid(_quad(s_, sp, sh["sleeve"] - 2, sh["sleeve"]) + _disc(s_, (sh["sleeve"] - 2) / 2), c["top_far"] if far else c["top"])
+        return solid(d, skin) + thumb + hand + sleeve
+
+    def leg(i: int, far: bool) -> str:
+        h, k, a, t, _ = pl.legs[i]
+        w0, w1, w2 = sh["thigh"]
+        col = c["pants_far"] if far else c["pants"]
+        sx, sy = a[0] - k[0], a[1] - k[1]
+        sn = math.hypot(sx, sy) or 1.0
+        hem = (a[0] - sx / sn * sh["hem_up"], a[1] - sy / sn * sh["hem_up"])       # the trousers stop above the ankle, over the shoe
+        pants = solid(_quad(h, k, w0, w1) + _quad(k, hem, w1, w2) + _disc(h, w0 / 2) + _disc(k, w1 / 2), col)
+        if front:
+            return pants
+        dx, dy = t[0] - a[0], t[1] - a[1]
+        n = math.hypot(dx, dy) or 1.0
+        ux, uy = dx / n, dy / n
+        vx, vy = -uy, ux
+        if vy < 0:
+            vx, vy = -vx, -vy                                  # `v` points from the top of the foot to the sole
+        ln = n + sh["shoe_len_extra"]
+        shape = (f"M-16 -15L-18 8Q-18 13 -10 13L{_f(ln - 21)} 13Q{_f(ln)} 13 {_f(ln)} 6Q{_f(ln - 2)} 1 {_f(ln - 24)} -3"
+                 f"Q{_f(ln - 42)} -8 6 -15Z")
+        shoe = (f'<g transform="matrix({_f(ux)} {_f(uy)} {_f(vx)} {_f(vy)} {_f(a[0])} {_f(a[1])})">'
+                + solid(shape, c["shoe_far"] if far else c["shoe"])
+                + f'<path d="M-12 13L{_f(ln - 22)} 13" fill="none" stroke="{ic}" stroke-width="{_f(ink["rig"] + 3)}" stroke-linecap="round"/></g>')
+        return shoe + pants                                    # the hem lies over the shoe opening
+
+    def shoes() -> str:                                           # head-on: a sneaker seen from the front is a flat oval under each ankle
+        return "".join(solid(_oval(24, 13, (pl.legs[i][2][0], pl.legs[i][2][1] + 9)), c["shoe"]) for i in (0, 1))
+
+    neck = stroke([pl.neck_base, pl.head], c["skin"], st["neck"])
+    mid = _lerp(pl.hip, pl.neck_base, 0.5)
+    torso = stroke([pl.hip, mid], c["top"], sh["hem"]) + stroke([mid, pl.neck_base], c["top"], sh["chest"])
+    if front:
+        out = [leg(0, False) + leg(1, False), shoes(), neck + torso + arm(0, False) + arm(1, False)]
+    else:
+        out = [arm(1, True), leg(1, True) + neck + torso + leg(0, False)]
+    out.append(_head(pl, body, tok))
+    if not front:                                                # the near arm sits above the head (reaching up beside the face)
+        out.append(arm(0, False))
+    return inkify("".join(out), tok)
+
+
 def _skeleton(pl: Placed, body: Body, tok: Mapping[str, Any]) -> str:
     """Pose-reference drawing: bones as lines, joints as dots, the head as an outline with a facing tick.
     Far-side limbs are grey (side view). Same geometry as the flat figure, so positions and timing carry over."""
@@ -294,7 +448,39 @@ def _skeleton(pl: Placed, body: Body, tok: Mapping[str, Any]) -> str:
     return "".join(out)
 
 
+def _hair_bumps(r: float, angles: Sequence[float], color: str, k: float = 0.36, dist: float = 0.8) -> str:
+    """A curly hair cap: small circles around the head, at screen angles in degrees (0 = right, -90 = up)."""
+    return "".join(f'<circle cx="{_f(math.cos(math.radians(a)) * r * dist)}" cy="{_f(math.sin(math.radians(a)) * r * dist)}" '
+                   f'r="{_f(r * k)}" fill="{color}"/>' for a in angles)
+
+
+def _head_outline(pl: Placed, body: Body, tok: Mapping[str, Any]) -> str:
+    """The reference character's head: a small round face with a dark curly hair cap (bumps along the top and back), a nose in profile,
+    ears seen from the front or back. The same transform as the flat head, so it turns with the head angle."""
+    c, r = tok["colors"], body.head_r
+    x, y = pl.head
+    rot = f"translate({_f(x)} {_f(y)}) scale({_f(pl.sign)} 1) rotate({_f(pl.head_angle)})"
+    hair, skin = c["hair"], c["skin"]
+    if pl.view == "back":
+        ring = _hair_bumps(r, range(-180, 180, 36), hair, 0.38, 0.78)
+        ears = "".join(f'<circle cx="{_f(sx * r * 0.95)}" cy="6" r="8" fill="{skin}"/>' for sx in (-1, 1))
+        return f'<g transform="{rot}">{ears}<circle cy="0" r="{_f(r * 0.95)}" fill="{hair}"/>{ring}</g>'
+    if pl.view == "front":
+        ears = "".join(f'<circle cx="{_f(sx * r * 0.92)}" cy="6" r="8" fill="{skin}"/>' for sx in (-1, 1))
+        crown = _hair_bumps(r, (-170, -145, -118, -90, -62, -35, -10), hair, 0.38, 0.82)
+        return (f'<g transform="{rot}">{ears}<circle cy="-6" r="{_f(r * 0.9)}" fill="{hair}"/>{crown}'
+                f'<circle cy="4" r="{_f(r * 0.9)}" fill="{skin}"/>'
+                f'<circle cx="-12" cy="4" r="3.5" fill="{c["eye"]}"/><circle cx="12" cy="4" r="3.5" fill="{c["eye"]}"/></g>')
+    cap = _hair_bumps(r, (-175, -148, -120, -92, -64, -36, -14, 160, 135), hair, 0.38, 0.8)
+    return (f'<g transform="{rot}"><circle cx="-6" cy="-4" r="{_f(r * 0.9)}" fill="{hair}"/>{cap}'
+            f'<circle cx="5" cy="4" r="{_f(r * 0.86)}" fill="{skin}"/>'
+            f'<circle cx="{_f(r * 0.9)}" cy="8" r="6.5" fill="{skin}"/>'
+            f'<circle cx="{_f(r * 0.45)}" cy="2" r="3.5" fill="{c["eye"]}"/></g>')
+
+
 def _head(pl: Placed, body: Body, tok: Mapping[str, Any]) -> str:
+    if tok.get("render_style") == "outline":
+        return _head_outline(pl, body, tok)
     c, r = tok["colors"], body.head_r
     x, y = pl.head
     rot = f"translate({_f(x)} {_f(y)}) scale({_f(pl.sign)} 1) rotate({_f(pl.head_angle)})"
@@ -317,7 +503,10 @@ def chair_svg(seat_y: float, back_x: float, ground: float, tok: Mapping[str, Any
     fx = back_x + sign * seat_len
     d = (f"M{_f(back_x)} {_f(seat_y - back_h)}L{_f(back_x)} {_f(seat_y)}L{_f(fx)} {_f(seat_y)}"
          f"M{_f(back_x)} {_f(seat_y)}L{_f(back_x)} {_f(ground)}M{_f(fx)} {_f(seat_y)}L{_f(fx)} {_f(ground)}")
-    return (f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{_f(w)}" stroke-linecap="round" '
+    ink = tok.get("ink") if tok.get("render_style") == "outline" else None
+    under = (f'<path d="{d}" fill="none" stroke="{ink["color"]}" stroke-width="{_f(w + 2 * ink["rig"])}" stroke-linecap="round" '
+             f'stroke-linejoin="round"/>') if ink else ""
+    return (under + f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{_f(w)}" stroke-linecap="round" '
             f'stroke-linejoin="round"/>')
 
 
@@ -333,7 +522,7 @@ def car_svg(tok: Mapping[str, Any], sign: float = 1.0) -> str:
     wheels = "".join(f'<circle cx="{x}" cy="-62" r="62" fill="{c["tyre"]}"/><circle cx="{x}" cy="-62" r="26" fill="{c["hub"]}"/>'
                      for x in (250, 960))
     flip = f' transform="scale({_f(sign)} 1)"' if sign < 0 else ""
-    return (f'<g{flip}><path d="{body}" fill="{c["car"]}"/><path d="{window}" fill="{c["car_window"]}"/>{wheels}</g>')
+    return inkify(f'<g{flip}><path d="{body}" fill="{c["car"]}"/><path d="{window}" fill="{c["car_window"]}"/>{wheels}</g>', tok)
 
 
 CAR_FRONT_W, CAR_FRONT_H, CAR_FRONT_BODY = 300.0, 236.0, 164.0   # width, total height, height of the body (hood line)
@@ -343,13 +532,13 @@ def car_front_svg(tok: Mapping[str, Any]) -> str:
     """The same car seen from the front, centred on x=0 with its tyres on y=0 (rig px, 300 wide, 236 tall). Eight elements."""
     c = tok["colors"]
     wheels = "".join(f'<ellipse cx="{x}" cy="-66" rx="24" ry="56" fill="{c["tyre"]}"/>' for x in (-138, 138))
-    return (wheels
+    return inkify(wheels
             + f'<path d="M-150 -11L-150 -106Q-150 -150 -112 -164L112 -164Q150 -150 150 -106L150 -11Z" fill="{c["car"]}"/>'
             + f'<path d="M-98 -164L-66 -236L66 -236L98 -164Z" fill="{c["car_cabin"]}"/>'
             + f'<path d="M-84 -170L-56 -225L56 -225L84 -170Z" fill="{c["car_window"]}"/>'
             + f'<rect x="-132" y="-117" width="264" height="14" rx="7" fill="{c["headlight"]}"/>'
             + f'<rect x="-72" y="-64" width="144" height="30" rx="8" fill="{c["grille"]}"/>'
-            + f'<rect x="-28" y="-58" width="56" height="19" rx="4" fill="{c["plate"]}"/>')
+            + f'<rect x="-28" y="-58" width="56" height="19" rx="4" fill="{c["plate"]}"/>', tok)
 
 
 def ground_svg(width: float, y: float, tok: Mapping[str, Any], style: str = "line") -> str:
@@ -358,8 +547,8 @@ def ground_svg(width: float, y: float, tok: Mapping[str, Any], style: str = "lin
             f'stroke-width="{tok["stroke"]["ground"]}"/>')
     if style != "runway":
         return line
-    return (f'<rect x="0" y="{_f(y)}" width="{_f(width)}" height="{tok["stroke"]["deck"]}" '
-            f'fill="{tok["colors"]["runway"]}"/>' + line)
+    deck = f'<rect x="0" y="{_f(y)}" width="{_f(width)}" height="{tok["stroke"]["deck"]}" fill="{tok["colors"]["runway"]}"/>'
+    return inkify(deck, tok, (tok.get("ink") or {}).get("screen")) + line
 
 
 def doc(width: float, height: float, inner: str, background: str | None = None,

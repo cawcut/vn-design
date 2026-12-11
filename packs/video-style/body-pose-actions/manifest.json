@@ -1,12 +1,12 @@
 {
   "pack": "body-pose-actions",
-  "version": "1.3.2",
+  "version": "1.5.0",
   "spec_version": "2.1",
   "kind": [
     "video-style"
   ],
   "created": "2026-12-10",
-  "summary": "Flat full-body figure (same palette as bust-face-expressions) driven by joint-angle tables: 32 actions (walk, runway catwalk from side/front/back, run, jump, sit, stand, ...), props limited to a chair, one car parked on the runway and the runway, a multi-shot timeline engine (side tracking, perspective approach/retreat, close-up, wide) that renders a reference video, per-segment flipbook SVGs for VN, and a timed action script for video-generation prompts. Parkour scenario (v1.1): venue data + plan/elevation maps, 5 side-view parkour actions (speed vault, climb up, leap, drop, forward roll), obstacles with heights, hands planted by IK, camera tilt, a 10 s 6-shot sample with position-reference layout. v1.2: cameras beyond the side view - close-ups and extreme close-ups (focus), rear / head-on perspective cameras at any height (low and high angle), an overhead drone shot, and cutting on the action (a move split over several cameras); 13-shot coverage sample. v1.2.1: each height-dependent parkour action stores the obstacle heights it was checked for (rise_range, from tools/sweep_heights.py) and build warns outside them. v1.3: parkour moves place themselves from their obstacle (auto) and a run can end at the next move take-off (to: next), so a timeline writes no coordinates. v1.3.1: per-shot export (shots/: shot_NN.mp4 cut by frame index, shot_NN.md, first/last frame png, index with short-shot flags). v1.3.2: climb no longer pushes a knee/foot through the wall corner (higher hips before the knee lift, folded trailing leg; penetration check sampled at 120 fps).",
+  "summary": "Flat full-body figure (same palette as bust-face-expressions) driven by joint-angle tables: 35 actions (walk, runway catwalk from side/front/back, run, jump, sit, stand, ...), props limited to a chair, one car parked on the runway and the runway, a multi-shot timeline engine (side tracking, perspective approach/retreat, close-up, wide) that renders a reference video, per-segment flipbook SVGs for VN, and a timed action script for video-generation prompts. Parkour scenario (v1.1): venue data + plan/elevation maps, 5 side-view parkour actions (speed vault, climb up, leap, drop, forward roll), obstacles with heights, hands planted by IK, camera tilt, a 10 s 6-shot sample with position-reference layout. v1.2: cameras beyond the side view - close-ups and extreme close-ups (focus), rear / head-on perspective cameras at any height (low and high angle), an overhead drone shot, and cutting on the action (a move split over several cameras); 13-shot coverage sample. v1.2.1: each height-dependent parkour action stores the obstacle heights it was checked for (rise_range, from tools/sweep_heights.py) and build warns outside them. v1.3: parkour moves place themselves from their obstacle (auto) and a run can end at the next move take-off (to: next), so a timeline writes no coordinates. v1.3.1: per-shot export (shots/: shot_NN.mp4 cut by frame index, shot_NN.md, first/last frame png, index with short-shot flags). v1.3.2: climb no longer pushes a knee/foot through the wall corner (higher hips before the knee lift, folded trailing leg; penetration check sampled at 120 fps). Three render styles (v1.4): flat (default), skeleton (black, white bones), outline (white page, black ink outline, the reference character's part shapes: curly hair, short sleeves, small fist, tapered trousers, sneakers). Hand-held props (v1.5): a segment or action can set `hold: cup`; sore-throat scenario with hold_throat / drink / sit_decline and a 10 s sample. Rule for AI assistants: before using the pack, ask the user which style (flat / skeleton / outline) and continue only after they answered; skip the question if they already named one.",
   "docs": {
     "style_card": "style-card.md",
     "prompts": "prompts.md",
@@ -66,7 +66,7 @@
       "module": "core",
       "category": "style-board",
       "source_time_sec": null,
-      "shows": "representative pose of each of the 32 actions",
+      "shows": "representative pose of each of the 35 actions",
       "use": [
         "visual reference",
         "acceptance check"
@@ -127,7 +127,19 @@
       "module": "core",
       "category": "tokens",
       "source_time_sec": null,
-      "shows": "colours, canvas, stroke widths",
+      "shows": "the main colours of the figure (the engine's full palette and line widths, with the skeleton and outline overlays, are in engine/tokens.json)",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/tokens.json",
+      "module": "core",
+      "category": "tokens",
+      "source_time_sec": null,
+      "shows": "colours, canvas, stroke widths; skeleton and outline style overlays (outline: ink, part shapes), read by the engine",
       "use": [
         "build"
       ],
@@ -175,7 +187,7 @@
       "module": "core",
       "category": "engine",
       "source_time_sec": null,
-      "shows": "multi-shot timeline to reference video (flat or skeleton), flipbook SVGs, VN plan, script and <=15 s chunks",
+      "shows": "multi-shot timeline to reference video (flat, skeleton or outline), flipbook SVGs, VN plan, script and <=15 s chunks",
       "use": [
         "build"
       ],
@@ -935,6 +947,43 @@
       "shows": "key -> VN item id map of the coverage sample project (65)",
       "use": [
         "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/style-board-outline.jpg",
+      "module": "core",
+      "category": "style-board",
+      "source_time_sec": null,
+      "shows": "the same 35 actions in the outline style (white page, black ink outline, cross-section illustration look)",
+      "use": [
+        "visual reference",
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/style-board-outline.svg",
+      "module": "core",
+      "category": "style-board",
+      "source_time_sec": null,
+      "shows": "vector source of the outline style board",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/tests/test_outline_style.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "17 checks of the outline style: ink shape under every part, part shapes (tapering arm and leg, hem over sneaker, hand with thumb), no flat colours in any camera, props outlined, same geometry as flat, a log reminder to ask for the style when --style is missing",
+      "use": [
+        "acceptance check"
       ],
       "rights": "reusable",
       "for_generation": false

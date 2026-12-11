@@ -17,23 +17,27 @@ const dir = samplePackDir("video-style", "body-pose-actions");
 const json = (rel: string) => readJson(path.join(dir, rel));
 let pack: LoadedPack;
 
-type Poses = { side: Record<string, unknown>; front: Record<string, unknown> };
+type Poses = { side?: Record<string, unknown>; front?: Record<string, unknown> };
 type Action = { view: string; keys?: Array<string | [string, number]> };
 /** The folders that hold actions and poses: the general library and one for each scenario. */
 const LIBRARIES = [
   { path: "reusable", actions: 15 },
   { path: "scenarios/autoshow", actions: 10 },
   { path: "scenarios/parkour", actions: 7 },
+  { path: "scenarios/sore-throat-care", actions: 3 },
 ];
 
+/** Whether a pose table (the scenario ones may have no front view) holds the pose, in either view. */
+const hasPose = (table: Poses, pose: string) => pose in (table.side ?? {}) || pose in (table.front ?? {});
+
 /** The actions and the poses of each library, read once. */
-const libs: Array<{ path: string; actions: Record<string, Action>; poses: Poses }> = [];
+const libs: Array<{ path: string; count: number; actions: Record<string, Action>; poses: Poses }> = [];
 
 beforeAll(async () => {
   pack = await loadPack(dir);
   for (const lib of LIBRARIES) {
     const { actions } = await json(`${lib.path}/actions.json`);
-    libs.push({ path: lib.path, actions, poses: await json(`${lib.path}/poses.json`) });
+    libs.push({ path: lib.path, count: lib.actions, actions, poses: await json(`${lib.path}/poses.json`) });
   }
 });
 
@@ -67,9 +71,8 @@ describe("the sample pack body-pose-actions", () => {
     expect(await readdir(path.join(dir, "reusable"))).toEqual(["actions.json", "poses.json", "rig.json"]);
   });
 
-  it("has 32 actions: 15 in the library, 10 for the car show and 7 for parkour", () => {
-    for (const [i, lib] of libs.entries())
-      expect(Object.keys(lib.actions), lib.path).toHaveLength(LIBRARIES[i]?.actions ?? 0);
+  it("has 35 actions: 15 in the library, 10 for the car show, 7 for parkour and 3 for the sore-throat story", () => {
+    for (const lib of libs) expect(Object.keys(lib.actions), lib.path).toHaveLength(lib.count);
   });
 
   it("names, in every action, only poses that the pose tables of its library or the general library hold, whatever the view", () => {
@@ -78,7 +81,7 @@ describe("the sample pack body-pose-actions", () => {
       for (const [name, a] of Object.entries(lib.actions)) {
         for (const key of a.keys ?? []) {
           const pose = Array.isArray(key) ? key[0] : key;
-          const known = [lib.poses, general].some((table) => pose in table.side || pose in table.front);
+          const known = [lib.poses, general].some((table) => hasPose(table, pose));
           expect(known, `${lib.path}: ${name} uses pose ${pose}`).toBe(true);
         }
       }
@@ -89,6 +92,15 @@ describe("the sample pack body-pose-actions", () => {
     const tokens = await json("tokens/tokens.json");
     expect(tokens.colors.background.value).toBe("#1B2644");
     expect(tokens.colors.skin.value).toBe("#F2C4A3");
+  });
+
+  it("has three render styles, each with its palette in the engine tokens and a style board", async () => {
+    const tokens = await json("engine/tokens.json");
+    expect(tokens.outline.colors.background).toBe("#FFFFFF");
+    expect(tokens.skeleton.colors.background).toBe("#000000");
+    expect(Object.keys(tokens.outline)).toEqual(expect.arrayContaining(["colors", "ink", "shape"]));
+    const board = await readdir(path.join(dir, "00-style-board"));
+    expect(board).toEqual(expect.arrayContaining(["style-board.jpg", "style-board-outline.jpg"]));
   });
 
   it("ships the sheets for the general actions as pictures", async () => {
