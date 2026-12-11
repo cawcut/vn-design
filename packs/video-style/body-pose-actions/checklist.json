@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "id": "C1",
+      "text": "Every action's key poses are looked at on a sheet (engine.sheet): feet on the ground line, the facing is right, no limb passes through the body."
+    },
+    {
+      "id": "C2",
+      "text": "The figure is round-capped lines and a few circles only: no gradient, no text, no filter; the far-side arm, leg and foot are one shade darker than the near side."
+    },
+    {
+      "id": "C3",
+      "text": "Angles are absolute (an arm hanging at the side is 0 degrees whatever the lean of the torso) and one pose has 12 to 15 elements, about 1.1 KB."
+    },
+    {
+      "id": "C4",
+      "text": "The camera is a fixed side view; the front view is used only for the wave and the jumping jack, and a turn goes through the front or the back."
+    },
+    {
+      "id": "C5",
+      "text": "The timeline's warnings are all read: foot slide, rhythm, a facing that flips."
+    },
+    {
+      "id": "C6",
+      "text": "On the reference video, sampled frames show no foot slide when walking, the hip lands on the seat when sitting, and the facing is right."
+    },
+    {
+      "id": "C7",
+      "text": "The prompt for the video model says to learn only the motion, never the look, and matches the times in script.md."
+    },
+    {
+      "id": "C8",
+      "text": "The background colour block on the main track is as long as the plan's total_sec before any overlay is added."
+    },
+    {
+      "id": "C9",
+      "text": "A run of one action is one flipbook SVG overlay (SMIL opacity switches); a following camera scrolls the world inside the SVG, not with set_keyframes."
+    },
+    {
+      "id": "C10",
+      "text": "The five-second and the twenty-second runway samples, and the parkour samples, were each built once in one VN project from plan.json and previewed; none was exported."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "original_file": null,
+  "origin": "Built 2026-12-10 as a sibling of bust-face-expressions: same flat colour palette, extended from a bust to a full-body, joint-angle rig. Not derived from any third-party video.",
+  "motion_reference": "Walk and run key poses follow the standard animation cycles (contact, down, passing, up for walk; contact, compression, push-off, flight for run). Angles were drawn by hand for this pack.",
+  "rights": "Original flat SVG shapes and angle tables drawn for this pack. Safe to use and ship.",
+  "language": "en"
+}

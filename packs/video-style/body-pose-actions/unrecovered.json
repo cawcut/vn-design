@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "question": "There is only one build and no second reference, so what is essence and what is accident in this style is not separated.",
+      "how_to_confirm": "Make a second video with the same engine in a different setting and compare which rules in style-card.md held."
+    },
+    {
+      "question": "How closely do video-generation models (Seedance and similar) follow a flat reference video like reference.mp4?",
+      "how_to_confirm": "Generate a 4 to 6 second sample first, as prompts.md describes, and check the motion against script.md before generating more."
+    },
+    {
+      "question": "Does a fresh session build a new video from this pack alone (cold start)?",
+      "how_to_confirm": "Open a new session with only this pack, ask for a short runway video, and note every point where it had to guess."
+    },
+    {
+      "question": "The valid height ranges of the parkour actions come from a sweep and a judgement (speed vault 0.79 to 1.14 m, climb 2.0 to 2.9 m, drop 0.9 to 3.15 m); only the edge heights were looked at.",
+      "how_to_confirm": "Run tools/sweep_heights.py and look at frames of heights between the edges and just outside them."
+    },
+    {
+      "question": "How well do video models follow the multi-camera parkour reference (close, extreme close, rear, head-on, overhead)? The sample averages under one second a shot.",
+      "how_to_confirm": "Generate it in segments of 4 to 6 seconds and compare each shot with script.md."
+    }
+  ]
+}

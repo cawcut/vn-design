@@ -1,0 +1,57 @@
+{
+ "project": "62",
+ "items": {
+  "shot0_world": {
+   "id": "55E4E86F-B22A-4FE2-AD00-FA9E7A26FFE2",
+   "digest": "ff0bd6506aefeed71a4651554eb6a8aa7815c562"
+  },
+  "shot0_seg00_catwalk": {
+   "id": "FC43B9A4-E925-43A5-8709-123DD1B82419",
+   "digest": "a37e76b5bb1c7a6ba359d10878eb4ed7b35507bb"
+  },
+  "shot1_runway": {
+   "id": "7C97CE2A-6D4D-4D32-B83D-26AADD19F579",
+   "digest": "18ca0e4539e093528e674a0f584f29612687f7b1"
+  },
+  "shot1_seg00_catwalk_front_touch": {
+   "id": "A1B4D58A-32DD-4A0C-AE31-9D15B25CEDA2",
+   "digest": "b9a31fe724ae07b1c7e83eec28e81d332bff0dd8"
+  },
+  "shot2_runway": {
+   "id": "95117F5B-439A-41E1-9CDA-5A8F061A95A7",
+   "digest": "bd20ffda67af17628bf9a6beac8d59165d3d9e47"
+  },
+  "shot2_seg00_lean_car_front": {
+   "id": "1B9C961C-A530-45B2-BEF9-95EB7403787D",
+   "digest": "9dbfc90c967ccbf0e414b7944290f9d1c285726c"
+  },
+  "shot3_runway": {
+   "id": "12A1A914-A2E2-4456-9936-F6207A4CB94E",
+   "digest": "68bbc0bd8b51c416571dbb4a427e1135ad2abdbf"
+  },
+  "shot3_seg00_catwalk_back_touch": {
+   "id": "3F551E9D-4C7E-41AF-9EFE-DADE4FBBB247",
+   "digest": "e94c63e41267b78254fef734e644dd50f9752b7c"
+  },
+  "shot4_world": {
+   "id": "FEF87E6A-B96C-499F-B9F1-702B9725FCBA",
+   "digest": "9bd71e51597a784726635a957af439b929ac4686"
+  },
+  "shot4_seg00_catwalk": {
+   "id": "E9553D39-EA24-4DBE-8CA5-DED18180B123",
+   "digest": "4932c3356767253fa51e95697ead7ea52d676830"
+  },
+  "shot4_seg01_lean_car_side": {
+   "id": "8B7A7FB6-1EC3-464B-ABD0-01B87AA9BF44",
+   "digest": "f0d71b095ad4806fa7ca922e4cb8b312e0fe72e4"
+  },
+  "shot5_runway": {
+   "id": "48D183C4-E41F-485E-95EA-C6F57B92A229",
+   "digest": "97b781b64d212ad108cbe449452fa65729743155"
+  },
+  "shot5_seg00_lean_back_front": {
+   "id": "61D54216-3D02-48C3-A5EF-5D31D5B620F3",
+   "digest": "7d00fe9f08ded74e0c3cbba6e1172aa4816f98ad"
+  }
+ }
+}
