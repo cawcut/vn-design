@@ -1,0 +1,26 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-10",
+      "platform": "macos",
+      "vn_version": "VN MCP 2026-12-10",
+      "inputs": "timelines of the shipped samples (the 5 s and 20 s runway samples, the 10 s parkour sample and the 13-shot parkour coverage sample), built from plan.json in temporary projects",
+      "checked": [
+        "a flipbook SVG (SMIL opacity) and a scrolling world SVG (animateTransform) play correctly in a temporary project",
+        "the 5 s and the 20 s runway samples (5 shots in one world, a car on the runway, a hand along the car, a 4 s lean close-up, perspective scale keyframes) were each built in one project from plan.json and previewed correctly",
+        "a parkour venue map (plan and elevation SVG overlays and 6 text labels) was built and previewed correctly",
+        "the 10 s parkour sample was built in one project (31 operations, follow_y done inside the world SVG plus figure keyframes) and 18 preview points matched the local render",
+        "the 13-shot coverage sample was built (side and close shots as SVG flipbooks with keyframes, the rear, head-on and overhead shots as rendered clips through add_overlay) and 17 preview points matched the local render"
+      ],
+      "not_checked": [
+        "run, sit and stand-up segments on their own in VN",
+        "export of any sample",
+        "cold start from the pack alone",
+        "how closely video models follow the reference videos",
+        "Windows"
+      ],
+      "result": "partial",
+      "notes": "The VN projects were temporary and are not part of the pack; nothing was exported. The date and the VN version (VN MCP 2026-12-10) are the author's own record. The platform is not recorded: macos is inferred from the macOS-only render tool the engine calls (qlmanage). vn.min_version in the manifest is the oldest VN the pack is meant for, as given by the pack's owner (Windows 0.7.0.298, macOS 1.8.0: the first VN versions that play SVG animation); it was not tested here."
+    }
+  ]
+}

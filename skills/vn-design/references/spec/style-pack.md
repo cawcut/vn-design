@@ -11,7 +11,7 @@ version, or without `spec_version`, are not supported.
 | `checklist.json` | required |
 | `build` block | required to build (generate VN calls) |
 | `reusable/vn-presets.json` | required when the recipe refers to presets |
-| `origin` and `license` of shipped media | required with `--public` |
+| `origin` and `license` of shipped media | optional: name them when you know them |
 | `tokens/` folder | required: a missing folder is a problem (`tokens.folder_missing`) |
 | `tokens/tokens.json`, `feasibility.json`, `unrecovered.json`, `rules.json`, `example/`, `verification.json`, `coverage.json`, input constraints | optional: missing is a warning, invalid when present is a problem; `coverage.json` is checked only when it exists or `source/source.json` names an `original_file` |
 
@@ -110,8 +110,10 @@ structure in pages; in a video, a page is a shot or a segment.
 `version` is the pack's own version; raise it whenever the pack changes, for
 example after a verification run. `spec_version` is the version of this spec.
 
-An input's `type` is `text`, or a file type: `image`, `video`, `audio` or `subtitles`
-(an `.srt` file). File inputs are checked for existence by `plan`.
+An input's `type` is `text`, `colour` (a text of the form `#RRGGBB`, or `#RRGGBBAA`), `json` (the path of a
+JSON file), or a media file type: `image`, `video`, `audio` or `subtitles` (an `.srt` file). File inputs (`json`
+and the media types) are checked for existence by `plan`; only the media types are inspected. Any other type is
+read as text, and `pack check` warns about it (`inputs.type`).
 
 A pack without a `build` recipe (its own engine draws the video) is **script-driven**:
 `plan` then plans no VN calls, lists the credit and upload steps its `vn` block declares,
@@ -127,7 +129,9 @@ every input it declares.
   `"0.6.4"` is still accepted. `pack brief` prints it per platform. In this repository every sample pack uses the object form,
   and a pack that places SVG items (`add_svg`, an SVG file as an overlay) needs VN for Windows 0.7.0.298 or later and VN for
   macOS 1.8.0 or later, so those packs say `{ "windows": "0.7.0.298", "macos": "1.8.0" }`; the other packs say
-  `0.6.4.282` and `1.7.0 (917)`.
+  `0.6.4.282` and `1.7.0 (917)`. `pack init` fills in the object form for the other packs. A version is numbers joined by
+  dots; the build that macOS writes in brackets counts as the last part (`1.7.0 (917)` is `1.7.0.917`), and `plan --vn-version`
+  compares VN's own version with it and warns when VN is older than the pack's minimum.
 - `verified_on`: `null` until a run is recorded; then the VN version of the last entry
   of `runs` in `verification.json`, whatever its `result` (read the `result` and the
   `not_checked` list before relying on it). It is kept by hand: `pack check` does not
@@ -169,12 +173,12 @@ Every asset has a `path` inside the pack and `rights`:
 - `reference-only`: taken from a third-party reference; for analysis and
   comparison only. Never in output, never in `reusable/`, never in a public pack.
 - `reusable`: owned by the pack authors or properly licensed; may appear in
-  output and ship with the pack. In a public pack every reusable asset also
-  names its `origin` and `license`.
+  output and ship with the pack. An asset may name its `origin` and `license`;
+  neither is required.
 
 Optional fields: `module` (a kind or `core`), `category`, `source_time_sec`
 (a number for a frame, `[start, end]` for a clip or audio, `null` for derived
-files), `shows`, `use`, `for_generation`.
+files), `shows`, `use`, `for_generation`, `origin`, `license`.
 
 ### 4.4 VN presets
 
@@ -420,6 +424,7 @@ marked *public*. Each problem or warning is reported with its rule id and a mess
 | `vn.pro_fallback` | a `pro_required` entry lacks `resource`, `kind` or `free_fallback`, or has no fallback and no `note` |
 | `inputs.not_list` | `inputs` is not a list |
 | `inputs.item` | an input lacks `id`, `role` or `type` |
+| `inputs.type` | warning: an input's `type` is not one the spec knows (it is read as text) |
 | `inputs.constraints` | a constraint key is unknown or its value is invalid, or a minimum exceeds its maximum |
 | `cawcut.enabled` | `cawcut.enabled` is not a boolean |
 | `cawcut.references` | `cawcut.references` is not a list |
@@ -447,7 +452,7 @@ marked *public*. Each problem or warning is reported with its rule id and a mess
 | `public.local_json` | *public*: `local.json` exists |
 | `public.signed_url` | *public*: a text file up to 2,000,000 bytes looks like it contains a signed URL |
 | `public.source_path` | *public*: `source/source.json` has an `original_file` that is a path, not a file name |
-| `public.asset_origin` | *public*: a reusable asset lacks `origin` or `license` |
-| `public.asset_unlisted` | *public*: a file under `reusable/` or `example/` is not listed in `assets` (except `reusable/vn-presets.json`, `example/inputs.json`, `example/facts.*.json` and `example/sequence.*.json`) |
+| `public.user_path` | *public*: a text file (md, json, txt, yaml, py, svg, srt, js and the like) holds an absolute user path such as `/Users/<name>/...` |
+| `public.non_english` | *public*: a text file has Chinese, Japanese, Korean or another non-Latin script (Greek letters, used as symbols, are fine), and `source/source.json` does not declare another `language` (a pack that says nothing is taken to be English) |
 
 Folders without any files are listed as information and are not problems.

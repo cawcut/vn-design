@@ -1,0 +1,172 @@
+{
+ "_note": "autoshow scenario actions (runway catwalk, touching and leaning on the car). Loaded automatically with the generic ones.",
+ "actions": {
+  "catwalk": {
+   "view": "side",
+   "kind": "loop-mirror",
+   "cycle_sec": 1.15,
+   "cycle_range": [
+    0.95,
+    1.4
+   ],
+   "keys": [
+    "catwalk_contact",
+    "catwalk_down",
+    "catwalk_pass",
+    "catwalk_up"
+   ],
+   "travel": true,
+   "label": "Runway catwalk",
+   "prompt_en": "Runway catwalk: chin slightly raised, shoulders back and chest open, long confident strides with a heel strike, feet landing along one straight line, hips swaying gently with each step, arms swinging in a small relaxed arc, torso leaning very slightly back, eyes straight ahead, an unhurried steady pace."
+  },
+  "runway_pose": {
+   "view": "side",
+   "kind": "hold",
+   "keys": [
+    [
+     "runway_pose",
+     0
+    ]
+   ],
+   "label": "Hold at the end of the runway",
+   "prompt_en": "Stops at the end of the runway and holds a pose: feet planted one in front of the other with the weight on the back leg, one hand on the hip, the other arm hanging naturally, chin slightly raised, gaze straight ahead, perfectly still."
+  },
+  "catwalk_front": {
+   "view": "front",
+   "kind": "loop-mirror",
+   "cycle_sec": 1.15,
+   "cycle_range": [
+    0.95,
+    1.4
+   ],
+   "keys": [
+    "fcat_contact",
+    "fcat_down",
+    "fcat_pass",
+    "fcat_up"
+   ],
+   "travel": true,
+   "stride_of": "catwalk",
+   "label": "Runway catwalk (front, walking toward the camera)",
+   "prompt_en": "Walks straight down the centre line of the runway toward the camera: each foot lands on the same straight line, one crossing in front of the other, hips swaying with every step, shoulders counter-rotating slightly, chin raised, eyes locked on the lens, arms swinging a little close to the body, an unhurried steady pace, getting closer and closer."
+  },
+  "catwalk_back": {
+   "view": "back",
+   "pose_view": "front",
+   "kind": "loop-mirror",
+   "cycle_sec": 1.15,
+   "cycle_range": [
+    0.95,
+    1.4
+   ],
+   "keys": [
+    "fcat_contact",
+    "fcat_down",
+    "fcat_pass",
+    "fcat_up"
+   ],
+   "travel": true,
+   "stride_of": "catwalk",
+   "label": "Runway catwalk (from behind, walking away)",
+   "prompt_en": "Walks away from the camera down the centre line of the runway, seen from behind: each foot lands on the same straight line, hips swaying, arms swinging a little, chin raised, an unhurried steady pace, getting farther and farther away."
+  },
+  "runway_pose_front": {
+   "view": "front",
+   "kind": "hold",
+   "keys": [
+    [
+     "runway_pose_front",
+     0
+    ]
+   ],
+   "label": "Front pose (hand on hip)",
+   "prompt_en": "Holds a pose facing the camera: weight on the right leg, left hand on the hip, right arm hanging naturally, shoulder line and hip line slightly tilted, chin raised, eyes on the lens, confident and relaxed, perfectly still."
+  },
+  "catwalk_front_touch": {
+   "view": "front",
+   "kind": "loop-mirror",
+   "keep_arms": true,
+   "cycle_sec": 1.15,
+   "cycle_range": [
+    0.95,
+    1.4
+   ],
+   "keys": [
+    "fcat_touch_contact",
+    "fcat_touch_down",
+    "fcat_touch_pass",
+    "fcat_touch_up"
+   ],
+   "travel": true,
+   "stride_of": "catwalk",
+   "label": "Runway catwalk (front, hand along the car)",
+   "prompt_en": "Walks toward the camera down the runway with the car on her right: feet landing on one line, hips swaying, her right hand reaching out so the fingertips trail lightly along the side of the car as she passes, eyes on the lens, an unhurried steady pace."
+  },
+  "catwalk_back_touch": {
+   "view": "back",
+   "pose_view": "front",
+   "kind": "loop-mirror",
+   "keep_arms": true,
+   "cycle_sec": 1.15,
+   "cycle_range": [
+    0.95,
+    1.4
+   ],
+   "keys": [
+    "fcat_touch_contact",
+    "fcat_touch_down",
+    "fcat_touch_pass",
+    "fcat_touch_up"
+   ],
+   "travel": true,
+   "stride_of": "catwalk",
+   "label": "Runway catwalk (back, hand along the car)",
+   "prompt_en": "Walks away from the camera down the runway, seen from behind, with the car on her right: feet on one line, hips swaying, her right hand reaching out so the fingertips trail lightly along the side of the car, an unhurried steady pace."
+  },
+  "lean_car_front": {
+   "view": "front",
+   "kind": "hold",
+   "keys": [
+    [
+     "lean_car_front",
+     0
+    ]
+   ],
+   "label": "Lean on the car (front)",
+   "prompt_en": "Stops beside the nose of the car and leans on it, facing the camera: weight on the left leg, ankles crossed, left hand on the hip, right hand resting on the edge of the car, body tilted slightly toward the car, head tilted a little, chin raised, eyes on the lens, confident and relaxed, perfectly still."
+  },
+  "lean_car_side": {
+   "view": "side",
+   "kind": "seq",
+   "dur": 1.2,
+   "keys": [
+    [
+     "stand",
+     0
+    ],
+    [
+     "lean_back_mid",
+     0.5
+    ],
+    [
+     "lean_back",
+     1
+    ]
+   ],
+   "label": "Lean back on the car nose (side)",
+   "prompt_en": "Walks past the nose of the car, turns and leans back against the front edge of it: standing right in front of the nose, hips against the edge, body tilted back about 12 degrees, hands resting on the edge behind her, knees slightly bent, one foot forward with the heel down, chin raised, eyes straight ahead, confident and still."
+  },
+  "lean_back_front": {
+   "view": "front",
+   "kind": "hold",
+   "keys": [
+    [
+     "lean_back_front",
+     0
+    ]
+   ],
+   "label": "Lean back on the car nose (front)",
+   "prompt_en": "Facing the camera, leaning back against the front edge of the car with the car right behind her: hands resting lightly on the edge of the car at her sides, ankles crossed, weight on one side, head tilted slightly, chin raised, eyes on the lens, confident and still."
+  }
+ }
+}

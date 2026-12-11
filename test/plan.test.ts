@@ -78,6 +78,29 @@ describe("planProduction", () => {
     ]);
   });
 
+  it("checks a colour input is #RRGGBB and a json input is a file that exists", async () => {
+    const { pack, image } = await withImage();
+    const colour = { id: "background", role: "the background", type: "colour", count: 1 };
+    const json = { id: "timeline", role: "the timetable", type: "json", count: 1 };
+    const own = { ...pack, inputs: [...pack.inputs, colour, json] };
+    const file = path.join(path.dirname(image), "timeline.json");
+    await writeFile(file, "{}");
+    const ok = await planProduction({
+      pack: own,
+      inputs: { main_image: image, title: "t", background: "#1B2644", timeline: file },
+    });
+    expect(ok.inputProblems).toEqual([]);
+    expect(ok.agentChecks.join("\n")).not.toContain("timeline");
+    const bad = await planProduction({
+      pack: own,
+      inputs: { main_image: image, title: "t", background: "navy", timeline: path.resolve("/fixture/none.json") },
+    });
+    expect(bad.inputProblems).toEqual([
+      "background: not a colour (#RRGGBB): navy",
+      `timeline: file not found: ${path.resolve("/fixture/none.json")}`,
+    ]);
+  });
+
   it("checks every word of a list of words against its own limit (maxCharsEach) or the input's (maxChars)", async () => {
     const { pack } = await withImage();
     const words = {

@@ -1,0 +1,136 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "an action as one flipbook SVG overlay (opacity switched by SMIL animate)",
+      "status": "supported",
+      "vn": {
+        "tool": "add_svg",
+        "args": "the flipbook SVG for one action, starting at atSec"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "a two-second walk segment played frame by frame correctly in a temporary project"
+    },
+    {
+      "id": "E2",
+      "name": "scrolling ground, ticks and chair for a following camera",
+      "status": "supported",
+      "vn": {
+        "tool": "add_svg",
+        "args": "animateTransform translate with values and keyTimes inside the SVG"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the ticks scrolled and the chair came in from the right in the preview"
+    },
+    {
+      "id": "E3",
+      "name": "moving a whole SVG out of the picture with set_keyframes",
+      "status": "impossible",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "x only runs from 0 to 1 (the centre stays in the picture)"
+      },
+      "alternative": "write the scroll inside the SVG (animateTransform) and leave the overlay still",
+      "ref": "",
+      "deviation": ""
+    },
+    {
+      "id": "E4",
+      "name": "an overlay that ends after the main track",
+      "status": "approximate",
+      "vn": {
+        "tool": "create_project, add_clips",
+        "args": "VN refuses it"
+      },
+      "alternative": "set the length of the background colour block on the main track to total_sec first",
+      "ref": "",
+      "deviation": "a new project's main track is 3 seconds long"
+    },
+    {
+      "id": "E5",
+      "name": "the five-second runway sample in one project from plan.json",
+      "status": "supported",
+      "vn": {
+        "tool": "add_svg",
+        "args": "3 calls: scrolling background at the bottom, the figure above"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "8 preview frames matched the local render; not exported"
+    },
+    {
+      "id": "E6",
+      "name": "the twenty-second six-shot runway sample",
+      "status": "supported",
+      "vn": {
+        "tool": "add_svg, set_keyframes",
+        "args": "21 operations (14 add_svg and 7 set_keyframes); perspective shots with scale and x/y keyframes"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "previewed; not exported"
+    },
+    {
+      "id": "E7",
+      "name": "parkour actions: leap, speed vault, climb, drop, roll",
+      "status": "supported",
+      "vn": {
+        "tool": "add_svg, set_keyframes",
+        "args": "31 operations for the 10-second sample; the world SVG moves up and down inside itself to follow the height"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "18 preview points matched the local render; not exported"
+    },
+    {
+      "id": "E8",
+      "name": "the thirteen-shot coverage sample",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_svg, add_overlay",
+        "args": "side, close and extreme close shots as SVG flipbooks with keyframes; rear, head-on and overhead shots as rendered clips"
+      },
+      "alternative": "the shots VN cannot draw are clips rendered by the engine",
+      "ref": "",
+      "deviation": "17 preview points matched; not exported"
+    },
+    {
+      "id": "E9",
+      "name": "the parkour venue map (plan and elevation) with labels",
+      "status": "supported",
+      "vn": {
+        "tool": "add_svg, add_text, replace_media",
+        "args": "two SVG overlays and six text labels; replace_media swaps an edited SVG into the same overlay"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "text font size on 1080p must be 8 to 11, 22 is too big"
+    },
+    {
+      "id": "E10",
+      "name": "sit down, stand up and the general jump",
+      "status": "untested",
+      "vn": {
+        "tool": "add_svg",
+        "args": "flipbook SVGs like the others"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "not previewed in VN on their own"
+    },
+    {
+      "id": "E11",
+      "name": "export of a finished video",
+      "status": "untested",
+      "vn": {
+        "tool": "export_project",
+        "args": ""
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "not done for any sample"
+    }
+  ]
+}

@@ -1,0 +1,943 @@
+{
+  "pack": "body-pose-actions",
+  "version": "1.3.2",
+  "spec_version": "2.1",
+  "kind": [
+    "video-style"
+  ],
+  "created": "2026-12-10",
+  "summary": "Flat full-body figure (same palette as bust-face-expressions) driven by joint-angle tables: 32 actions (walk, runway catwalk from side/front/back, run, jump, sit, stand, ...), props limited to a chair, one car parked on the runway and the runway, a multi-shot timeline engine (side tracking, perspective approach/retreat, close-up, wide) that renders a reference video, per-segment flipbook SVGs for VN, and a timed action script for video-generation prompts. Parkour scenario (v1.1): venue data + plan/elevation maps, 5 side-view parkour actions (speed vault, climb up, leap, drop, forward roll), obstacles with heights, hands planted by IK, camera tilt, a 10 s 6-shot sample with position-reference layout. v1.2: cameras beyond the side view - close-ups and extreme close-ups (focus), rear / head-on perspective cameras at any height (low and high angle), an overhead drone shot, and cutting on the action (a move split over several cameras); 13-shot coverage sample. v1.2.1: each height-dependent parkour action stores the obstacle heights it was checked for (rise_range, from tools/sweep_heights.py) and build warns outside them. v1.3: parkour moves place themselves from their obstacle (auto) and a run can end at the next move take-off (to: next), so a timeline writes no coordinates. v1.3.1: per-shot export (shots/: shot_NN.mp4 cut by frame index, shot_NN.md, first/last frame png, index with short-shot flags). v1.3.2: climb no longer pushes a knee/foot through the wall corner (higher hips before the knee lift, folded trailing leg; penetration check sampled at 120 fps).",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md",
+    "flow": "flow.md",
+    "pitfalls": "pitfalls.md",
+    "readme": "README.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": {
+      "windows": "0.7.0.298",
+      "macos": "1.8.0"
+    },
+    "verified_on": "VN MCP 2026-12-10, previewed in temporary projects, not exported (details in README.md)",
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "timeline",
+      "role": "ordered list of actions with duration, facing and positions",
+      "type": "json",
+      "count": 1,
+      "replace_with": "your own timeline (copy example/timeline-demo.json)",
+      "optional": true
+    },
+    {
+      "id": "character",
+      "role": "real-person character reference for the video model (outside the pack)",
+      "type": "image",
+      "count": 1,
+      "replace_with": "the user's own character image",
+      "optional": true
+    },
+    {
+      "id": "background",
+      "role": "solid background colour of the reference video",
+      "type": "colour",
+      "count": 1,
+      "replace_with": "any colour in tokens/tokens.json",
+      "optional": true
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "for_generation_legend": "true = recommended CawCut generation reference (1-3 per node, only when cawcut.enabled); false = analysis and acceptance check only",
+  "assets": [
+    {
+      "path": "00-style-board/style-board.jpg",
+      "module": "core",
+      "category": "style-board",
+      "source_time_sec": null,
+      "shows": "representative pose of each of the 32 actions",
+      "use": [
+        "visual reference",
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/style-board.svg",
+      "module": "core",
+      "category": "style-board",
+      "source_time_sec": null,
+      "shows": "vector source of the style board",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/rig.json",
+      "module": "core",
+      "category": "rig",
+      "source_time_sec": null,
+      "shows": "body proportions in px",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/poses.json",
+      "module": "core",
+      "category": "poses",
+      "source_time_sec": null,
+      "shows": "generic key poses as absolute joint angles (side and front view)",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/actions.json",
+      "module": "core",
+      "category": "actions",
+      "source_time_sec": null,
+      "shows": "15 generic actions (the autoshow ones are in scenarios/autoshow/actions.json)",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "tokens/tokens.json",
+      "module": "core",
+      "category": "tokens",
+      "source_time_sec": null,
+      "shows": "colours, canvas, stroke widths",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/rig.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "joint-angle rig to flat SVG figure",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/library.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "pose/action loading and interpolation",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/timeline.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "timeline, shot and shared-world resolution, stride/cadence, perspective scale",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/build.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "multi-shot timeline to reference video (flat or skeleton), flipbook SVGs, VN plan, script and <=15 s chunks",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/render.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "local SVG to PNG/mp4 (QuickLook + ffmpeg)",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/sheet.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "pose sheets and style board",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/slide.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "foot-slide check and stride fit",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/tests/test_engine.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "53 checks incl. IK reach, camera dolly/truck, turn, skeleton style, chunking, world consistency",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "tools/gen_walk.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "walk and catwalk poses from ankle trajectories (two-link IK)",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/timeline-demo.json",
+      "module": "core",
+      "category": "timeline",
+      "source_time_sec": null,
+      "shows": "demo timeline: stand, walk, run, walk to chair, turn, sit, stand up",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/demo/reference.mp4",
+      "module": "core",
+      "category": "example",
+      "source_time_sec": null,
+      "shows": "11.9 s reference video rendered from the demo timeline (1280x720, 30 fps)",
+      "use": [
+        "acceptance check",
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/crouch.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of crouch",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/jump.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of jump",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/jumping_jack.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of jumping_jack",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/pick_up.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of pick_up",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/reach_up.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of reach_up",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/run.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of run",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/sit.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of sit",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/sit_down.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of sit_down",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/stand.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of stand",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/stand_front.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of stand_front",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/stand_up.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of stand_up",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/walk.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of walk",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/wave.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of wave",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/autoshow/5s/timeline.json",
+      "module": "core",
+      "category": "timeline",
+      "source_time_sec": null,
+      "shows": "5 s car-show runway sample: catwalk past a car, then a hand-on-hip pose",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/autoshow/5s/prompt.md",
+      "module": "core",
+      "category": "prompts",
+      "source_time_sec": null,
+      "shows": "filled-in CN/EN video prompt, expected result table and checks for the runway sample",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/autoshow/sheets/catwalk.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of catwalk",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/autoshow/sheets/runway_pose.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of runway_pose",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/scene.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "ground, runway, car, chair, perspective runway; full frames and VN world items",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/autoshow/20s/timeline.json",
+      "module": "core",
+      "category": "timeline",
+      "source_time_sec": null,
+      "shows": "20 s, 6-shot car-show runway sample in one shared world: car on the runway, hand along the car, 4 s lean close-up, side lean against the nose, closing front two-shot",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/autoshow/20s/prompt.md",
+      "module": "core",
+      "category": "prompts",
+      "source_time_sec": null,
+      "shows": "filled-in CN/EN multi-shot video prompt, shot table and checks for the 20 s sample",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/autoshow/sheets/catwalk_back.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of catwalk_back",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/autoshow/sheets/catwalk_front.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of catwalk_front",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/autoshow/sheets/runway_pose_front.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of runway_pose_front",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/autoshow/sheets/catwalk_back_touch.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of catwalk_back_touch",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/autoshow/sheets/catwalk_front_touch.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of catwalk_front_touch",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/autoshow/sheets/lean_car_front.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of lean_car_front",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/autoshow/sheets/lean_car_side.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of lean_car_side",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/autoshow/sheets/lean_back_front.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of lean_back_front",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/reach.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "2-bone IK: hand onto a point of the car (touch)",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "tools/plan_diff.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "diff two plan.json files so a VN project is synced by touching only what changed",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/autoshow/actions.json",
+      "module": "core",
+      "category": "actions",
+      "source_time_sec": null,
+      "shows": "10 autoshow actions: catwalk (side/front/back), touching and leaning on the car",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/autoshow/poses.json",
+      "module": "core",
+      "category": "poses",
+      "source_time_sec": null,
+      "shows": "autoshow key poses, inheriting from the generic poses",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/autoshow/README.md",
+      "module": "core",
+      "category": "docs",
+      "source_time_sec": null,
+      "shows": "autoshow scenario: world, actions, files",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/README.md",
+      "module": "core",
+      "category": "docs",
+      "source_time_sec": null,
+      "shows": "engine usage: world coordinates, cameras, IK, turn, chunking, formulas",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "tools/plan_lint.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "check a VN plan against VN limits before any VN call (also run by engine.build)",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "tools/vn_sync.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "id map + sync steps: only redo the VN items whose plan entry changed",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/autoshow/20s/vn-items.json",
+      "module": "core",
+      "category": "example",
+      "source_time_sec": null,
+      "shows": "key -> VN item id map of the 20 s sample project",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/README.md",
+      "module": "core",
+      "category": "readme",
+      "source_time_sec": null,
+      "shows": "parkour scenario: world, 5 actions, the test that shaped it, limits",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/venue.json",
+      "module": "core",
+      "category": "venue",
+      "source_time_sec": null,
+      "shows": "parkour venue: facilities (heights, positions), route lane, stations; one source for the engine and the maps",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/actions.json",
+      "module": "core",
+      "category": "actions",
+      "source_time_sec": null,
+      "shows": "5 parkour actions",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/poses.json",
+      "module": "core",
+      "category": "poses",
+      "source_time_sec": null,
+      "shows": "parkour pose tables (relative-height hips, roll by rotation)",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/venue-maps/plan.svg",
+      "module": "core",
+      "category": "map",
+      "source_time_sec": null,
+      "shows": "plan view of the parkour venue, no text",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/venue-maps/elevation.svg",
+      "module": "core",
+      "category": "map",
+      "source_time_sec": null,
+      "shows": "side elevation along the route lane, x aligned with the plan, scale figure and height ruler",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/10s/timeline.json",
+      "module": "core",
+      "category": "timeline",
+      "source_time_sec": null,
+      "shows": "10 s, 6-shot parkour sample in one venue",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/10s/prompt.md",
+      "module": "core",
+      "category": "prompts",
+      "source_time_sec": null,
+      "shows": "filled CN/EN multi-shot prompt, venue and route in metres, shot table, checks",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/sheets/leap.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of leap",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/sheets/speed_vault.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of speed_vault",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/sheets/climb_up.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of climb_up",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/sheets/drop.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of drop",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/sheets/roll.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of roll",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/10s/vn-items.json",
+      "module": "core",
+      "category": "example",
+      "source_time_sec": null,
+      "shows": "key -> VN item id map of the 10 s parkour sample project (64)",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/coverage/timeline.json",
+      "module": "core",
+      "category": "timeline",
+      "source_time_sec": null,
+      "shows": "13-shot multi-camera coverage of the parkour line: overhead, rear low-angle, same-height rear, head-on, close-ups and extreme close-ups, cut on the action",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/coverage/prompt.md",
+      "module": "core",
+      "category": "prompts",
+      "source_time_sec": null,
+      "shows": "filled CN/EN prompt with the 13-shot camera table (position, shot size, angle)",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/sheets/run_front.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of run_front",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/sheets/run_back.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of run_back",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/coverage/vn-items.json",
+      "module": "core",
+      "category": "example",
+      "source_time_sec": null,
+      "shows": "key -> VN item id map of the coverage sample project (65)",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    }
+  ]
+}

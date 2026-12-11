@@ -1,0 +1,65 @@
+{
+ "_note": "Actions play one after another. x0/x1 = figure origin as a fraction of the canvas width ('@chair' = the spot that puts the hips on the chair). walk/run: leave x1 out to get a natural stride (feet never slide), or give x1 and the cadence is solved from the distance. dur is seconds. scale shrinks the whole figure so the path fits the frame. camera=follow keeps the figure at follow_x and scrolls the ground and the chair (figure can be large); camera=static keeps the camera still and the figure crosses the frame (needs a smaller scale).",
+ "canvas": [
+  1920,
+  1080
+ ],
+ "fps": 30,
+ "ground_y": 0.86,
+ "scale": 1.15,
+ "props": [
+  {
+   "type": "chair",
+   "x": 2.045,
+   "facing": "left"
+  }
+ ],
+ "segments": [
+  {
+   "action": "stand",
+   "dur": 1.0,
+   "x0": 0.5,
+   "facing": "right"
+  },
+  {
+   "action": "walk",
+   "dur": 2.0
+  },
+  {
+   "action": "run",
+   "dur": 1.4
+  },
+  {
+   "action": "stand",
+   "dur": 0.6
+  },
+  {
+   "action": "walk",
+   "dur": 1.0,
+   "x1": "@chair"
+  },
+  {
+   "action": "turn",
+   "to": "left",
+   "dur": 0.9
+  },
+  {
+   "action": "sit_down",
+   "dur": 1.8
+  },
+  {
+   "action": "sit",
+   "dur": 1.2
+  },
+  {
+   "action": "stand_up",
+   "dur": 1.6
+  },
+  {
+   "action": "stand",
+   "dur": 0.8
+  }
+ ],
+ "camera": "follow",
+ "follow_x": 0.5
+}

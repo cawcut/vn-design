@@ -52,7 +52,7 @@ Then build in VN following section 6 of the main document. **Note: `add_overlay`
 
 ## Spec v2 additions
 
-This copy follows the style-pack spec v2 where that did not conflict with the existing pack. Compared with the earlier version of this pack: the pack folder and the main files were renamed to the spec names (`style-card.md`, `style-params.json`, version number moved into `manifest.json`), the status words in the VN capability table were changed to 支持 / 近似 / 做不到 / 未实测, and the files below were added. Rules and measured values are unchanged.
+This copy follows the style-pack spec v2 where that did not conflict with the existing pack. Compared with the earlier version of this pack: the pack folder and the main files were renamed to the spec names (`style-card.md`, `style-params.json`, version number moved into `manifest.json`), the status words in the VN capability table were changed to supported / approximate / impossible / untested, and the files below were added. Rules and measured values are unchanged.
 
 New files:
 | File | What it is |

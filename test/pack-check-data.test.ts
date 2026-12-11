@@ -171,13 +171,51 @@ const cases: Case[] = [
     message: "verification.json: not valid JSON",
     pack: { files: { "verification.json": "{runs:" } },
   },
-  {
-    rule: "public.asset_origin",
-    message: "reusable asset without origin and license: reusable/logo.png",
-    public: true,
-    pack: { manifest: { assets: [{ path: "reusable/logo.png", rights: "reusable", for_generation: false }] } },
-  },
 ];
+
+describe("what a public pack may contain", () => {
+  /** The rule and the place of each problem a public check finds, without the explaining text. */
+  const problemsOf = async (opts: MakePackOptions) =>
+    (await checkPack(await makePack(opts), { public: true })).problems.map(
+      (p) => `${p.rule} ${/ in ([^:\s]+:\d+)/.exec(p.message)?.[1] ?? p.message}`,
+    );
+
+  it("flags an absolute user path in a text file, only with --public", async () => {
+    const opts = { files: { "example/plan.json": `{"path": "${"/Users"}/someone/Movies/pack/a.svg"}` } };
+    expect(await problemsOf(opts)).toEqual(["public.user_path example/plan.json:1"]);
+    expect((await checkPack(await makePack(opts), { public: false })).problems).toEqual([]);
+  });
+
+  it("flags text in another script in a pack that is in English or says nothing, and names the first line", async () => {
+    const found = await problemsOf({ files: { "README.md": "# demo\n\nHello\n\u4f60\u597d\n" } });
+    expect(found).toEqual(["public.non_english README.md:4"]);
+    expect(
+      await problemsOf({ files: { "tools/make.py": "# \u0436\u0443\u0440\u043d\u0430\u043b\nprint(1)\n" } }),
+    ).toHaveLength(1);
+  });
+
+  it("lets Greek letters stand as symbols in English text", async () => {
+    const files = { "README.md": "# demo\n\nPulse width 5 \u03bcs, angle \u03c6, area \u03c0r2.\n" };
+    expect(await problemsOf({ files })).toEqual([]);
+  });
+
+  it("lets a pack that declares another language have its own text", async () => {
+    const files = { "README.md": "# demo\n\n\u4f60\u597d\n", "source/source.json": JSON.stringify({ language: "zh" }) };
+    expect(await problemsOf({ files })).toEqual([]);
+    expect(
+      await problemsOf({ files: { ...files, "source/source.json": JSON.stringify({ language: "auto" }) } }),
+    ).toEqual([]);
+  });
+
+  it("warns about an input type the spec does not know, and accepts colour and json", async () => {
+    const input = (type: string) => ({ inputs: [{ id: "x", role: "x", type, count: 1 }] });
+    const warn = async (type: string) =>
+      (await checkPack(await makePack({ manifest: input(type) }), { public: true })).warnings.map((w) => w.rule);
+    expect(await warn("colour")).not.toContain("inputs.type");
+    expect(await warn("json")).not.toContain("inputs.type");
+    expect(await warn("color")).toContain("inputs.type");
+  });
+});
 
 describe("pack data files baseline", () => {
   it("valid 2.1 pack passes", async () => {
@@ -233,58 +271,12 @@ describe("pack data files baseline", () => {
     expect(r.problems.map((p) => p.rule)).toEqual(["docs.missing"]);
   });
 
-  it("origin and license are not required without --public", async () => {
+  it("origin and license are not required, with or without --public", async () => {
     const dir = await makePack({
       manifest: { assets: [{ path: "reusable/logo.png", rights: "reusable", for_generation: false }] },
+      files: { "reusable/font.ttf": "x", "example/city.jpg": "x" },
     });
     expect((await checkPack(dir, { public: false })).problems).toEqual([]);
-  });
-});
-
-describe("public packs list every shipped media file", () => {
-  it("flags files in reusable/ and example/ that assets does not list", async () => {
-    const dir = await makePack({ files: { "reusable/font.ttf": "x", "example/city.jpg": "x" } });
-    const r = await checkPack(dir, { public: true });
-    expect(r.problems).toEqual([
-      {
-        rule: "public.asset_unlisted",
-        message: "file not listed in assets (needs origin and license): example/city.jpg",
-      },
-      {
-        rule: "public.asset_unlisted",
-        message: "file not listed in assets (needs origin and license): reusable/font.ttf",
-      },
-    ]);
-    expect((await checkPack(dir, { public: false })).problems).toEqual([]);
-  });
-
-  it("exempts only the known data files, not any JSON or Markdown", async () => {
-    const dir = await makePack({
-      files: {
-        "example/facts.rough.json": "{}",
-        "example/sequence.rough.json": "{}",
-        "example/notes.md": "# n",
-        "reusable/lottie.json": "{}",
-      },
-    });
-    expect((await checkPack(dir, { public: true })).problems.map((p) => p.message)).toEqual([
-      "file not listed in assets (needs origin and license): example/notes.md",
-      "file not listed in assets (needs origin and license): reusable/lottie.json",
-    ]);
-  });
-
-  it("accepts listed files, backslash paths, vn-presets.json and example/inputs.json", async () => {
-    const asset = (p: string) => ({
-      path: p,
-      rights: "reusable",
-      for_generation: false,
-      origin: "team",
-      license: "CC0-1.0",
-    });
-    const dir = await makePack({
-      manifest: { assets: [asset("reusable/logo.png"), asset("example\\city.jpg")] },
-      files: { "example/city.jpg": "x", "reusable/vn-presets.json": "{}" },
-    });
     expect((await checkPack(dir, { public: true })).problems).toEqual([]);
   });
 });

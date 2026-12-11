@@ -4,7 +4,7 @@ import type { BuildRecipe } from "../recipe/types.js";
 import { isHex } from "../util/colour.js";
 import { isPackJsonPath, readJson } from "./files.js";
 import { normalizeAssetPath, readManifest } from "./manifest.js";
-import { isObject, type Json } from "./types.js";
+import { includes, isObject, type Json, MEDIA_INPUT_TYPES } from "./types.js";
 
 export interface PackInput {
   id: string;
@@ -17,9 +17,6 @@ export interface PackInput {
   optional?: boolean;
 }
 
-/** Input types whose values are file paths. */
-const MEDIA_INPUT_TYPES = new Set(["image", "video", "audio", "subtitles"]);
-
 /** An input value: one path or text, or a list of them for list inputs. */
 export type InputValue = string | string[];
 export type Inputs = Record<string, InputValue>;
@@ -31,7 +28,12 @@ export function isListInput(input: PackInput): boolean {
 
 /** Whether an input's value is a media file path (as opposed to text). */
 export function isMediaInput(input: PackInput): boolean {
-  return MEDIA_INPUT_TYPES.has(input.type);
+  return includes(MEDIA_INPUT_TYPES, input.type);
+}
+
+/** Whether an input's value is a path to a file that must exist: a media file or a JSON file (which is never inspected or uploaded). */
+export function isFileInput(input: PackInput): boolean {
+  return isMediaInput(input) || input.type === "json";
 }
 
 export interface ChecklistItem {

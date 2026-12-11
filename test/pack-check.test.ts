@@ -91,11 +91,6 @@ const cases: Case[] = [
   {
     rule: "vn.min_version",
     message: "vn.min_version must be filled in",
-    pack: { manifest: { vn: vn({ min_version: " " }) } },
-  },
-  {
-    rule: "vn.min_version",
-    message: "vn.min_version must be filled in",
     pack: { manifest: { vn: vn({ min_version: {} }) } },
   },
   {

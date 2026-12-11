@@ -1,4 +1,5 @@
 import path from "node:path";
+import { CJK, OTHER_SCRIPT, USER_PATH } from "../util/text-rules.js";
 
 export interface GuardConfig {
   /** E-mail addresses that may appear in committed files. */
@@ -36,10 +37,6 @@ export function scanPaths(paths: string[]): Finding[] {
     .map((file) => ({ rule: "path.internal", file, message: "internal material must not be committed" }));
 }
 
-// Patterns are built from pieces so this file does not match itself.
-// The drive form accepts one or two backslashes (JSON escapes them) or a slash, in any case.
-const USER_PATH =
-  /(?:[A-Za-z]:(?:\\{1,2}|\/)[Uu][Ss][Ee][Rr][Ss](?:\\{1,2}|\/)|\/Users\/|\/home\/)(?!<|\.\.\.|\$|example\b|user\b)[A-Za-z0-9._-]+/;
 const SECRETS = [
   /Bearer\s+[A-Za-z0-9._~+/-]{20,}/,
   /\bsk-[A-Za-z0-9_-]{20,}/,
@@ -51,12 +48,6 @@ const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const EMAIL_ALWAYS_OK = /@example\.(com|org|net)$/i;
 /** "logo@2x.png" is an asset name and "git@github.com" a git remote, not addresses. */
 const NOT_AN_EMAIL = /^git@|\.(png|jpe?g|gif|webp|avif|svg|heic|mp4|mov|m4a|mp3|wav|json|md|txt|ttf|otf|woff2?)$/i;
-/** Chinese, Japanese and Korean text, radicals, compatibility forms, enclosed letters, the marks around it (U+3000 to U+303F) and the full-width forms. */
-const CJK =
-  /[\u2e80-\u2fdf\u3000-\u30ff\u3200-\u33ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef\u{20000}-\u{2fa1f}]/u;
-/** Text in a script other than Latin: Greek, Cyrillic, Armenian, Hebrew, Arabic, Indic, Thai, Georgian, Hangul jamo and the like. */
-const OTHER_SCRIPT =
-  /[\u0370-\u03ff\u0400-\u052f\u0530-\u058f\u0590-\u05ff\u0600-\u077f\u0780-\u07bf\u0900-\u0dff\u0e00-\u109f\u10a0-\u10ff\u1100-\u11ff\u1200-\u139f\u1780-\u18af\u3100-\u312f\ua000-\ua4cf]/;
 /** Characters that cannot be seen: a byte order mark, zero-width and direction marks, a soft hyphen. */
 const INVISIBLE = /[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/;
 

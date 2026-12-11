@@ -1,0 +1,116 @@
+{
+ "_note": "10 s parkour sample, 6 shots (hard cuts) of ONE course (scenarios/parkour/venue.json, units = body heights, 1 = 1.75 m): run-in, speed vault over a 0.96 m box, jump-up climb onto a 2.2 m block, run along its top, leap the 1.6 m gap to the raised deck, step off the 2.2 m deck, forward roll, run out. Positions are computed: a move placed on an obstacle starts and ends where its action says (`auto` in actions.json), a run with `\"to\": \"next\"` ends exactly at the take-off of the move that follows, and positions chain from segment to segment and shot to shot (nothing writes a coordinate except `start_x`). Cameras: static wide (course overview), follow medium, static medium wide, follow close-up with vertical tilt, truck along the route, follow medium.",
+ "canvas": [
+  1920,
+  1080
+ ],
+ "fps": 30,
+ "venue": "scenarios/parkour/venue.json",
+ "start_x": 0.9,
+ "shots": [
+  {
+   "title": "Wide shot establishing the venue and the route",
+   "camera": "static",
+   "scale": 0.3,
+   "ground_y": 0.62,
+   "view_x": 7.4,
+   "segments": [
+    {
+     "action": "stand",
+     "dur": 0.5,
+     "facing": "right"
+    },
+    {
+     "action": "run",
+     "to": "next"
+    }
+   ]
+  },
+  {
+   "title": "Tracking medium shot: speed vault over the parkour box",
+   "camera": "follow",
+   "follow_x": 0.4,
+   "scale": 0.9,
+   "ground_y": 0.86,
+   "segments": [
+    {
+     "action": "speed_vault",
+     "obstacle": "B1"
+    },
+    {
+     "action": "run",
+     "to": "next"
+    }
+   ]
+  },
+  {
+   "title": "Locked-off medium-wide shot: jump to catch the wall edge, climb onto the high platform",
+   "camera": "static",
+   "scale": 0.55,
+   "ground_y": 0.86,
+   "view_x": 7.2,
+   "segments": [
+    {
+     "action": "climb_up",
+     "obstacle": "P1"
+    },
+    {
+     "action": "run",
+     "to": "next"
+    }
+   ]
+  },
+  {
+   "title": "Tracking close shot: take-off from the platform, leap across the gap",
+   "camera": "follow",
+   "follow_x": 0.4,
+   "follow_y": 1.0,
+   "scale": 1.15,
+   "ground_y": 0.9,
+   "segments": [
+    {
+     "action": "leap",
+     "obstacle": "P2"
+    },
+    {
+     "action": "run",
+     "to": "next"
+    }
+   ]
+  },
+  {
+   "title": "Trucking wide shot: drop down, forward roll to absorb the impact",
+   "camera": "static",
+   "scale": 0.55,
+   "ground_y": 0.86,
+   "view_x": 11.0,
+   "view_x1": 12.6,
+   "segments": [
+    {
+     "action": "drop",
+     "obstacle": "P2"
+    },
+    {
+     "action": "roll"
+    }
+   ]
+  },
+  {
+   "title": "Tracking medium shot: back on the feet, running on",
+   "camera": "follow",
+   "follow_x": 0.4,
+   "scale": 0.9,
+   "ground_y": 0.86,
+   "segments": [
+    {
+     "action": "run",
+     "dur": 0.7
+    },
+    {
+     "action": "stand",
+     "dur": 0.5
+    }
+   ]
+  }
+ ]
+}

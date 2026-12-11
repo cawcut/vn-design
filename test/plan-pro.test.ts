@@ -36,7 +36,7 @@ async function maskPack(shape: string, extra: Record<string, unknown>, vn: Recor
       ...(Object.keys(vn).length
         ? {
             vn: {
-              min_version: "0.6.4",
+              min_version: { windows: "0.6.4.282", macos: "1.7.0" },
               verified_on: null,
               pro_required: [],
               credit_steps: [],

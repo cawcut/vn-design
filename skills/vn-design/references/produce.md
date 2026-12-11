@@ -28,7 +28,9 @@ the SKILL.md one folder up says how to run them.
    styles). Fix every `inputProblems`
    entry with the user. For each `agentChecks` entry, call `inspect_media` and
    check it; a photo whose `rotation` is not 0 cannot be cropped by VN, so ask the
-   user for an upright copy. A `warnings` entry saying a list input has no files
+   user for an upright copy. A `warnings` entry saying VN is older than the pack's
+   oldest means some steps may fail or look different: tell the user and let them decide (pass `--vn-version` with the
+   first line of `get_workspace` to get it). A `warnings` entry saying a list input has no files
    yet means the step counts are only an estimate: get the files and plan again. When
    you already have facts the recipe reads (a `timeline`, `callouts`, `pages`), give them
    with `--facts <file>`: the counts and the problems then follow them (the project, its

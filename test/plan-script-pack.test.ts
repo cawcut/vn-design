@@ -18,7 +18,7 @@ async function scriptPack() {
         { id: "voice", role: "narration voice", type: "vn-tts-voice", count: 1 },
       ],
       vn: {
-        min_version: "0.6.4",
+        min_version: { windows: "0.6.4.282", macos: "1.7.0" },
         verified_on: null,
         pro_required: [],
         credit_steps: ["generate_tts: 0.008 credits per character"],

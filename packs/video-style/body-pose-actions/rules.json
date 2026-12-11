@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "id": "R1",
+      "text": "One person with one fixed set of proportions and no facial detail except an eye dot and a nose dot, which only show the facing."
+    },
+    {
+      "id": "R2",
+      "text": "The figure is round-capped lines (torso 62 px, leg 34, arm 26, foot 26) and a few circles: no gradient, no text, no filter."
+    },
+    {
+      "id": "R3",
+      "text": "The near-side arm, leg and foot are bright and the far side is one shade darker."
+    },
+    {
+      "id": "R4",
+      "text": "There is one ground line and the feet stay on it, except in flight."
+    },
+    {
+      "id": "R5",
+      "text": "Angles are absolute, measured against the world and not against the parent bone."
+    },
+    {
+      "id": "R6",
+      "text": "An action is a set of key poses and their times; loops follow a cycle and the travel is computed from the stride."
+    },
+    {
+      "id": "R7",
+      "text": "The camera is a fixed side view; the front view is for the wave and the jumping jack, and for the runway shots built as perspective."
+    },
+    {
+      "id": "R8",
+      "text": "The facing never flips: a turn goes through the front or the back (the turn action)."
+    },
+    {
+      "id": "R9",
+      "text": "The step rate is never written by hand: the number of cycles follows the distance, so the feet do not slide."
+    },
+    {
+      "id": "R10",
+      "text": "The figure carries the motion only: never put a real person, a brand logo or an app screen on it."
+    }
+  ]
+}

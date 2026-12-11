@@ -1,0 +1,140 @@
+{
+ "_note": "20 s auto-show runway sample, 5 shots (hard cuts) of ONE world: a runway 8 body heights long and 3 wide (x from 0 to 8, lateral -1.5..1.5), one car parked ON the runway on its right half (lateral +0.85, x 3.3..5.8, nose toward +x), plain background. The model walks a lane 0.1 body heights right of the centre line, right beside the car (its flank is 0.335 away), touches it with her right hand, stops at the nose and leans on it, walks away along the car (rear view), then turns, walks back along the car in a side view and leans back against the car's nose. Every shot is a camera on the same world; the close-up is the same perspective camera moved 1.5 body heights in front of her. Positions (wx, body heights) chain from segment to segment and shot to shot. Shot 6 is the same moment as the end of shot 5 seen from the front: the camera stands on the car's centre line (cam_lat) and she stands in front of the nose (model_lat = car lateral), the car right behind her. Camera moves: shot 3 and shot 6 dolly in slowly (cam_x -> cam_x1), shot 5 trucks along the runway (view_x -> view_x1). The hand on the car is solved by IK (segment `touch`).",
+ "canvas": [
+  1920,
+  1080
+ ],
+ "fps": 30,
+ "ground": "runway",
+ "start_x": 1.108,
+ "world": {
+  "runway_length": 8.0,
+  "half_width": 1.5,
+  "car": {
+   "x": 3.3,
+   "lateral": 0.85
+  },
+  "model_lat": 0.1
+ },
+ "shots": [
+  {
+   "title": "Side tracking shot: walking down the runway toward the car",
+   "camera": "follow",
+   "follow_x": 0.5,
+   "scale": 1.1,
+   "ground_y": 0.84,
+   "segments": [
+    {
+     "action": "catwalk",
+     "dur": 3.45,
+     "facing": "right"
+    }
+   ]
+  },
+  {
+   "title": "Front: walking beside the car, hand along the body",
+   "camera": "static",
+   "cam_x": 11.5,
+   "ground_y": 0.84,
+   "perspective": {
+    "horizon": 0.5,
+    "cam_h": 0.75,
+    "focal": 4.0
+   },
+   "segments": [
+    {
+     "action": "catwalk_front_touch",
+     "dur": 3.45,
+     "touch": {
+      "arm": "r",
+      "target": "car_flank",
+      "height": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "title": "Close-up: leaning on the car beside the nose",
+   "camera": "static",
+   "cam_x": 7.5,
+   "ground_y": 0.84,
+   "perspective": {
+    "horizon": 0.42,
+    "cam_h": 0.75,
+    "focal": 4.0
+   },
+   "segments": [
+    {
+     "action": "lean_car_front",
+     "dur": 4.0,
+     "touch": {
+      "arm": "r",
+      "target": "car_hood_corner"
+     }
+    }
+   ],
+   "cam_x1": 7.2
+  },
+  {
+   "title": "Back: walking away along the car, hand along the body",
+   "camera": "static",
+   "cam_x": 11.5,
+   "ground_y": 0.84,
+   "perspective": {
+    "horizon": 0.5,
+    "cam_h": 0.75,
+    "focal": 4.0
+   },
+   "segments": [
+    {
+     "action": "catwalk_back_touch",
+     "dur": 2.3,
+     "touch": {
+      "arm": "r",
+      "target": "car_flank",
+      "height": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "title": "Side wide shot: walking to the front of the car, leaning back on the nose",
+   "camera": "static",
+   "scale": 0.7,
+   "ground_y": 0.8,
+   "view_x": 4.45,
+   "segments": [
+    {
+     "action": "catwalk",
+     "dur": 2.3,
+     "facing": "right"
+    },
+    {
+     "action": "lean_car_side",
+     "dur": 1.05
+    }
+   ],
+   "view_x1": 5.05
+  },
+  {
+   "title": "Front close-up: the model and the car, leaning back on the nose",
+   "camera": "static",
+   "cam_x": 7.9,
+   "cam_lat": 0.85,
+   "model_lat": 0.85,
+   "ground_y": 0.84,
+   "perspective": {
+    "horizon": 0.42,
+    "cam_h": 0.75,
+    "focal": 4.0
+   },
+   "segments": [
+    {
+     "action": "lean_back_front",
+     "dur": 3.45
+    }
+   ],
+   "cam_x1": 7.6
+  }
+ ]
+}

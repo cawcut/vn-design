@@ -1,27 +1,37 @@
 import path from "node:path";
 import { isDir } from "../files.js";
-import { isObject, type Json, KIND_DIRS, KNOWN_KINDS, type PackKind, type Problem, VN_LISTS } from "../types.js";
+import {
+  INPUT_TYPES,
+  includes,
+  isObject,
+  type Json,
+  KIND_DIRS,
+  KNOWN_KINDS,
+  nonEmpty,
+  type PackKind,
+  type Problem,
+  VN_LISTS,
+  VN_PLATFORMS,
+} from "../types.js";
 
 function checkKind(m: Json): Problem[] {
   const kind = m.kind;
   if (!Array.isArray(kind) || kind.length === 0)
     return [{ rule: "kind.invalid", message: "kind must be a non-empty list" }];
   return kind
-    .filter((k) => !(KNOWN_KINDS as readonly unknown[]).includes(k))
+    .filter((k) => !includes(KNOWN_KINDS, k))
     .map((k) => ({ rule: "kind.unknown", message: `unknown kind: ${String(k)} (known: ${KNOWN_KINDS.join(", ")})` }));
 }
 
-const MIN_VERSION_PLATFORMS = ["windows", "macos"];
-
 /** vn.min_version is one version text, or an object with a version for each platform: { "windows": "...", "macos": "..." }. */
 function minVersionProblems(v: unknown): string[] {
-  if (typeof v === "string") return v.trim() === "" ? ["vn.min_version must be filled in"] : [];
+  if (typeof v === "string") return nonEmpty(v) ? [] : ["vn.min_version must be filled in"];
   if (!isObject(v) || Object.keys(v).length === 0) return ["vn.min_version must be filled in"];
   return Object.entries(v).flatMap(([platform, version]) => {
-    if (!MIN_VERSION_PLATFORMS.includes(platform)) {
-      return [`vn.min_version has an unknown platform: ${platform} (known: ${MIN_VERSION_PLATFORMS.join(", ")})`];
+    if (!includes(VN_PLATFORMS, platform)) {
+      return [`vn.min_version has an unknown platform: ${platform} (known: ${VN_PLATFORMS.join(", ")})`];
     }
-    return typeof version === "string" && version.trim() !== "" ? [] : [`vn.min_version.${platform} must be filled in`];
+    return nonEmpty(version) ? [] : [`vn.min_version.${platform} must be filled in`];
   });
 }
 
@@ -50,6 +60,21 @@ function checkInputs(m: Json): Problem[] {
     isObject(item) && ["id", "role", "type"].every((k) => item[k])
       ? []
       : [{ rule: "inputs.item" as const, message: `inputs[${i}] needs id, role and type` }],
+  );
+}
+
+/** Warnings on input types the spec does not know (a misspelt type would be read as text). */
+export function checkInputTypes(m: Json): Problem[] {
+  const inputs = Array.isArray(m.inputs) ? m.inputs : [];
+  return inputs.flatMap((item, i): Problem[] =>
+    isObject(item) && item.type && !includes(INPUT_TYPES, item.type)
+      ? [
+          {
+            rule: "inputs.type",
+            message: `inputs[${i}].type: unknown type ${String(item.type)} (known: ${INPUT_TYPES.join(", ")}); it is read as text`,
+          },
+        ]
+      : [],
   );
 }
 

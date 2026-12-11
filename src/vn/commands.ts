@@ -3,6 +3,7 @@ import { parseCommandArgs } from "../cli/args.js";
 import { UsageError } from "../cli/errors.js";
 import { type Command, registerCommand } from "../cli/main.js";
 import { readJson, writeFileEnsured } from "../pack/files.js";
+import { checkPlatformFlag, readWorkspaceLine } from "../pack/version.js";
 import { platformInfo } from "../platform/index.js";
 import { McpClient, textOf } from "./mcp.js";
 import { type Capabilities, capabilitiesOf, diffCapabilities, latestCapabilityFile } from "./snapshot.js";
@@ -30,9 +31,7 @@ const snapshotTools: Command = async (args, io) => {
   if (!url) throw new UsageError("set VN_MCP_URL to the address of VN's MCP server");
   if (!token)
     throw new UsageError("set VN_MCP_TOKEN to the server's access token (it is read from the environment only)");
-  if (values.platform !== undefined && values.platform !== "windows" && values.platform !== "macos") {
-    throw new UsageError("--platform must be windows or macos");
-  }
+  const platformFlag = checkPlatformFlag(typeof values.platform === "string" ? values.platform : undefined);
   const timeout = values["timeout-ms"] === undefined ? undefined : Number(values["timeout-ms"]);
   if (timeout !== undefined && !(Number.isInteger(timeout) && timeout > 0)) {
     throw new UsageError("--timeout-ms must be a positive whole number");
@@ -48,11 +47,9 @@ const snapshotTools: Command = async (args, io) => {
   await writeJson(path.join(out, "tools.json"), { tools }, token);
   await writeJson(path.join(out, "guides", "index.json"), guide, token);
 
-  const platform =
-    (values.platform as string | undefined) ??
-    /\bon (windows|macos)\b/i.exec(workspace)?.[1]?.toLowerCase() ??
-    platformInfo(io).os;
-  const vnVersion = /\bVN (\d+(?:\.\d+)+)/.exec(workspace)?.[1] ?? "unknown";
+  const line = readWorkspaceLine(workspace);
+  const platform = platformFlag ?? line.platform ?? platformInfo(io).os;
+  const vnVersion = line.version ?? "unknown";
   const result: Record<string, unknown> = { out, tools: tools.length, platform, vnVersion };
   const lines = [`wrote the snapshot of ${tools.length} tools to ${out}`];
 

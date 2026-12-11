@@ -1,0 +1,299 @@
+{
+ "_note": "kind: loop-mirror = keys are the first half cycle, the second half is the same with left/right swapped; loop = keys form the whole cycle; seq = one-shot sequence; hold = single pose. keys: [pose, time 0-1]. cycle_sec / dur are defaults, the timeline can override.",
+ "actions": {
+  "stand": {
+   "view": "side",
+   "kind": "hold",
+   "keys": [
+    [
+     "stand",
+     0
+    ]
+   ],
+   "label": "Stand",
+   "prompt_en": "Stands upright and still: feet shoulder-width apart, arms hanging relaxed, looking straight ahead, only a slight breathing movement."
+  },
+  "walk": {
+   "view": "side",
+   "kind": "loop-mirror",
+   "cycle_sec": 1,
+   "cycle_range": [
+    0.8,
+    1.4
+   ],
+   "keys": [
+    "walk_contact",
+    "walk_down",
+    "walk_pass",
+    "walk_up"
+   ],
+   "travel": true,
+   "label": "Walk",
+   "prompt_en": "Walks forward at a normal pace: heel strike first, arms swinging opposite to the legs, torso leaning about 3 degrees forward, head steady, a slight vertical bob with each step."
+  },
+  "run": {
+   "view": "side",
+   "kind": "loop-mirror",
+   "cycle_sec": 0.7,
+   "cycle_range": [
+    0.5,
+    0.9
+   ],
+   "keys": [
+    "run_contact",
+    "run_low",
+    "run_push",
+    "run_flight"
+   ],
+   "travel": true,
+   "label": "Run",
+   "prompt_en": "Runs forward at a medium pace: torso leaning about 12 degrees forward, elbows bent about 90 degrees and driving back and forth, knees lifting high, a flight phase with both feet off the ground in every stride, landing on the forefoot."
+  },
+  "jump": {
+   "view": "side",
+   "kind": "seq",
+   "dur": 1.2,
+   "keys": [
+    [
+     "stand",
+     0
+    ],
+    [
+     "jump_load",
+     0.26
+    ],
+    [
+     "jump_push",
+     0.4
+    ],
+    [
+     "jump_apex",
+     0.55
+    ],
+    [
+     "jump_land",
+     0.78
+    ],
+    [
+     "stand",
+     1
+    ]
+   ],
+   "label": "Standing jump",
+   "prompt_en": "Standing jump in place: crouch with knees bent and arms swung back, push off with arms swinging forward and up and the body fully extended, tuck the legs slightly in the air, land with bent knees and arms forward, then stand tall."
+  },
+  "crouch": {
+   "view": "side",
+   "kind": "seq",
+   "dur": 1.4,
+   "keys": [
+    [
+     "stand",
+     0
+    ],
+    [
+     "crouch",
+     0.4
+    ],
+    [
+     "crouch",
+     0.65
+    ],
+    [
+     "stand",
+     1
+    ]
+   ],
+   "label": "Crouch",
+   "prompt_en": "Squats down and rises: knees and hips bent, torso leaning about 40 degrees forward, arms reaching forward for balance, thighs close to horizontal, a short pause, then stands back up."
+  },
+  "pick_up": {
+   "view": "side",
+   "kind": "seq",
+   "dur": 2.2,
+   "keys": [
+    [
+     "stand",
+     0
+    ],
+    [
+     "bend_squat",
+     0.38
+    ],
+    [
+     "bend_squat",
+     0.52
+    ],
+    [
+     "bend_rise",
+     0.78
+    ],
+    [
+     "stand",
+     1
+    ]
+   ],
+   "label": "Bend and pick up",
+   "prompt_en": "Squats with the torso leaning about 60 degrees forward and reaches both hands down to the floor to pick something up, then holds it in front of the body and rises to stand."
+  },
+  "reach_up": {
+   "view": "side",
+   "kind": "seq",
+   "dur": 1.6,
+   "keys": [
+    [
+     "stand",
+     0
+    ],
+    [
+     "reach_up",
+     0.4
+    ],
+    [
+     "reach_up",
+     0.65
+    ],
+    [
+     "stand",
+     1
+    ]
+   ],
+   "label": "Reach up on tiptoe",
+   "prompt_en": "Rises onto the toes and reaches up: both arms straight forward and upward, head tilted back looking at the hands, heels lifted, a short hold, then lowers the arms and heels."
+  },
+  "sit_down": {
+   "view": "side",
+   "kind": "seq",
+   "dur": 1.8,
+   "keys": [
+    [
+     "stand",
+     0
+    ],
+    [
+     "sit_prep",
+     0.22
+    ],
+    [
+     "sit_mid",
+     0.5
+    ],
+    [
+     "sit_touch",
+     0.78
+    ],
+    [
+     "sit",
+     1
+    ]
+   ],
+   "chair": "sit",
+   "label": "Sit down",
+   "prompt_en": "Stands in front of the chair with their back to it: bends the knees and moves the hips back, torso leaning about 25 degrees forward, arms forward for balance, lowers slowly onto the seat; once seated the torso is upright and the hands rest on the thighs."
+  },
+  "sit": {
+   "view": "side",
+   "kind": "hold",
+   "keys": [
+    [
+     "sit",
+     0
+    ]
+   ],
+   "chair": "sit",
+   "label": "Sitting",
+   "prompt_en": "Sits upright on the chair: back straight, thighs horizontal, shins vertical, feet flat on the floor, hands resting on the thighs, staying still."
+  },
+  "stand_up": {
+   "view": "side",
+   "kind": "seq",
+   "dur": 1.6,
+   "reverse_of": "sit_down",
+   "chair": "sit",
+   "label": "Stand up",
+   "prompt_en": "Rises from the chair: torso leaning about 20 degrees forward, arms reaching forward, pushes up through the feet, then straightens the torso and lets the arms hang."
+  },
+  "stand_front": {
+   "view": "front",
+   "kind": "hold",
+   "keys": [
+    [
+     "stand_front",
+     0
+    ]
+   ],
+   "label": "Stand (front)",
+   "prompt_en": "Stands facing the camera: feet slightly apart, arms relaxed at the sides, looking into the lens, staying still.",
+   "alt_of": "stand"
+  },
+  "wave": {
+   "view": "front",
+   "kind": "loop",
+   "cycle_sec": 0.7,
+   "cycle_range": [
+    0.5,
+    1
+   ],
+   "keys": [
+    [
+     "wave_a",
+     0
+    ],
+    [
+     "wave_b",
+     0.5
+    ]
+   ],
+   "label": "Wave",
+   "prompt_en": "Facing the camera, raises the right hand (image right) and waves: upper arm lifted above the shoulder, forearm swinging side to side, the rest of the body still."
+  },
+  "jumping_jack": {
+   "view": "front",
+   "kind": "loop",
+   "cycle_sec": 0.8,
+   "cycle_range": [
+    0.55,
+    1.1
+   ],
+   "keys": [
+    [
+     "jj_closed",
+     0
+    ],
+    [
+     "jj_open",
+     0.5
+    ]
+   ],
+   "label": "Jumping jack",
+   "prompt_en": "Facing the camera, does jumping jacks: on the jump the legs spread wider than the shoulders and the arms swing from the sides to overhead; on landing the legs close and the arms return to the sides; an even rhythm."
+  },
+  "stand_back": {
+   "view": "back",
+   "pose_view": "front",
+   "kind": "hold",
+   "keys": [
+    [
+     "stand_front",
+     0
+    ]
+   ],
+   "label": "Stand (back)",
+   "prompt_en": "Stands with her back to the camera, feet slightly apart, arms relaxed at the sides, perfectly still.",
+   "alt_of": "stand"
+  },
+  "turn": {
+   "view": "side",
+   "kind": "hold",
+   "keys": [
+    [
+     "stand",
+     0
+    ]
+   ],
+   "label": "Turn",
+   "macro": true,
+   "prompt_en": "Turns on the spot: stands still, then shoulders and head lead the body round through the front (or back) to the other direction with small shuffling steps, and settles."
+  }
+ }
+}

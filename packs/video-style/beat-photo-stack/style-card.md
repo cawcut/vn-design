@@ -145,18 +145,18 @@ Sizes and positions are in `style-params.json`. The pack has no other colours: t
 ## 5. VN capability comparison (use VN's own features wherever possible)
 | Element in the sample | VN feature | Status |
 |---|---|---|
-| Background footage | Main-track video + `set_clip_appearance` horizontal blur + `set_clip_audio` mute | 支持 |
-| Photos landing one by one, rotation, fit-box | `add_overlay` (`frame`/`fit`/`rotation`/`durationSec`), `update_overlay` | 支持 (46 cards) |
-| New cards covering old cards | Overlay `layer`: increases 0,1,2,3… in the order added | 支持 |
-| Four words + brackets | `add_text`, `update_text` (font, size, coordinates, color) | 支持 |
-| Star ★ | Type `★` directly in the text; `Poppins-SemiBold` can display it | 支持 |
-| Music | `add_audio` (local file, or VN music library `musicId`) | 支持 (local file); VN library `musicId`: 未实测 |
-| Beat points | `analyze_music` / `set_beats` / `detect_beats` | `analyze_music`, `set_beats`: 支持; `detect_beats`: 未实测 |
-| Export and loudness | `export_project`, `analyze_audio` | 支持 |
-| Per-card time and angle table | **VN cannot generate these in bulk**; use this pack's `tools/make_slot_table.js` | 做不到 in VN (the pack tool replaces it, 支持) |
-| Measure the sample's card interval | `extract_frame` to pull frames + `tools/measure_card_flips.js` (Node) | 支持 (via the pack tool) |
+| Background footage | Main-track video + `set_clip_appearance` horizontal blur + `set_clip_audio` mute | supported |
+| Photos landing one by one, rotation, fit-box | `add_overlay` (`frame`/`fit`/`rotation`/`durationSec`), `update_overlay` | supported (46 cards) |
+| New cards covering old cards | Overlay `layer`: increases 0,1,2,3… in the order added | supported |
+| Four words + brackets | `add_text`, `update_text` (font, size, coordinates, color) | supported |
+| Star ★ | Type `★` directly in the text; `Poppins-SemiBold` can display it | supported |
+| Music | `add_audio` (local file, or VN music library `musicId`) | supported (local file); VN library `musicId`: untested |
+| Beat points | `analyze_music` / `set_beats` / `detect_beats` | `analyze_music`, `set_beats`: supported; `detect_beats`: untested |
+| Export and loudness | `export_project`, `analyze_audio` | supported |
+| Per-card time and angle table | **VN cannot generate these in bulk**; use this pack's `tools/make_slot_table.js` | impossible in VN (the pack tool replaces it, supported) |
+| Measure the sample's card interval | `extract_frame` to pull frames + `tools/measure_card_flips.js` (Node) | supported (via the pack tool) |
 
-Status words in this table: 支持 (works, checked), 近似 (an approximation or workaround), 做不到 (VN cannot do it), 未实测 (not tried).
+Status words in this table: supported (works, checked), approximate (an approximation or workaround), impossible (VN cannot do it), untested (not tried).
 
 **Not done in VN, and not replaced with another effect**: card fade-in/scale (not seen in the sample, so not done); the background's "sweeping" feel uses only horizontal blur, **with no speed-up** (unknown whether the sample speeds up).
 
