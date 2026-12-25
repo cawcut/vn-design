@@ -5,7 +5,7 @@ tell what you saw from what you guess, and when a video is done.
 
 ## The work folder
 
-One folder for each task, outside any skill and outside this repository (for example `~/Videos/VN-Design/<task>/`).
+One folder for each task, outside any skill and outside this repository (for example `~/Videos/vn-design-runs/<task>/`).
 Tell the user where it is. Everything you write down, and everything you measure from a reference, stays there.
 Use material from another folder on the machine only when the user names it: a similar earlier project is not an answer to
 "is this task done".

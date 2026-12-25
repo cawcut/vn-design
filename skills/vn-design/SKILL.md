@@ -12,6 +12,9 @@ vn:
 The command line is in this folder. Wherever the guide or a skill writes `vn-design <command>`, run
 `node <this folder>/scripts/vn-design.mjs <command>`.
 
+Use VN only through the VN MCP tools in your own tool list. Never write or run a script or program of your own to
+connect to VN (an `mcp.py`, a `curl` call); if the tools are missing, tell the user and stop.
+
 1. Run `vn-design guide`.
 2. Pick the row of its table that fits the request, run `vn-design guide <topic>` for the file it names
    (`references/create.md` is `vn-design guide create`), and follow it.

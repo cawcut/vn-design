@@ -31,7 +31,7 @@ Write these down in the skill's brief (the private work folder, not the skill) b
 
 ## 4. What VN does, measured
 
-- A text with a mask refuses x, y and scale keyframes. A text always draws above the overlays (a text on the overlay track draws in its layer). A mask on an overlay moves and resizes freely.
+- A text with a mask takes x, y and scale keyframes, and the mask moves with it. A text always draws above the overlays (a text on the overlay track draws in its layer). A mask on an overlay moves and resizes freely.
 - VN's font size is a whole number; one em is about 0.00265 of the picture's width for each unit (Inter). Letter spacing takes whole steps. A text is centred on its ink, so a lower-case letter sits off a shared baseline unless lifted.
 - A picture overlay scales uniformly: width and height keyframes do not squash a png. Multiply blends darken a dark logo.
 - VN draws a logo overlay larger than its `frame` by a fixed ratio that depends on the picture: look at the first replay and set the frame so that the logo is the size you meant.

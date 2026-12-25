@@ -19,9 +19,12 @@ Exit code 0 is success, 1 a failed check, 2 a usage or input error.
 ## First time in a session
 
 1. Run `vn-design doctor`. Fix failures; mention warnings.
-2. Call VN's `get_workspace`. If the VN MCP server does not answer, tell the user
-   to open VN Desktop and turn on its MCP server; do not guess or retry in a loop. Keep the first line of
-   its answer ("VN 0.7.1.304 on windows, ..."): `vn-design plan` takes it as `--vn-version`.
+2. Call VN's `get_workspace` with the VN tools in your own tool list. If you have no VN tools, or the VN MCP server
+   does not answer, stop and tell the user to open VN Desktop, turn on its MCP server and add that server to this
+   agent's MCP settings (a new session may be needed). Do not guess or retry in a loop.
+   This holds at any point in the work: a missing or failed connection is for the user to fix. Do not write or run
+   a script or program that connects to VN, and do not look for the server's address or token. Keep the first line of
+   the `get_workspace` answer ("VN 0.7.1.304 on windows, ..."): `vn-design plan` takes it as `--vn-version`.
 3. Read `references/vn-constraints.md` and `references/work.md` once.
 
 ## How to work

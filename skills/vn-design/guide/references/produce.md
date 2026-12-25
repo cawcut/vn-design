@@ -5,7 +5,8 @@ the `GUIDE.md` one folder up says how to run them.
 
 ## 1. Prepare
 
-1. Make a work folder outside the skill, e.g. `vn-design-runs/<date>-<skill>/` in the user's Videos folder (Movies on macOS).
+1. Make a work folder outside the skill, e.g. `vn-design-runs/<date>-<skill>/` in the user's Videos folder (Movies on macOS),
+   and write `BRIEF.md` and `PROGRESS.md` there (`work.md`) before you ask anything.
 2. Read `vn-design skill brief <skill> --format text`. For a skill the user
    downloaded, first run `vn-design skill check <skill> --public` and report problems.
    The brief's **Files** section names the skill's own documents, relative to its folder. Before the first `build`,
@@ -15,6 +16,9 @@ the `GUIDE.md` one folder up says how to run them.
 3. Ask for what this skill needs, in one round. Build the list from the brief's **Inputs** (and the styles, colours
    and presets it offers: see below), in the skill's own terms: what each one is, its limits, and the default you
    recommend. Skip what the request or the user's files already answer. Do not use a fixed list of generic questions.
+   - Write the whole list in one chat message, as a numbered list: each input, its limits and your default, then
+     how to answer in one reply (for example: "all defaults, title: ..."). Do not use a dialog that shows one
+     question at a time.
    - Only the inputs the brief does not mark `optional` must have an answer: when the reply leaves one out, ask for
      that one again. For everything else, say which default you take and go on.
    - Words that state facts (names, job titles, numbers, dates, claims) come from the user. Say which of this skill's
