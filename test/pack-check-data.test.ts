@@ -174,7 +174,7 @@ const cases: Case[] = [
   },
 ];
 
-describe("what a public pack may contain", () => {
+describe("what a public skill may contain", () => {
   /** The rule and the place of each problem a public check finds, without the explaining text. */
   const problemsOf = async (opts: MakePackOptions) =>
     (await checkPack(await makePack(opts), { public: true })).problems.map(
@@ -187,7 +187,7 @@ describe("what a public pack may contain", () => {
     expect((await checkPack(await makePack(opts), { public: false })).problems).toEqual([]);
   });
 
-  it("flags text in another script in a pack that is in English or says nothing, and names the first line", async () => {
+  it("flags text in another script in a skill that is in English or says nothing, and names the first line", async () => {
     const found = await problemsOf({ files: { "README.md": "# demo\n\nHello\n\u4f60\u597d\n" } });
     expect(found).toEqual(["public.non_english README.md:4"]);
     expect(
@@ -200,7 +200,7 @@ describe("what a public pack may contain", () => {
     expect(await problemsOf({ files })).toEqual([]);
   });
 
-  it("lets a pack that declares another language have its own text", async () => {
+  it("lets a skill that declares another language have its own text", async () => {
     const files = { "README.md": "# demo\n\n\u4f60\u597d\n", "source/source.json": JSON.stringify({ language: "zh" }) };
     expect(await problemsOf({ files })).toEqual([]);
     expect(
@@ -218,8 +218,8 @@ describe("what a public pack may contain", () => {
   });
 });
 
-describe("pack data files baseline", () => {
-  it("valid 2.1 pack passes", async () => {
+describe("skill data files baseline", () => {
+  it("valid 2.1 skill passes", async () => {
     expect((await checkPack(await makePack(), { public: true })).problems).toEqual([]);
   });
 
@@ -304,7 +304,7 @@ describe("verification.json runs", () => {
     checkVerification(true, { runs }, variants).map((p) => p.message);
   const at = (i: number, d: string) => `verification.json: runs[${i}]${d}`;
 
-  it("accepts runs that name a variant of the pack once each, and a pass with nothing left unchecked", () => {
+  it("accepts runs that name a variant of the skill once each, and a pass with nothing left unchecked", () => {
     expect(messages([run({ variant: "a" }), run({ variant: "b" })], ["a", "b"])).toEqual([]);
     expect(messages([run({ not_checked: [] })])).toEqual([]);
   });
@@ -317,16 +317,16 @@ describe("verification.json runs", () => {
       [at(0, " is partial: list what it did not check in not_checked")],
     ],
     [
-      "a variant the pack does not have",
+      "a variant the skill does not have",
       [run({ variant: "x" })],
       ["a", "b"],
-      [at(0, ".variant: x is not a variant of this pack (a, b)")],
+      [at(0, ".variant: x is not a variant of this skill (a, b)")],
     ],
     [
-      "a variant in a pack without variants",
+      "a variant in a skill without variants",
       [run({ variant: "x" })],
       [],
-      [at(0, ".variant: x is not a variant of this pack (it has no variants)")],
+      [at(0, ".variant: x is not a variant of this skill (it has no variants)")],
     ],
     ["a variant that is not a name", [run({ variant: 3 })], ["a"], [at(0, ".variant: must be the id of a variant")]],
     [

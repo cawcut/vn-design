@@ -39,11 +39,11 @@ async function packIn(timeline: unknown): Promise<LoadedPack> {
 }
 
 describe("a dry run of a recipe that reads facts.timeline", () => {
-  it("borrows the timeline of the pack's example facts", async () => {
+  it("borrows the timeline of the skill's example facts", async () => {
     expect(checkRecipe(await packIn({ total: 3 }), recipe).map((p) => p.message)).toEqual([]);
   });
 
-  it("still says the fact is needed when the pack has no example timeline", async () => {
+  it("still says the fact is needed when the skill has no example timeline", async () => {
     const messages = checkRecipe(await packIn(undefined), recipe).map((p) => p.message);
     expect(messages.join("\n")).toContain("facts.timeline is required");
   });

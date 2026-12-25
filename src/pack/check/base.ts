@@ -25,7 +25,7 @@ export async function checkAssets(packDir: string, assets: Json[]): Promise<Prob
     }
     const rel = normalizeAssetPath(raw);
     if (rel === null) {
-      problems.push({ rule: "asset.outside_pack", message: `asset path outside the pack: ${raw}` });
+      problems.push({ rule: "asset.outside_pack", message: `asset path outside the skill: ${raw}` });
       continue;
     }
     if (!(await exists(path.join(packDir, rel))))

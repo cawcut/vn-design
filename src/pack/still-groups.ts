@@ -1,7 +1,7 @@
 /**
  * Groups of still colour blocks: colour overlays that share their start and length, never move, have no animation,
  * mask or effect, and do not fill the picture. Such a group (corner marks, grid lines, ticks, a fixed frame) can be one
- * SVG with `steps` to save overlay layers (vn-native.md, rule 6): project audit suggests it, pack from-project
+ * SVG with `steps` to save overlay layers (vn-native.md, rule 6): project audit suggests it, skill from-project
  * --merge-static does it, and svgOfGroup draws it.
  */
 

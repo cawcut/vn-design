@@ -70,7 +70,7 @@ export async function packAt(
   const pack = await loadPack(dir, variant, typeof opts.theme === "string" ? opts.theme : undefined);
   if (variant === undefined && pack.variants.length > 0 && !opts.allVariants) {
     throw new UsageError(
-      `pack ${pack.name} has several styles: give --variant <id> (${pack.variants.map((v) => v.id).join(", ")})`,
+      `skill ${pack.name} has several styles: give --variant <id> (${pack.variants.map((v) => v.id).join(", ")})`,
     );
   }
   return pack;
@@ -164,11 +164,11 @@ const showreel: Command = async (args, io) => {
           .filter((v) => v !== "")
       : whole.variants.map((v) => v.id);
   if (whole.variants.length === 0)
-    throw new UsageError(`pack ${whole.name} has no variants: a showreel plays variants`);
+    throw new UsageError(`skill ${whole.name} has no variants: a showreel plays variants`);
   const unknown = wanted.filter((v) => !whole.variants.some((x) => x.id === v));
   if (unknown.length)
     throw new UsageError(
-      `unknown variant ${unknown.join(", ")} (the pack has ${whole.variants.map((v) => v.id).join(", ")})`,
+      `unknown variant ${unknown.join(", ")} (the skill has ${whole.variants.map((v) => v.id).join(", ")})`,
     );
   const stages = (
     typeof values.stages === "string" ? values.stages.split(",").map((s) => s.trim()) : ["rough", "style"]

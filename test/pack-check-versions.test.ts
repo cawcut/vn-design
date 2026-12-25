@@ -43,7 +43,7 @@ describe("spec versions", () => {
 
   it("chosen is a valid token source", async () => {
     const tokens = JSON.stringify({
-      colors: { accent: { value: "#FFCC00", source: "chosen", from: "pack design" } },
+      colors: { accent: { value: "#FFCC00", source: "chosen", from: "skill design" } },
       fonts: { title: { family: "Inter", source: "seen", from: "x" } },
     });
     expect(
@@ -78,7 +78,7 @@ describe("spec versions", () => {
   it("text output lists warnings", async () => {
     const dir = await makePack({ files: { "feasibility.json": null } });
     const io = memoryIo();
-    expect(await main(["pack", "check", dir, "--format", "text"], io)).toBe(0);
+    expect(await main(["skill", "check", dir, "--format", "text"], io)).toBe(0);
     expect(io.out.join("")).toContain(
       "OK\nWARNINGS:\n- feasibility.json: missing or not valid JSON [feasibility.invalid]\n",
     );

@@ -43,14 +43,15 @@ var COMMAND_MODULES = {
   doctor: [() => import("../groups/verify.mjs")],
   explain: [() => import("../groups/explain.mjs")],
   guard: [() => import("../groups/guard.mjs")],
+  guide: [() => import("../groups/guide.mjs")],
+  install: [() => import("../groups/install.mjs")],
   metrics: [() => import("../groups/metrics.mjs")],
-  pack: [() => import("../groups/pack.mjs")],
   palette: [() => import("../groups/palette.mjs")],
   plan: [() => import("../groups/plan.mjs")],
   project: [() => import("../groups/project.mjs")],
   recolor: [() => import("../groups/project.mjs")],
   session: [() => import("../groups/session.mjs")],
-  setup: [() => import("../groups/setup.mjs")],
+  skill: [() => import("../groups/pack.mjs")],
   slice: [() => import("../groups/slice.mjs")],
   svg: [() => import("../groups/svg.mjs")],
   "verify-export": [() => import("../groups/verify.mjs")]
@@ -72,7 +73,7 @@ async function loadCommands(words) {
   await Promise.all(commandModules(words).map((load) => load()));
 }
 function packageVersion() {
-  if (true) return "0.1.5";
+  if (true) return "0.2.0";
   const pkg = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
   return pkg.version;
 }

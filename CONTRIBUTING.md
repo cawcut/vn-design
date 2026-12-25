@@ -1,21 +1,20 @@
 # Contributing to VN-Design
 
 Thanks for wanting to help. Most of VN-Design's value lives in files an agent reads, not in code: the skill's
-references, the style packs and the open-source skills bundled with it. So most contributions are one folder or one file,
+references, the skills and the open-source skills bundled with it. So most contributions are one folder or one file,
 and you do not need to know TypeScript to make a good one.
 
-The project is pre-alpha and interfaces still change. For anything beyond a pack, a fix or a docs change, see
+The project is pre-alpha and interfaces still change. For anything beyond a skill, a fix or a docs change, see
 [Issues](#issues): we agree on the shape before you write it.
 
 ## What you can contribute
 
 | You want to add | Where it goes | Usual size |
 |---|---|---|
-| A style pack | `packs/<category>/<name>/` | one folder |
-| A fix or a new mode for the skill | `skills/vn-design/SKILL.md`, `skills/vn-design/references/` | one or two files |
-| Someone else's open-source skill | `skills/vn-design/vendor/<name>/` and a row in `vendor/index.json` | one folder of reference text, copied as it is |
-| A coding agent for `setup` | `src/setup/agents.ts`, `test/setup.test.ts` | one entry and a test |
-| A command, a check or a fix in the CLI | `src/`, `test/` | a focused pull request |
+| A skill | `skills/<category>/<name>/` | one folder |
+| A fix or a new mode in the guide | `skills/vn-design/guide/GUIDE.md`, `skills/vn-design/guide/references/` | one or two files |
+| Someone else's open-source skill | `skills/vn-design/guide/vendor/<name>/` and a row in `vendor/index.json` | one folder of reference text, copied as it is |
+| A command, a check or a fix in the CLI | `src/`, `test/`, then `npm run bundle` | a focused pull request |
 | A correction to the docs | `README.md`, `docs/` | one file |
 
 ## Local setup
@@ -28,28 +27,30 @@ npm ci
 npm run lint        # Biome
 npm run typecheck   # tsc
 npm test            # Vitest
-npm run guard       # private data, internal names, bundled licences, skill frontmatter
+npm run guard       # private data, internal names, vendored licences, skill frontmatter
 ```
 
-`npm run format` applies the formatter and the safe lint fixes. `npm run bundle` rebuilds the CLI that ships
-inside the skill (`skills/vn-design/scripts/`: the entry `vn-design.mjs`, one file for each group of commands in `groups/`, and
-the code they share in `chunks/`; copy the folder whole); it is committed, because `npx skills add` copies the skill
-from the repository, and a test fails when it no longer matches `src/`. Run it when you change `src/`, then
-`node skills/vn-design/scripts/vn-design.mjs setup --packs none --force` to install your copy of the skill for your
-agents. Leave out `--packs none` only if you want the sample packs reinstalled too: with `--force` they replace the
-copies in your style packs folder, including any you changed.
+`npm run format` applies the formatter and the safe lint fixes. To run the command line from your clone, use
+`npm run build` and then `node dist/cli.js <command>`, or `npm link` to have `vn-design` point at it.
 
-## Adding a style pack
+Users get the command line as the bundle in `skills/vn-design/scripts/`, not from npm. After a change in `src/`,
+run `npm run bundle` and commit the result; `npm test` fails while the two differ.
 
-- Put it in `packs/<category>/<name>/` and make it pass `vn-design pack check --public`.
+## Adding a skill
+
+- Put it in `skills/<category>/<name>/` and make it pass `vn-design skill check --public`.
+- Write its `SKILL.md` with `vn-design skill md skills/<category>/<name>`; `npm run guard` fails when it is missing or
+  out of date. It also hides the style from the `skills` tool until it is named (`metadata.internal`), so that
+  installing the repository gives the `vn-design` skill only.
 - Every media file names its origin and its licence. Add only media you have the right to redistribute; describing a look
   needs no licence, shipping a file does.
 - Show it working: a few preview frames, or a short clip of a project built from it, in the pull request.
 
-## Changing the skill
+## Changing the guide
 
-- `SKILL.md` routes the agent to one reference file per mode. A new reference must be linked from `SKILL.md`, and every VN
-  tool a reference names must be listed in `vn.tools` in the frontmatter; `npm run guard` checks both.
+- `skills/vn-design/guide/GUIDE.md` routes the agent to one reference file per mode. A new reference must be linked from `GUIDE.md`, and
+  every VN tool a reference names must be listed in `vn.tools` in the frontmatter; `npm run guard` checks both, and the
+  tool list of `skills/vn-design/SKILL.md`.
 - Write for the agent: what to do, in order, with the tool names and the stops for the user. Say plainly what VN cannot
   do; never describe an effect VN does not have.
 - Try the change with a real agent and VN, and say in the pull request which VN version and which agent you used.
@@ -57,30 +58,24 @@ copies in your style packs folder, including any you changed.
 ## Bundling an open-source skill
 
 VN-Design can ship other people's skills as reference material: the text is copied as it is, regrouped into a few files.
-They live in `skills/vn-design/vendor/`: read as reference by the `vn-design` skill, installed with it, never a skill
+They live in `skills/vn-design/guide/vendor/`: read as reference through the guide, shipped in the `vn-design` skill, never a skill
 of their own. `references/vendor.md` says how the agent uses them.
 
 1. Check that its licence lets us redistribute it as it is; name the licence in the pull request so a maintainer can
    check it. If it does not, add a `link` row (step 4) and no folder.
 2. Take only what the agent reads (text and reference material; no code, assets, fonts or media) from the upstream
    repository at one commit, not from someone else's adaptation of it. Regroup it into a few bundle files in
-   `skills/vn-design/vendor/<name>/references/` with ASCII names, and write `references/index.md`, which says where each
+   `skills/vn-design/guide/vendor/<name>/references/` with ASCII names, and write `references/index.md`, which says where each
    card is. Copy the card text as it is, in its own language, with a line `<!-- upstream: <path> -->` before each part.
    Keep its own licence file next to them. Do not add a `SKILL.md`: the folder is reference material, not a skill.
 3. Add a `SOURCE.md` inside it with `Source:` (the upstream URL), `License:`, `Commit:` (the commit or tag you copied)
    and `Changes:` (one line on how you regrouped it), then list which upstream file went where and what you left out.
-4. Add a row to `skills/vn-design/vendor/index.json`: `name`, `tier` (`vendored`, or `link` with a `source` URL and no
+4. Add a row to `skills/vn-design/guide/vendor/index.json`: `name`, `tier` (`vendored`, or `link` with a `source` URL and no
    folder), `license`, `commit`, `entry` (the index file, `references/index.md`), `usedBy` (the reference files that use it),
    `take` and `skip` (what to use, and what is written for another host).
 5. In each reference named in `usedBy`, point to `vendor/<name>/...` and say what to take from it. Where the source
    disagrees with VN-Design's own rules, VN-Design's rules win.
 6. Run `npm run guard`: it checks the folder, `SOURCE.md` and the row against each other.
-
-## Adding a coding agent
-
-Add an entry to `AGENT_LIST` in `src/setup/agents.ts` with the folder the agent reads user-level skills from, taken from
-the agent's own documentation. Set `confirmed` to `inferred` when the documentation does not state the path for your
-platform, and add a case to `test/setup.test.ts`.
 
 ## Code style
 
@@ -98,10 +93,10 @@ reviewers apply them.
 
 **Names**
 
-- Files: lowercase kebab-case (`pack-files.md`, `check/data.ts`).
+- Files: lowercase kebab-case (`skill-files.md`, `check/data.ts`).
 - Functions and variables: `camelCase`. Types and interfaces: `PascalCase`. Fixed module-level values:
   `UPPER_SNAKE_CASE`.
-- JSON stored in a pack follows the spec and uses `snake_case` (`spec_version`). JSON printed by the CLI uses
+- JSON stored in a skill follows the spec and uses `snake_case` (`spec_version`). JSON printed by the CLI uses
   `camelCase` (`specVersion`).
 - Check rule ids are `area.snake_case` (`asset.outside_pack`) and never change once released.
 
@@ -125,7 +120,7 @@ reviewers apply them.
 
 **Paths and platforms**
 
-- Build file-system paths with `node:path`. Paths stored in packs or printed by the CLI use `/`.
+- Build file-system paths with `node:path`. Paths stored in skills or printed by the CLI use `/`.
 - Code must behave the same on Windows and macOS; CI runs both.
 
 **Comments**
@@ -155,8 +150,8 @@ Issues are for bugs and proposals. Blank issues are off: pick the
 need. Search first, and strip private paths, project ids and tokens from anything you paste. A fault in VN, its MCP server
 or CawCut belongs to the vendor. For anything else, see [SUPPORT.md](SUPPORT.md).
 
-**Open an issue before the pull request when** the change adds a command, changes how a mode of the skill behaves,
-touches the pack spec, adds a third-party source, or is larger than one folder or a handful of files. A style pack, a typo or a
+**Open an issue before the pull request when** the change adds a command, changes how a mode of the guide behaves,
+touches the skill spec, adds a third-party source, or is larger than one folder or a handful of files. A skill, a typo or a
 clear bug fix needs no issue: send the pull request.
 
 ## Commits and pull requests
@@ -182,7 +177,7 @@ Never in a public issue. Use the private report form: see [SECURITY.md](SECURITY
 
 ## What we don't accept
 
-- Runtime dependencies, or a CLI that calls VN, renders video or sends data anywhere.
+- Runtime dependencies, or a CLI that calls VN, renders video or sends data anywhere (`install` only fetches skills).
 - Media, fonts or code you do not have the right to redistribute.
 - Skill text that promises what VN cannot do, or that spends credits or uploads the user's media without asking.
 

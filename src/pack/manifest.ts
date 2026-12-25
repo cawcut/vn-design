@@ -32,6 +32,11 @@ export function specVersion(m: Json): string {
   return m.spec_version === undefined ? "(missing)" : String(m.spec_version);
 }
 
+/** The kinds a manifest declares. */
+export function kindsOf(m: Json): string[] {
+  return Array.isArray(m.kind) ? m.kind.map(String) : [];
+}
+
 /** Whether the pack turns on the optional CawCut layer. */
 export function usesCawcut(m: Json): boolean {
   return isObject(m.cawcut) && m.cawcut.enabled === true;

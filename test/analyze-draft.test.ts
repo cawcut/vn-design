@@ -69,7 +69,7 @@ describe("checkMeasurements", () => {
   });
 });
 
-/** An empty pack, as `pack init` leaves it: nothing to keep. */
+/** An empty pack, as `skill init` leaves it: nothing to keep. */
 const blankPack = () =>
   makePack({
     files: {
@@ -107,7 +107,7 @@ describe("writeDraft", () => {
     expect(r.problems.filter((p) => rules.includes(p.rule))).toEqual([]);
   });
 
-  it("never writes the reference path into the pack", async () => {
+  it("never writes the reference path into the skill", async () => {
     const dir = await blankPack();
     await writeDraft(dir, good(), { force: false });
     const source = JSON.parse(await readFile(path.join(dir, "source/source.json"), "utf8"));
@@ -169,7 +169,7 @@ describe("analyze draft", () => {
     expect(io.err.join("")).toContain("format must be vn-design.measurements/1");
   });
 
-  it("needs --measurements and a pack folder", async () => {
+  it("needs --measurements and a skill folder", async () => {
     const io = memoryIo();
     expect(await main(["analyze", "draft", path.join(os.tmpdir(), "vnd-no-pack")], io)).toBe(2);
     const dir = await blankPack();

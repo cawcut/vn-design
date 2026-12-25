@@ -1,7 +1,7 @@
 /**
  * A VN project as a file: `vn-design.project-dump/1`, written by the agent from VN's own answers (get_project
  * view=items and get_items), item by item, without the source of SVG overlays (it names their files in `assets`).
- * pack from-project turns it into a recipe; project audit and recolor read it as it is.
+ * skill from-project turns it into a recipe; project audit and recolor read it as it is.
  */
 import { UsageError } from "../cli/errors.js";
 import { isObject } from "../pack/types.js";

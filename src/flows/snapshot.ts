@@ -10,7 +10,7 @@ import { buildSequence } from "./index.js";
 const SNAPSHOT_STAGES: Stage[] = ["setup", "rough", "style", "export"];
 
 /** Media inputs in snapshots are written under this placeholder instead of a machine-specific absolute path. */
-const PACK_PLACEHOLDER = "<pack>";
+export const PACK_PLACEHOLDER = "<skill>";
 
 /** The stages with a snapshot: the four above, and `replace` when the pack's recipe has that stage. */
 const snapshotStages = (pack: LoadedPack): Stage[] => [
@@ -46,7 +46,7 @@ async function exampleInputs(pack: LoadedPack): Promise<Inputs> {
   return inputs;
 }
 
-/** The value with every path inside the pack's folder (a recipe's `$asset`) written as `<pack>/...`, the same on every machine. */
+/** The value with every path inside the pack's folder (a recipe's `$asset`) written as `<skill>/...`, the same on every machine. */
 function portablePaths(value: unknown, dir: string): unknown {
   const slashed = (s: string) => s.replace(/\\/g, "/");
   const base = `${slashed(dir).replace(/\/$/, "")}/`;

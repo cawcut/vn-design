@@ -331,7 +331,7 @@ const narrationAudioBlock: BlockSpec = {
     if (!own) {
       if (!a.voice_id) {
         throw new UsageError(
-          `${ctx.where} narration_audio.voice_id: no voice chosen: search VN's voices (kind tts_voice), pick one with the user and record its id in the pack's vn-presets.json (narrator)`,
+          `${ctx.where} narration_audio.voice_id: no voice chosen: search VN's voices (kind tts_voice), pick one with the user and record its id in the skill's vn-presets.json (narrator)`,
         );
       }
       voiceOverBlock.run({ text, voice_id: a.voice_id, ...given(a, { at: "at", speed: "speed" }) }, ctx);

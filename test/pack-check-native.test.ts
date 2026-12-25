@@ -5,8 +5,8 @@ import { makePack } from "./helpers/pack.js";
 const rules = (list: { rule: string }[]) => list.map((p) => p.rule).sort();
 const item = (status: string) => ({ ref: "00:00-00:02", what: "a scene", status, how: "rough" });
 
-describe("pack check: coverage, verification and reusable SVGs", () => {
-  it("warns when coverage.json or verification.json is missing, coverage only for a pack made from a reference", async () => {
+describe("skill check: coverage, verification and reusable SVGs", () => {
+  it("warns when coverage.json or verification.json is missing, coverage only for a skill made from a reference", async () => {
     const reference = JSON.stringify({ original_file: "reference.mp4" });
     const r = await checkPack(
       await makePack({
@@ -32,7 +32,7 @@ describe("pack check: coverage, verification and reusable SVGs", () => {
     expect((await check({ unit: "page", items: [item("missing"), item("aligned")] })).warnings).toEqual([]);
   });
 
-  it("audits reusable SVGs: a warning for a pack kept for oneself, a problem for a public one", async () => {
+  it("audits reusable SVGs: a warning for a skill kept for oneself, a problem for a public one", async () => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><text>Hi</text></svg>';
     const dir = await makePack({ files: { "reusable/title.svg": svg } });
     const own = await checkPack(dir, { public: false });

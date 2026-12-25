@@ -54,7 +54,7 @@ const recipe = (svgColors: unknown) => ({
 const messages = (svgColors: unknown) => checkRecipe(pack, recipe(svgColors)).map((p) => p.message);
 
 describe("the original colours of svg_colors", () => {
-  it("accepts colours the pack's svg has, in any letter case and in short form", () => {
+  it("accepts colours the skill's svg has, in any letter case and in short form", () => {
     expect(
       messages([
         { original: "#FF6B35", color: "#6D4AFF" },

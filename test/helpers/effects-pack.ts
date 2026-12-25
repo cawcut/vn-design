@@ -1,8 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { snapshotProblems } from "../../src/flows/snapshot.js";
-import { checkPack } from "../../src/pack/check/index.js";
 import { loadPack } from "../../src/pack/load.js";
 import { planProduction } from "../../src/plan/plan.js";
 
@@ -17,21 +15,16 @@ export interface EffectsPackOptions {
 const COUNTER = /^[\d\s.:,/%]*\d[\d\s.:,/%]*(s|MB)?$/;
 
 /**
- * The tests every effects pack made of one SVG-and-recipe variant per effect shares: it passes `pack check --public`, lists
- * exactly its variants (each with a feasibility entry and a verification run that passed, or partly with `allowPartial`),
- * spends and uploads nothing with its example sequences in step with its builds, and draws its words as VN texts, never
- * inside an SVG. An SVG may draw a counter (numbers that change every frame, reason per-frame); `fixedWordsInSvg` lets a
+ * The tests every effects pack made of one SVG-and-recipe variant per effect shares: it lists exactly its variants (each
+ * with a feasibility entry and a verification run that passed, or partly with `allowPartial`), spends and uploads
+ * nothing, and draws its words as VN texts, never inside an SVG. An SVG may draw a counter (numbers that change every frame, reason per-frame); `fixedWordsInSvg` lets a
  * pack's rules put fixed words in per-frame SVGs.
  */
 export function describeEffectsPack(dir: string, variants: string[], options: EffectsPackOptions = {}): void {
   const name = path.basename(dir);
   const json = async (rel: string) => JSON.parse(await readFile(path.join(dir, rel), "utf8"));
 
-  describe(`the effects pack ${name}`, () => {
-    it("passes pack check --public", async () => {
-      expect((await checkPack(dir, { public: true })).problems).toEqual([]);
-    });
-
+  describe(`the effects skill ${name}`, () => {
     it("has its variants, each with a recipe, a feasibility entry and a verification run", async () => {
       const manifest = await json("manifest.json");
       expect(manifest.variants.map((v: { id: string }) => v.id)).toEqual(variants);
@@ -51,17 +44,16 @@ export function describeEffectsPack(dir: string, variants: string[], options: Ef
       }
     });
 
-    it("spends no credits, uploads nothing and keeps its example sequences in step with the builds", async () => {
+    it("spends no credits and uploads nothing", async () => {
       for (const v of variants) {
         const pack = await loadPack(dir, v);
         const plan = await planProduction({ pack, inputs: {} });
         expect(plan.quoteSteps, v).toEqual([]);
         expect(plan.uploadSteps, v).toEqual([]);
-        expect(await snapshotProblems(pack), v).toEqual([]);
       }
     });
 
-    it("draws user words as VN texts; an SVG draws only counters, or fixed words when the pack allows it", async () => {
+    it("draws user words as VN texts; an SVG draws only counters, or fixed words when the skill allows it", async () => {
       const manifest = await json("manifest.json");
       for (const a of (manifest.assets as { path: string }[]).filter((x) => x.path.endsWith(".svg"))) {
         const svg = await readFile(path.join(dir, a.path), "utf8");

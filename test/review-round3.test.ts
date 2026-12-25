@@ -131,13 +131,13 @@ describe("build.expect follows the recipe", () => {
 });
 
 describe("verifyExport without a duration or a picture", () => {
-  it("does not check a duration the pack leaves out", () => {
+  it("does not check a duration the skill leaves out", () => {
     const r = verifyExport({
       spec: { durationSec: 99, width: 1080, height: 1920, fps: 30, hasAudio: true },
       expect: { checklistIds: [] },
     });
     expect(r.status).toBe("pass");
-    expect(r.checks.find((c) => c.id === "duration")?.detail).toBe("not checked: the pack states no duration");
+    expect(r.checks.find((c) => c.id === "duration")?.detail).toBe("not checked: the skill states no duration");
   });
 
   it("a sound file has no picture: the picture checks are not applicable", () => {

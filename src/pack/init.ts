@@ -6,6 +6,7 @@ import type { Io } from "../cli/io.js";
 import { type MediaSpecs, probe } from "../media/ffprobe.js";
 import { platformInfo } from "../platform/index.js";
 import { exists } from "./files.js";
+import { writeStyleSkill } from "./skill-md.js";
 import { type Json, KNOWN_KINDS, type PackKind, SPEC_VERSION } from "./types.js";
 import { DEFAULT_MIN_VERSION } from "./version.js";
 
@@ -49,7 +50,7 @@ export interface InitResult {
   warnings: string[];
 }
 
-const readme = (name: string, kinds: string[], date: string) => `# Style pack ${name}
+const readme = (name: string, kinds: string[], date: string) => `# Skill ${name}
 
 > One sentence on what this style is (to fill in). Kind: ${kinds.join(", ")}.
 
@@ -65,18 +66,18 @@ const readme = (name: string, kinds: string[], date: string) => `# Style pack ${
 
 ## Rules
 
-1. Assets marked \`reference-only\` are for analysis and comparison only. They never appear in published output and never ship in a public pack.
+1. Assets marked \`reference-only\` are for analysis and comparison only. They never appear in published output and never ship in a public skill.
 2. Output uses only what is in \`reusable/\`: VN presets and your own media.
 3. Resource order: VN presets, your own media, local tools, CawCut (only when enabled), other AI. Quote any credit-spending step and get consent first; after a refusal, do not suggest it again.
 4. Steps that upload the user's media need the user's consent first and are listed in \`vn.uploads_user_media\`.
-5. Account-private ids (workflow ids, asset ids, signed URLs) live only in a local \`local.json\`, never in a public pack.
+5. Account-private ids (workflow ids, asset ids, signed URLs) live only in a local \`local.json\`, never in a public skill.
 
 ## Build
 
-The recipe is the \`build\` block of [manifest.json](manifest.json) (or one file in \`builds/\` for each style of a pack with variants), made of vn-design's blocks; [coverage.json](coverage.json) says what it makes of each unit of the reference.
+The recipe is the \`build\` block of [manifest.json](manifest.json) (or one file in \`builds/\` for each style of a skill with variants), made of vn-design's blocks; [coverage.json](coverage.json) says what it makes of each unit of the reference.
 
-1. \`vn-design plan <pack> --inputs example/inputs.json\`: the steps, checkpoints, credits and uploads.
-2. \`vn-design build <pack> --stage setup --inputs example/inputs.json\`, then \`rough\`, \`style\` and \`export\` with \`--facts\`: the VN calls of each stage.
+1. \`vn-design plan <skill> --inputs example/inputs.json\`: the steps, checkpoints, credits and uploads.
+2. \`vn-design build <skill> --stage setup --inputs example/inputs.json\`, then \`rough\`, \`style\` and \`export\` with \`--facts\`: the VN calls of each stage.
 3. After a run in VN, add it to \`verification.json\`.
 
 ## Status
@@ -89,7 +90,7 @@ function manifest(name: string, kinds: string[], cawcut: boolean, date: string):
   if (cawcut) docs.cawcut = `${CAWCUT_FOLDER}/README.md`;
   return {
     pack: name,
-    version: "0.1",
+    version: "0.1.0",
     spec_version: SPEC_VERSION,
     kind: kinds,
     created: date,
@@ -107,7 +108,7 @@ function manifest(name: string, kinds: string[], cawcut: boolean, date: string):
     cawcut: { enabled: cawcut, references: [] },
     rights_legend: {
       "reference-only":
-        "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+        "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public skill",
       reusable: "ours; safe to use in output and to ship",
     },
     for_generation_legend:
@@ -124,18 +125,18 @@ async function writeJson(file: string, data: unknown): Promise<void> {
   await writeFile(file, `${JSON.stringify(data, null, 2)}\n`);
 }
 
-/** Create a spec 2.1 pack skeleton under the platform's packs root. */
+/** Create a spec 2.1 skill skeleton in the current folder. */
 export async function initPack(opts: InitOptions, io: Io): Promise<InitResult> {
-  if (!validName(opts.name)) throw new UsageError(`pack name must be a single folder name: ${opts.name}`);
+  if (!validName(opts.name)) throw new UsageError(`skill name must be a single folder name: ${opts.name}`);
   const kinds = [...new Set(opts.kinds.length ? opts.kinds : (["video-style"] as PackKind[]))];
   for (const k of kinds) {
     if (!(KNOWN_KINDS as readonly string[]).includes(k))
       throw new UsageError(`unknown kind: ${k} (known: ${KNOWN_KINDS.join(", ")})`);
   }
   const platform = platformInfo(io);
-  const pack = path.join(platform.packsRoot, opts.name);
+  const pack = path.join(io.cwd, opts.name);
   if (await exists(path.join(pack, "manifest.json"))) {
-    throw new UsageError(`pack already exists: ${pack} (pick another name or edit it)`);
+    throw new UsageError(`skill already exists: ${pack} (pick another name or edit it)`);
   }
   const src = opts.source ? path.resolve(io.cwd, opts.source) : null;
   if (src && !(await exists(src))) throw new UsageError(`reference not found: ${src}`);
@@ -176,6 +177,9 @@ export async function initPack(opts: InitOptions, io: Io): Promise<InitResult> {
   await writeJson(path.join(pack, "unrecovered.json"), { items: [] });
   await writeJson(path.join(pack, "coverage.json"), { unit: "scene", items: [] });
   await writeJson(path.join(pack, "example", "inputs.json"), {});
+  if (!(await writeStyleSkill(pack))) {
+    warnings.push("no SKILL.md written: the name has no letter or digit a skill name allows (a-z, 0-9)");
+  }
 
   return { pack, kind: kinds, cawcut: opts.cawcut, vnInboxCopy: inboxCopy, specs, warnings };
 }

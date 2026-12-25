@@ -71,7 +71,7 @@ describe("when_mode", () => {
     expect(run(r, "setup").steps[0]?.args.title).toBe("one");
   });
 
-  it("pack check refuses a when_mode that is not a mode, and checks the single-project blocks too", () => {
+  it("skill check refuses a when_mode that is not a mode, and checks the single-project blocks too", () => {
     const bad = recipe({ setup: stage([{ block: "create_project", when_mode: "both" }]) });
     expect(checkRecipe(pack, bad).map((p) => p.message)).toEqual([
       'build.stages.setup[0]: when_mode must be "per-clip" or "single-project", not both',
@@ -268,7 +268,7 @@ describe("split_exported", () => {
     for (const s of steps) expect(s.args.inputPath).toEqual({ $fact: "export.outputPath" });
   });
 
-  it("the folder for the pieces is an input, never a path in the pack", () => {
+  it("the folder for the pieces is an input, never a path in the skill", () => {
     expect(split({ output_dir: { $input: "out_dir" } })[0]?.args.outputDir).toBe("C:/out");
     const bad = recipe({ export: stage([{ block: "split_exported", clips: [], output_dir: "C:/x" }]) });
     expect(checkRecipe(pack, bad).map((p) => p.message)[0]).toContain("must be an $input or $asset reference");
@@ -377,7 +377,7 @@ describe("record entries with a mode", () => {
 });
 
 describe("placeholderFacts", () => {
-  it("holds the slicing facts only for a slicing pack, and only those of its mode", () => {
+  it("holds the slicing facts only for a slicing skill, and only those of its mode", () => {
     expect(placeholderFacts()).not.toHaveProperty("source");
     // a video-style pack is made around the user's video, so a dry run has one
     expect(placeholderFacts({ video: true }).source?.durationSec).toBeGreaterThan(0);

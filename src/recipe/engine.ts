@@ -139,7 +139,7 @@ function checkFiles(
 ): void {
   const refuse = (k: string, f: unknown) => {
     if (typeof f === "string" && !allowed.has(f)) {
-      throw new UsageError(`${where} ${spec.name}.${k}: ${f} is neither an $input nor an $asset of the pack`);
+      throw new UsageError(`${where} ${spec.name}.${k}: ${f} is neither an $input nor an $asset of the skill`);
     }
   };
   for (const [k, arg] of Object.entries(spec.args)) {
@@ -162,7 +162,7 @@ export function callArgs(call: BlockCall): Record<string, unknown> {
 /** Run one stage of a recipe: resolve references, validate arguments, run the blocks, collect steps and notes. */
 export function evaluateStage(env: RecipeEnv, stage: Stage): StageOutput {
   const stageRecipe = env.recipe.stages[stage];
-  if (!stageRecipe) throw new UsageError(`pack ${env.pack.name} has no stage ${stage} in its build block`);
+  if (!stageRecipe) throw new UsageError(`skill ${env.pack.name} has no stage ${stage} in its build block`);
   const mode = env.mode ?? "per-clip";
   checkRequires(env.facts, pathsForMode(stageRecipe.requires, mode), stage);
   const vars = new Map<string, unknown>();

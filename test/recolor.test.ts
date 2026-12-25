@@ -101,7 +101,7 @@ describe("recolor", () => {
     expect(r.skipped).toEqual([{ what: "overlay 3", why: "the dump gives no itemId" }]);
   });
 
-  it("maps a pack's colour roles to a theme's values", () => {
+  it("maps a skill's colour roles to a theme's values", () => {
     const tokens = { colors: { orange: { value: "#F24D1F" }, ink: { value: "#11110F" } } };
     expect([...themeMap(tokens, { colors: { orange: { value: "#2F6BFF" } } })]).toEqual([["#F24D1F", "#2F6BFF"]]);
   });

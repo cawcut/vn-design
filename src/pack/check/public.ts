@@ -42,13 +42,13 @@ function textProblems(rel: string, text: string, english: boolean): Problem[] {
   if (USER_PATH.test(text)) {
     problems.push({
       rule: "public.user_path",
-      message: `absolute user path in ${rel}:${lineWhere(text, (l) => USER_PATH.test(l))}: use a placeholder or a path inside the pack`,
+      message: `absolute user path in ${rel}:${lineWhere(text, (l) => USER_PATH.test(l))}: use a placeholder or a path inside the skill`,
     });
   }
   if (english && isOtherScript(text)) {
     problems.push({
       rule: "public.non_english",
-      message: `non-English text in ${rel}:${lineWhere(text, isOtherScript)}: a pack in English has no other script (set "language" in source/source.json if it is not)`,
+      message: `non-English text in ${rel}:${lineWhere(text, isOtherScript)}: a skill in English has no other script (set "language" in source/source.json if it is not)`,
     });
   }
   return problems;
@@ -90,7 +90,7 @@ export async function checkPublic(packDir: string, m: Json, assets: Json[]): Pro
     if (a.rights === "reference-only") {
       problems.push({
         rule: "public.reference_only",
-        message: `reference-only asset in a public pack: ${String(a.path ?? "?")}`,
+        message: `reference-only asset in a public skill: ${String(a.path ?? "?")}`,
       });
     }
   }

@@ -1,0 +1,109 @@
+{
+ "source": "user-provided screenshots of a stickman reference-library website (the site itself is blocked in this environment); structure only, no images copied",
+ "tags": "[seen] from screenshots, 2026-11-26",
+ "site_name": "Stickman Sketchbook",
+ "label_language": "the site's labels are Chinese; names below are translations",
+ "nav": [
+  "All stickmen",
+  "Make comics",
+  "Draw a stickman",
+  "Browse around"
+ ],
+ "totals": {
+  "characters": 147,
+  "poses": 2032
+ },
+ "groups": {
+  "Original characters": 4,
+  "Jobs": 41,
+  "Office": 15,
+  "Family and students": 15,
+  "Fantasy and fun": 33,
+  "Animals": 18,
+  "Sport and hobbies": 21
+ },
+ "mood_tags": [
+  "happy",
+  "tired",
+  "office",
+  "coffee",
+  "meeting"
+ ],
+ "browse_by_pose": {
+  "thinking": 144,
+  "confused": 147,
+  "happy": 144,
+  "sad": 144,
+  "angry": 144,
+  "running": 144,
+  "Halloween": 7
+ },
+ "original_characters": [
+  {
+   "id": "classic",
+   "name": "Classic stickman",
+   "poses": 16,
+   "note": "round-head stick figure; daily actions, many emotions, office life"
+  },
+  {
+   "id": "bean",
+   "name": "Little bean",
+   "poses": 4,
+   "names": [
+    "Worker bean",
+    "Overtime bean",
+    "Boss bean",
+    "Newbie bean"
+   ],
+   "note": "capsule-shaped body, two-dot face; workplace comics"
+  },
+  {
+   "id": "worker-bean",
+   "name": "Worker bean",
+   "poses": 5,
+   "note": "black bean with a curl; tired office worker"
+  },
+  {
+   "id": "tutu",
+   "name": "Tutu",
+   "poses": 5,
+   "note": "classic stick figure wearing a tie; always in meetings and paperwork"
+  }
+ ],
+ "profession_examples": [
+  "doctor",
+  "nurse",
+  "dentist",
+  "teacher"
+ ],
+ "poses_per_character": {
+  "total": 16,
+  "actions": 10,
+  "emotions": 9,
+  "work": 4
+ },
+ "classic_pose_set": [
+  "standing",
+  "waving",
+  "walking",
+  "running",
+  "jumping",
+  "pointing",
+  "celebrating",
+  "sad",
+  "thinking",
+  "shrugging",
+  "surprised",
+  "angry",
+  "using a computer",
+  "presenting",
+  "coffee break",
+  "sleepy"
+ ],
+ "actions": [
+  "Draw a comic with this character",
+  "Download all poses"
+ ],
+ "style_notes": "black marker-like hand-drawn line, slightly irregular; round head with two dot eyes and a small mouth; simple props for roles; plain grid-paper background",
+ "rights": "unknown: the licence of the downloadable poses is not confirmed; treat as reference-only until the user confirms usage rights"
+}

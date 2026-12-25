@@ -192,7 +192,7 @@ describe("files named by an expression", () => {
     frame: { x: 0, y: 0, width: 1, height: 1 },
     ...extra,
   });
-  it("may pick an asset of the pack from a map, and nothing else", () => {
+  it("may pick an asset of the skill from a map, and nothing else", () => {
     const ok = run([
       { let: { files: { beard: { $asset: "reusable/hat-beard.svg" } } } },
       overlay({ $get: [{ $var: "files" }, "beard"] }),
@@ -274,7 +274,7 @@ describe("$map, $flat and overlay_items", () => {
     ).toHaveLength(2);
   });
 
-  it("overlay_items takes only the pack's files, however the list is built", () => {
+  it("overlay_items takes only the skill's files, however the list is built", () => {
     const items = (path: unknown) => [{ path, at: 0, duration: 1, frame, fit: "fit" }];
     expect(() =>
       run([

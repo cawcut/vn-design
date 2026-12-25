@@ -22,15 +22,15 @@ const projectAudit: Command = async (args, io) => {
 registerCommand("project audit", projectAudit);
 
 /**
- * The VN calls that recolour a built project: from a colour map (--map, { "#from": "#to" }) or from a pack's colour roles
- * to one of its themes (--pack, --theme). The dump must give each item's itemId.
+ * The VN calls that recolour a built project: from a colour map (--map, { "#from": "#to" }) or from a skill's colour roles
+ * to one of its themes (--skill, --theme). The dump must give each item's itemId.
  */
 const recolorCommand: Command = async (args, io) => {
   const { values, positionals } = parse(
     args,
     {
       map: { type: "string" },
-      pack: { type: "string" },
+      skill: { type: "string" },
       theme: { type: "string" },
       palette: { type: "string" },
       project: { type: "string" },
@@ -43,8 +43,8 @@ const recolorCommand: Command = async (args, io) => {
   let map: Map<string, string>;
   if (typeof values.map === "string") {
     map = colourMap((await readJsonInput(io, values.map, "give the colour map file", "colour map")).json);
-  } else if (typeof values.pack === "string" && themeArg(values) !== undefined) {
-    const dir = await folderArg(io, values.pack);
+  } else if (typeof values.skill === "string" && themeArg(values) !== undefined) {
+    const dir = await folderArg(io, values.skill);
     const [{ manifest, problems }, tokens] = await Promise.all([
       readManifest(dir),
       readJson(path.join(dir, "tokens", "tokens.json")),
@@ -53,7 +53,7 @@ const recolorCommand: Command = async (args, io) => {
     const own = isObject(tokens) ? tokens : {};
     map = themeMap(own, await themedTokens(dir, manifest, own, themeArg(values)));
   } else {
-    throw new UsageError("give --map <file>, or --pack <pack> with --theme <id> or --palette <id>");
+    throw new UsageError("give --map <file>, or --skill <skill> with --theme <id> or --palette <id>");
   }
   const r = await recolor(json, map, values.project);
   const text = [

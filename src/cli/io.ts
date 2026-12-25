@@ -1,5 +1,8 @@
 import os from "node:os";
 
+/** Runs another program in this terminal and resolves with its exit code. */
+export type Run = (cmd: string, args: string[]) => Promise<number>;
+
 /** Everything a command may touch outside its own arguments. Injected so tests can run without the real process. */
 export interface Io {
   stdout(s: string): void;
@@ -8,6 +11,8 @@ export interface Io {
   platform: NodeJS.Platform;
   home: string;
   cwd: string;
+  /** Stands in for a command that starts another program: tests give one, so that nothing real runs. */
+  run?: Run;
 }
 
 /** The real process: stdout, stderr, environment, platform, home and working folder. */

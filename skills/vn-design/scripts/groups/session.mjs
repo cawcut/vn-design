@@ -3,14 +3,15 @@ import {
 } from "../chunks/flows.mjs";
 import "../chunks/sequence-facts.mjs";
 import "../chunks/recipe-output.mjs";
-import "../chunks/svg-files.mjs";
 import {
   isRefArg
 } from "../chunks/sequence-invariants.mjs";
+import "../chunks/svg-files.mjs";
 import "../chunks/svg-audit.mjs";
 import "../chunks/util-spans.mjs";
 import "../chunks/pack-load.mjs";
 import "../chunks/palette-map.mjs";
+import "../chunks/skill-root.mjs";
 import "../chunks/svg-root.mjs";
 import "../chunks/text-faces.mjs";
 import "../chunks/flows-geometry.mjs";
@@ -38,7 +39,7 @@ import path from "node:path";
 // src/session/classify.ts
 var PRO = {
   action: "ask_user",
-  say: "The resource needs VN Pro: use the pack's free fallback or a free one with a similar description, or tell the user they can subscribe in VN."
+  say: "The resource needs VN Pro: use the skill's free fallback or a free one with a similar description, or tell the user they can subscribe in VN."
 };
 var TABLE = {
   pro_required: PRO,

@@ -1,9 +1,10 @@
-import { open, readFile, realpath } from "node:fs/promises";
+import { open, readdir, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import type { Io } from "../cli/io.js";
 import { findTool } from "../media/ffprobe.js";
-import { exists, isDir } from "../pack/files.js";
+import { exists, readText } from "../pack/files.js";
 import { platformInfo } from "../platform/index.js";
+import { ENTRY_SKILL, NEEDS_ENTRY, STYLE_PREFIX } from "../skill-root.js";
 
 export interface DoctorCheck {
   id: string;
@@ -12,6 +13,9 @@ export interface DoctorCheck {
 }
 
 const MIN_NODE_MAJOR = 22;
+
+/** The folders in the home folder where agents keep their skills. */
+const SKILL_HOMES = [".claude", ".agents"];
 
 /** How far up from a linked program to look for its package.json. */
 const PACKAGE_SEARCH_DEPTH = 6;
@@ -45,14 +49,50 @@ async function isVnDesign(file: string): Promise<boolean | null> {
   }
 }
 
-/** The skills run the bundled script, so a vnd on PATH is a convenience; one that is not ours would confuse the commands. */
+/** The skills of ours that are installed, and where an older vn-design skill is still in the entry skill's place. */
+async function installedSkills(home: string): Promise<{ names: Set<string>; old: string[] }> {
+  const names = new Set<string>();
+  const old: string[] = [];
+  for (const agent of SKILL_HOMES) {
+    const dir = path.join(home, agent, "skills");
+    for (const name of await readdir(dir).catch(() => [])) {
+      if (!name.startsWith(STYLE_PREFIX)) continue;
+      // a link to a folder counts too, so the file inside is read rather than the entry's type asked
+      const text = await readText(path.join(dir, name, "SKILL.md"));
+      // counted: the entry skill, and a style skill that says it needs it
+      if (text !== undefined && (name === ENTRY_SKILL || text.includes(NEEDS_ENTRY))) names.add(name);
+    }
+    // the older skill carried its instructions in itself; the entry skill is one file
+    if (await exists(path.join(dir, ENTRY_SKILL, "references"))) old.push(path.join(dir, ENTRY_SKILL));
+  }
+  return { names, old };
+}
+
+async function skillChecks(home: string): Promise<DoctorCheck[]> {
+  const { names, old } = await installedSkills(home);
+  const checks: DoctorCheck[] = [
+    names.size
+      ? { id: "skills", status: "ok", detail: `${names.size} installed: ${[...names].sort().join(", ")}` }
+      : { id: "skills", status: "warn", detail: "no VN skill is installed: run `vn-design install`" },
+  ];
+  if (old.length) {
+    checks.push({
+      id: "old_skill",
+      status: "warn",
+      detail: `an older vn-design skill is installed (${old.join(", ")}): \`vn-design install\` replaces it`,
+    });
+  }
+  return checks;
+}
+
+/** The skills run the command line in the vn-design skill, so vnd is a convenience; one that is not ours would confuse the commands. */
 async function checkVnd(io: Pick<Io, "env" | "platform">): Promise<DoctorCheck> {
   const vnd = await findTool("vnd", io);
   if (!vnd) {
     return {
       id: "vnd",
       status: "info",
-      detail: "vnd is not on PATH; the skills run the bundled script, so this is optional",
+      detail: "vnd is not on PATH; the skills run the command line in the vn-design skill, so this is optional",
     };
   }
   const ours = await isVnDesign(vnd);
@@ -80,22 +120,7 @@ export async function runDoctor(
   );
 
   const platform = platformInfo(io);
-  checks.push(
-    (await isDir(platform.packsRoot))
-      ? { id: "packs_root", status: "ok", detail: platform.packsRoot }
-      : { id: "packs_root", status: "warn", detail: `${platform.packsRoot} does not exist yet; pack init creates it` },
-  );
-
-  const skill = path.join(io.home, ".claude", "skills", "vn-design", "SKILL.md");
-  checks.push(
-    (await exists(skill))
-      ? { id: "skills", status: "ok", detail: path.dirname(skill) }
-      : {
-          id: "skills",
-          status: "warn",
-          detail: `the vn-design skill was not found in ${path.dirname(path.dirname(skill))}`,
-        },
-  );
+  checks.push(...(await skillChecks(io.home)));
 
   checks.push(await checkVnd(io));
 

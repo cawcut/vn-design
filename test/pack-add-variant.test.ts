@@ -8,7 +8,7 @@ import { addVariant } from "../src/pack/add-variant.js";
 import { stripBom } from "../src/pack/files.js";
 import { memoryIo } from "./helpers/io.js";
 
-const source = path.resolve("packs/effects/captions");
+const source = path.resolve("skills/effects/captions");
 const copy = async () => {
   const dir = await mkdtemp(path.join(tmpdir(), "add-variant-"));
   await cp(source, dir, { recursive: true });
@@ -26,7 +26,7 @@ const bundle = (id: string) => ({
       for_generation: false,
       use: ["a frame"],
       shows: "a rounded frame",
-      origin: "written by the pack authors",
+      origin: "written by the skill authors",
       license: "CC0-1.0",
     },
   ],
@@ -53,7 +53,7 @@ const bundle = (id: string) => ({
   style_card_line: `- \`${id}\`: a #29C7E6 glow behind the spoken word.`,
 });
 
-describe("pack add-variant: one variant's files go into the shared files of the pack", () => {
+describe("skill add-variant: one variant's files go into the shared files of the skill", () => {
   it("adds the variant, its assets, inputs, colours, checklist, feasibility, run and the two lines of text", async () => {
     const dir = await copy();
     const out = await addVariant(dir, bundle("glow"));
@@ -111,16 +111,16 @@ describe("pack add-variant: one variant's files go into the shared files of the 
     expect(await readFile(path.join(dir, "manifest.json"), "utf8")).toBe(before);
   });
 
-  it("is a command: pack add-variant <pack> <bundle.json>", async () => {
+  it("is a command: skill add-variant <skill> <bundle.json>", async () => {
     const dir = await copy();
     const file = path.join(dir, "bundle.json");
     await writeFile(file, JSON.stringify(bundle("glow")));
     const io = memoryIo();
-    expect(await main(["pack", "add-variant", dir, file], io)).toBe(0);
+    expect(await main(["skill", "add-variant", dir, file], io)).toBe(0);
     expect(io.out.join("")).toContain("glow");
   });
 
-  it("refuses what would break the pack, and writes nothing", async () => {
+  it("refuses what would break the skill, and writes nothing", async () => {
     const dir = await copy();
     const before = await readFile(path.join(dir, "manifest.json"), "utf8");
     const bad = (patch: Record<string, unknown>) => addVariant(dir, { ...bundle("glow"), ...patch });
@@ -148,7 +148,7 @@ describe("pack add-variant: one variant's files go into the shared files of the 
     expect(await readFile(path.join(dir, "checklist.json"), "utf8")).toBe("[]");
   });
 
-  it("makes the tokens folder when the pack has none, and keeps CRLF files CRLF", async () => {
+  it("makes the tokens folder when the skill has none, and keeps CRLF files CRLF", async () => {
     const dir = await copy();
     await rm(path.join(dir, "tokens"), { recursive: true, force: true });
     const readme = (await readFile(path.join(dir, "README.md"), "utf8")).replace(/\r?\n/g, "\r\n");

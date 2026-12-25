@@ -17,7 +17,7 @@ export interface Classification {
 /** VN Pro is needed: VN gives it as a code of its own or as an invalid_edit reason. */
 const PRO: Classification = {
   action: "ask_user",
-  say: "The resource needs VN Pro: use the pack's free fallback or a free one with a similar description, or tell the user they can subscribe in VN.",
+  say: "The resource needs VN Pro: use the skill's free fallback or a free one with a similar description, or tell the user they can subscribe in VN.",
 };
 
 /** From VN's MCP error table: what each result means for the next step. */

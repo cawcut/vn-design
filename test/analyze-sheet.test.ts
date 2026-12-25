@@ -84,7 +84,7 @@ describe.skipIf(!ffmpegPath)("analyze sheet", () => {
 });
 
 describe.skipIf(!ffmpegPath)("analyze board", () => {
-  it("uses the style board folder of the pack and writes board.png next to the pictures", async () => {
+  it("uses the style board folder of the skill and writes board.png next to the pictures", async () => {
     const dir = await makePack();
     const board = path.join(dir, "00-style-board");
     await mkdir(board, { recursive: true });
@@ -98,7 +98,7 @@ describe.skipIf(!ffmpegPath)("analyze board", () => {
     expect(JSON.parse(again.out).frames).toBe(2);
   });
 
-  it("a pack without pictures in the board folder exits 2", async () => {
+  it("a skill without pictures in the board folder exits 2", async () => {
     const dir = await makePack();
     const r = await run(["analyze", "board", dir]);
     expect(r.code).toBe(2);

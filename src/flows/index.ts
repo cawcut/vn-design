@@ -16,7 +16,7 @@ export interface FlowInput {
 /** Generate one stage's call sequence from the pack's recipe; the result always passes `checkSequence`. */
 export function buildSequence(input: FlowInput): Sequence {
   const recipe = input.pack.build;
-  if (!recipe) throw new UsageError(`pack ${input.pack.name} has no build block`);
+  if (!recipe) throw new UsageError(`skill ${input.pack.name} has no build block`);
   const facts = validateFacts(input.facts);
   for (const declared of input.pack.inputs) {
     const v = input.inputs[declared.id];

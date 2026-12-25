@@ -83,7 +83,7 @@ describe("a custom gradient and a picture for the background", () => {
     ).toThrow("background.image_path: not used by type color");
   });
 
-  it("a pack cannot point at a file itself", () => {
+  it("a skill cannot point at a file itself", () => {
     const problems = checkRecipe(pack, {
       name: "d",
       params: {},
@@ -217,7 +217,7 @@ describe("a picture or video inside a frame sticker", () => {
     );
   });
 
-  it("the pack cannot hide a file path behind a param or a reference", () => {
+  it("the skill cannot hide a file path behind a param or a reference", () => {
     const problems = (stickers: unknown, params: Record<string, unknown> = {}) =>
       checkRecipe(pack, {
         name: "d",
@@ -235,7 +235,7 @@ describe("a picture or video inside a frame sticker", () => {
     expect(problems([{ id: "x", at: 0, media_path: { $input: "screen" } }])).not.toContain("must be");
   });
 
-  it("the pack cannot name a file", () => {
+  it("the skill cannot name a file", () => {
     const problems = checkRecipe(pack, {
       name: "d",
       params: {},

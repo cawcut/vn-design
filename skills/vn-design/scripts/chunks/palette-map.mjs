@@ -1,4 +1,7 @@
 import {
+  findSkillFile
+} from "./skill-root.mjs";
+import {
   isHex
 } from "./util-colour.mjs";
 import {
@@ -13,8 +16,6 @@ import {
 
 // src/palette/registry.ts
 import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 // src/palette/colour.ts
 var clamp = (n, lo = 0, hi = 255) => Math.min(hi, Math.max(lo, n));
@@ -163,21 +164,11 @@ function derive(p) {
 var ID = /^[a-z0-9][a-z0-9-]*$/;
 var cache;
 function registryPath() {
-  const env = process.env.VN_DESIGN_PALETTES;
-  if (env) return env;
-  let dir = path.dirname(fileURLToPath(import.meta.url));
-  for (let i = 0; i < 6; i++) {
-    for (const rel of ["palettes/palettes.json", "skills/vn-design/palettes/palettes.json"]) {
-      const file = path.join(dir, ...rel.split("/"));
-      try {
-        readFileSync(file);
-        return file;
-      } catch {
-      }
-    }
-    dir = path.dirname(dir);
-  }
-  throw new UsageError("palettes.json was not found: reinstall the skill or set VN_DESIGN_PALETTES to the file");
+  const file = process.env.VN_DESIGN_PALETTES || findSkillFile("palettes", "palettes.json");
+  if (file) return file;
+  throw new UsageError(
+    "palettes.json was not found: reinstall the vn-design skill or set VN_DESIGN_PALETTES to the file"
+  );
 }
 function presets() {
   if (cache) return cache;
@@ -236,7 +227,7 @@ function resolvePalette(spec) {
 }
 
 // src/palette/pack.ts
-import path2 from "node:path";
+import path from "node:path";
 
 // src/palette/map.ts
 var THEME_MAP_SCHEMA = "vn-design.theme-map/1";
@@ -362,7 +353,7 @@ function engineArg(map, palette) {
 var PALETTE_PREFIX = "palette:";
 var THEME_MAP_FILE = "tokens/theme-map.json";
 async function readThemeMap(dir) {
-  const raw = await readJson(path2.join(dir, ...THEME_MAP_FILE.split("/")));
+  const raw = await readJson(path.join(dir, ...THEME_MAP_FILE.split("/")));
   if (raw === void 0) return void 0;
   const { map, problems } = parseThemeMap(raw);
   if (!map) throw new UsageError(`${THEME_MAP_FILE}: ${problems[0] ?? "is not usable"}`);
@@ -370,9 +361,11 @@ async function readThemeMap(dir) {
 }
 async function paletteFor(dir, spec, own) {
   const map = await readThemeMap(dir);
-  const name = path2.basename(dir);
+  const name = path.basename(dir);
   if (!map)
-    throw new UsageError(`pack ${name} has no ${THEME_MAP_FILE}: it does not support --palette yet (use --theme <id>)`);
+    throw new UsageError(
+      `skill ${name} has no ${THEME_MAP_FILE}: it does not support --palette yet (use --theme <id>)`
+    );
   const palette = resolvePalette(spec);
   const use = {
     id: palette.id,

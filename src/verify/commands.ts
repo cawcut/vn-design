@@ -13,7 +13,7 @@ import { type ExportExpectation, type ExportSpec, verifyExport } from "./export.
 /** What the export should be, from the recipe's expect block (values may refer to its params). */
 export function expectations(pack: LoadedPack): ExportExpectation {
   const e = pack.build ? expectOf(pack, pack.build) : undefined;
-  if (!e) throw new UsageError(`pack ${pack.name} has no build.expect`);
+  if (!e) throw new UsageError(`skill ${pack.name} has no build.expect`);
   return e;
 }
 
@@ -36,15 +36,15 @@ export function checkSpec(spec: unknown): ExportSpec {
 const verify: Command = async (args, io) => {
   const { values } = parseCommandArgs(
     args,
-    { spec: { type: "string" }, pack: { type: "string" }, variant: { type: "string" } },
+    { spec: { type: "string" }, skill: { type: "string" }, variant: { type: "string" } },
     0,
   );
-  if (typeof values.spec !== "string" || typeof values.pack !== "string") {
-    throw new UsageError("--spec <file> and --pack <pack> are required");
+  if (typeof values.spec !== "string" || typeof values.skill !== "string") {
+    throw new UsageError("--spec <file> and --skill <skill> are required");
   }
   const specFile = path.resolve(io.cwd, values.spec);
   const spec = checkSpec(await readJson(specFile));
-  const pack = await packAt(values.pack, io, { variant: values.variant });
+  const pack = await packAt(values.skill, io, { variant: values.variant });
   const expect = expectations(pack);
   const r = verifyExport({ spec, expect });
   const text = [

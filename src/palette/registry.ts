@@ -1,8 +1,7 @@
 /** The preset palettes of the skill (palettes/palettes.json), and the custom palette a user can name instead. */
 import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { UsageError } from "../cli/errors.js";
+import { findSkillFile } from "../skill-root.js";
 import { isHex } from "../util/colour.js";
 import { type DerivedPalette, derive, type PaletteInput, SLOT_NAMES } from "./derive.js";
 
@@ -14,24 +13,13 @@ export interface Preset extends PaletteInput {
 
 let cache: Preset[] | undefined;
 
-/** Where palettes.json is: VN_DESIGN_PALETTES, or a palettes/ folder of the skill next to or above this code. */
+/** Where palettes.json is: VN_DESIGN_PALETTES, or the palettes/ folder of the vn-design skill. */
 export function registryPath(): string {
-  const env = process.env.VN_DESIGN_PALETTES;
-  if (env) return env;
-  let dir = path.dirname(fileURLToPath(import.meta.url));
-  for (let i = 0; i < 6; i++) {
-    for (const rel of ["palettes/palettes.json", "skills/vn-design/palettes/palettes.json"]) {
-      const file = path.join(dir, ...rel.split("/"));
-      try {
-        readFileSync(file);
-        return file;
-      } catch {
-        // keep looking
-      }
-    }
-    dir = path.dirname(dir);
-  }
-  throw new UsageError("palettes.json was not found: reinstall the skill or set VN_DESIGN_PALETTES to the file");
+  const file = process.env.VN_DESIGN_PALETTES || findSkillFile("palettes", "palettes.json");
+  if (file) return file;
+  throw new UsageError(
+    "palettes.json was not found: reinstall the vn-design skill or set VN_DESIGN_PALETTES to the file",
+  );
 }
 
 /** The presets, read once; a bad file is a usage error that names the entry. */

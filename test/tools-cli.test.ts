@@ -79,18 +79,18 @@ describe("metrics commands", () => {
 });
 
 describe("verify-export and doctor", () => {
-  it("verify-export takes expectations from the pack", async () => {
+  it("verify-export takes expectations from the skill", async () => {
     const pack = await makeGridPack();
     const spec = path.join(path.dirname(pack), "spec.json");
     await writeFile(spec, JSON.stringify({ durationSec: 12, width: 1080, height: 1920, fps: 30, hasAudio: true }));
     const io = memoryIo();
-    expect(await main(["verify-export", "--spec", spec, "--pack", pack], io)).toBe(0);
+    expect(await main(["verify-export", "--spec", spec, "--skill", pack], io)).toBe(0);
     expect(out(io).remainingChecks).toHaveLength(8);
     await writeFile(spec, JSON.stringify({ durationSec: 5, width: 1080, height: 1920, fps: 30, hasAudio: true }));
-    expect(await main(["verify-export", "--spec", spec, "--pack", pack], memoryIo())).toBe(1);
+    expect(await main(["verify-export", "--spec", spec, "--skill", pack], memoryIo())).toBe(1);
     await writeFile(spec, JSON.stringify({ durationSec: 12, width: 1080, height: 1920, fps: 30 }));
     const bad = memoryIo();
-    expect(await main(["verify-export", "--spec", spec, "--pack", pack], bad)).toBe(2);
+    expect(await main(["verify-export", "--spec", spec, "--skill", pack], bad)).toBe(2);
     expect(JSON.parse(bad.err.join("")).error.message).toBe(
       "spec needs durationSec (a number) and hasAudio (true or false); width, height and fps (numbers) all together for a video, none for a sound-only file",
     );
@@ -99,14 +99,7 @@ describe("verify-export and doctor", () => {
   it("doctor reports checks", async () => {
     const io = memoryIo({ home: await mkdtemp(path.join(os.tmpdir(), "vnd-d-")), env: { PATH: "" } });
     expect(await main(["doctor", "--path", "make", "--format", "json"], io)).toBe(0);
-    expect(out(io).checks.map((c: { id: string }) => c.id)).toEqual([
-      "node",
-      "packs_root",
-      "skills",
-      "vnd",
-      "ffmpeg",
-      "vn",
-    ]);
+    expect(out(io).checks.map((c: { id: string }) => c.id)).toEqual(["node", "skills", "vnd", "ffmpeg", "vn"]);
     expect(await main(["doctor", "--path", "other"], memoryIo())).toBe(2);
   });
 

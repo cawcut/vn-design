@@ -1,0 +1,172 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "Cutting a keyframe grid",
+      "status": "untested",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "put the grid into the project once and crop each panel (for example panel 1 of 2×3: x 0, y 0, width 0.5, height 0.3333); do not cut the image physically"
+      },
+      "alternative": "",
+      "ref": "storyboard",
+      "deviation": "the idea comes from a measurement in another project; not tried in this skill"
+    },
+    {
+      "id": "E2",
+      "name": "Joining video clips by storyboard",
+      "status": "untested",
+      "vn": {
+        "tool": "add_clips",
+        "args": "each clip trimmed on its own on the main track"
+      },
+      "alternative": "",
+      "ref": "whole film",
+      "deviation": ""
+    },
+    {
+      "id": "E3",
+      "name": "Making animated shots",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "use a CawCut video node or another AI video platform, after the keyframes are confirmed",
+      "ref": "storyboard",
+      "deviation": "VN does not generate video; CawCut is optional and needs credits"
+    },
+    {
+      "id": "E4",
+      "name": "Layered animation of engine B",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "render to mp4 externally, then import",
+      "ref": "B styles",
+      "deviation": "VN cannot choreograph layered assets"
+    },
+    {
+      "id": "E5",
+      "name": "Adding SVG vector graphics",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "add_overlay accepts .svg; svgColors of update_overlay recolours colour by colour"
+      },
+      "alternative": "",
+      "ref": "SVG shots",
+      "deviation": "measured 2026-11-26 on VN 1.8.0; not supported by 1.7.0 (unsupported_format)"
+    },
+    {
+      "id": "E6",
+      "name": "Preview without video",
+      "status": "untested",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "confirmed keyframes as stills, with a slow push or pull"
+      },
+      "alternative": "",
+      "ref": "preview",
+      "deviation": ""
+    },
+    {
+      "id": "E7",
+      "name": "Narration and captions",
+      "status": "untested",
+      "vn": {
+        "tool": "import_srt",
+        "args": "import_srt + font + caption style (see style-card.md section 5)"
+      },
+      "alternative": "",
+      "ref": "captions",
+      "deviation": ""
+    },
+    {
+      "id": "E8",
+      "name": "One-line semantic-phrase captions",
+      "status": "untested",
+      "vn": {
+        "tool": "import_srt",
+        "args": "SRT chunked by semantic phrase"
+      },
+      "alternative": "",
+      "ref": "captions",
+      "deviation": ""
+    },
+    {
+      "id": "E9",
+      "name": "Action and reveal sound effects",
+      "status": "untested",
+      "vn": {
+        "tool": "add_audio",
+        "args": "soundEffectId"
+      },
+      "alternative": "",
+      "ref": "sound effects",
+      "deviation": ""
+    },
+    {
+      "id": "E10",
+      "name": "Background music",
+      "status": "untested",
+      "vn": {
+        "tool": "add_audio",
+        "args": "musicId or a user file"
+      },
+      "alternative": "",
+      "ref": "music",
+      "deviation": ""
+    },
+    {
+      "id": "E11",
+      "name": "Even loudness",
+      "status": "approximate",
+      "vn": {
+        "tool": "update_audio",
+        "args": "measure with analyze_audio first, then adjust with update_audio"
+      },
+      "alternative": "",
+      "ref": "loudness",
+      "deviation": "not measured"
+    },
+    {
+      "id": "E12",
+      "name": "Handwritten text in the picture",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "text item + Caveat-Bold"
+      },
+      "alternative": "",
+      "ref": "B1 / B2",
+      "deviation": ""
+    },
+    {
+      "id": "E13",
+      "name": "Retro TV / CRT texture (B3)",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "render externally",
+      "ref": "B3",
+      "deviation": "no dedicated preset; a gap of the current version"
+    },
+    {
+      "id": "E14",
+      "name": "Pixel font (B7)",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "",
+      "ref": "B7",
+      "deviation": "no pixel font preset; to be confirmed in VN"
+    }
+  ]
+}

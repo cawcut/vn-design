@@ -17,9 +17,20 @@ async function tmp(): Promise<string> {
 const base = { kinds: ["video-style" as const], cawcut: false, language: "en", noCopy: false };
 
 describe("initPack", () => {
-  it("init creates 2.1 skeleton under packsRoot", async () => {
+  it("init writes the SKILL.md that makes the skill installable, and says when a name cannot have one", async () => {
+    const io = memoryIo({ cwd: await tmp() });
+    const made = await initPack({ name: "My Look", kinds: [], cawcut: false, language: "", noCopy: true }, io);
+    expect(await readFile(path.join(made.pack, "SKILL.md"), "utf8")).toContain("name: vn-my-look");
+    const other = await initPack(
+      { name: String.fromCodePoint(0x98ce, 0x683c), kinds: [], cawcut: false, language: "", noCopy: true },
+      io,
+    );
+    expect(other.warnings.join(" ")).toContain("no SKILL.md written");
+  });
+
+  it("init creates a 2.1 skeleton in the current folder", async () => {
     const root = await tmp();
-    const io = memoryIo({ env: { STYLE_PACKS_ROOT: root } });
+    const io = memoryIo({ cwd: root });
     const r = await initPack({ ...base, name: "demo" }, io);
     expect(r.pack).toBe(path.join(root, "demo"));
     for (const d of [
@@ -54,7 +65,7 @@ describe("initPack", () => {
   });
 
   it("kind folders and the cawcut layer follow the options", async () => {
-    const io = memoryIo({ env: { STYLE_PACKS_ROOT: await tmp() } });
+    const io = memoryIo({ cwd: await tmp() });
     const r = await initPack({ ...base, name: "multi", kinds: ["courseware", "clip-slicing"], cawcut: true }, io);
     for (const d of ["pages", "selection", "cawcut"]) expect(existsSync(path.join(r.pack, d)), d).toBe(true);
     expect(existsSync(path.join(r.pack, "01-keyframes"))).toBe(false);
@@ -63,8 +74,8 @@ describe("initPack", () => {
     expect(m.cawcut.enabled).toBe(true);
   });
 
-  it("an effects pack gets a builds folder and none of the other kind folders", async () => {
-    const io = memoryIo({ env: { STYLE_PACKS_ROOT: await tmp() } });
+  it("an effects skill gets a builds folder and none of the other kind folders", async () => {
+    const io = memoryIo({ cwd: await tmp() });
     const r = await initPack({ ...base, name: "fx", kinds: ["effects"] }, io);
     expect(existsSync(path.join(r.pack, "builds"))).toBe(true);
     for (const d of ["pages", "selection", "01-keyframes"]) expect(existsSync(path.join(r.pack, d)), d).toBe(false);
@@ -72,8 +83,8 @@ describe("initPack", () => {
     expect(m.kind).toEqual(["effects"]);
   });
 
-  it("a cover pack gets a layouts folder and none of the other kind folders", async () => {
-    const io = memoryIo({ env: { STYLE_PACKS_ROOT: await tmp() } });
+  it("a cover skill gets a layouts folder and none of the other kind folders", async () => {
+    const io = memoryIo({ cwd: await tmp() });
     const r = await initPack({ ...base, name: "thumbs", kinds: ["cover"] }, io);
     expect(existsSync(path.join(r.pack, "layouts"))).toBe(true);
     for (const d of ["pages", "selection", "builds", "01-keyframes"])
@@ -82,21 +93,21 @@ describe("initPack", () => {
     expect(m.kind).toEqual(["cover"]);
   });
 
-  it("init refuses existing pack", async () => {
-    const io = memoryIo({ env: { STYLE_PACKS_ROOT: await tmp() } });
+  it("init refuses existing skill", async () => {
+    const io = memoryIo({ cwd: await tmp() });
     await initPack({ ...base, name: "demo" }, io);
     await expect(initPack({ ...base, name: "demo" }, io)).rejects.toBeInstanceOf(UsageError);
   });
 
   it("rejects names that are not a single folder name", async () => {
-    const io = memoryIo({ env: { STYLE_PACKS_ROOT: await tmp() } });
+    const io = memoryIo({ cwd: await tmp() });
     for (const name of ["", "..", "a/b", "a\\b"]) {
       await expect(initPack({ ...base, name }, io), name).rejects.toBeInstanceOf(UsageError);
     }
   });
 
   it("init then check reports exactly the expected gaps", async () => {
-    const io = memoryIo({ env: { STYLE_PACKS_ROOT: await tmp() } });
+    const io = memoryIo({ cwd: await tmp() });
     const r = await initPack({ ...base, name: "demo" }, io);
     const manifest = JSON.parse(await readFile(path.join(r.pack, "manifest.json"), "utf8"));
     expect(manifest.vn.min_version).toEqual({ windows: "0.6.4.282", macos: "1.7.0 (917)" });
@@ -112,13 +123,13 @@ describe("initPack", () => {
     const home = await tmp();
     const src = path.join(home, "Reference.MP4");
     await writeFile(src, "video");
-    const mac = memoryIo({ platform: "darwin", home, env: { STYLE_PACKS_ROOT: path.join(home, "packs") } });
+    const mac = memoryIo({ platform: "darwin", home, cwd: home });
     const r = await initPack({ ...base, name: "demo", source: src }, mac);
     const copy = path.join(home, "Movies", "VN", "MCP", "inbox", "demo.mp4");
     expect(r.vnInboxCopy).toBe(copy);
     expect(await readFile(copy, "utf8")).toBe("video");
 
-    const win = memoryIo({ platform: "win32", home, env: { STYLE_PACKS_ROOT: path.join(home, "packs") } });
+    const win = memoryIo({ platform: "win32", home, cwd: home });
     const w = await initPack({ ...base, name: "demo2", source: src }, win);
     expect(w.vnInboxCopy).toBeNull();
     const source = JSON.parse(await readFile(path.join(w.pack, "source", "source.json"), "utf8"));
@@ -127,7 +138,7 @@ describe("initPack", () => {
   });
 
   it("missing source is a usage error", async () => {
-    const io = memoryIo({ env: { STYLE_PACKS_ROOT: await tmp() } });
+    const io = memoryIo({ cwd: await tmp() });
     await expect(
       initPack({ ...base, name: "demo", source: path.join(await tmp(), "none.mp4") }, io),
     ).rejects.toBeInstanceOf(UsageError);
@@ -137,7 +148,7 @@ describe("initPack", () => {
     const root = await tmp();
     const src = path.join(root, "ref.mp4");
     await writeFile(src, "video");
-    const io = memoryIo({ platform: "win32", env: { STYLE_PACKS_ROOT: root, PATH: "" } });
+    const io = memoryIo({ platform: "win32", cwd: root, env: { PATH: "" } });
     const r = await initPack({ ...base, name: "demo", source: src }, io);
     expect(r.specs).toBeNull();
     expect(r.warnings).toEqual([
@@ -145,8 +156,8 @@ describe("initPack", () => {
     ]);
   });
 
-  it("init and check a pack whose name has spaces and CJK", async () => {
-    const io = memoryIo({ env: { STYLE_PACKS_ROOT: path.join(await tmp(), "my packs") } });
+  it("init and check a skill whose name has spaces and CJK", async () => {
+    const io = memoryIo({ cwd: path.join(await tmp(), "my skills") });
     const name = "city grid \u4e5d\u5bab\u683c";
     const r = await initPack({ ...base, name }, io);
     expect(path.basename(r.pack)).toBe(name);
@@ -174,7 +185,7 @@ describe.skipIf(!realFfprobe)("probe with a real ffprobe", () => {
       "yuv420p",
       src,
     ]);
-    const io = memoryIo({ env: { ...process.env, STYLE_PACKS_ROOT: root } });
+    const io = memoryIo({ cwd: root, env: process.env });
     const r = await initPack({ ...base, name: "demo", source: src }, io);
     expect(r.specs).toMatchObject({ width: 320, height: 240, fps: 25, has_audio: false });
     expect(r.warnings).toEqual([]);

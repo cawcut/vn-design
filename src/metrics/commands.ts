@@ -7,10 +7,10 @@ import { readJson } from "../pack/files.js";
 import { platformInfo } from "../platform/index.js";
 import { addMetric, type GroupSummary, summarize } from "./metrics.js";
 
-/** Default metrics file: next to the packs root, so it is never inside a pack that might be published. */
+/** Default metrics file: in the runs folder, so it is never inside a skill that might be published. */
 function metricsFile(value: unknown, io: Io): string {
   if (typeof value === "string") return path.resolve(io.cwd, value);
-  return path.join(path.dirname(platformInfo(io).packsRoot), "vn-design-runs", "metrics.jsonl");
+  return path.join(platformInfo(io).runsDir, "metrics.jsonl");
 }
 
 const add: Command = async (args, io) => {

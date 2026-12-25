@@ -15,7 +15,7 @@ vn-design is a local command-line tool and a set of agent skills. Of particular
 interest:
 
 - anything that makes the CLI read or write outside the paths it was given,
-- anything that leaks private ids, signed URLs or tokens into a public style pack,
+- anything that leaks private ids, signed URLs or tokens into a public skill,
 - anything that makes a skill spend credits or upload user media without asking.
 
 Issues in VN Desktop, its MCP server or CawCut are out of scope here; report

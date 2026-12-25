@@ -1,5 +1,6 @@
 import path from "node:path";
 import { isDir } from "../files.js";
+import { kindsOf } from "../manifest.js";
 import {
   INPUT_TYPES,
   includes,
@@ -53,7 +54,10 @@ function checkInputs(m: Json): Problem[] {
   const inputs = m.inputs;
   if (!Array.isArray(inputs)) {
     return [
-      { rule: "inputs.not_list", message: "inputs must be a list (empty if the pack has no replaceable inputs)" },
+      {
+        rule: "inputs.not_list",
+        message: "inputs must be a list (empty if the skill has no replaceable inputs)",
+      },
     ];
   }
   return inputs.flatMap((item, i) =>
@@ -93,11 +97,10 @@ export async function checkStructure(packDir: string, m: Json, assets: Json[]): 
   if (!(await isDir(path.join(packDir, "tokens")))) {
     problems.push({ rule: "tokens.folder_missing", message: "missing folder: tokens/ (design tokens)" });
   }
-  const kinds = Array.isArray(m.kind) ? (m.kind as unknown[]) : [];
-  for (const k of kinds) {
+  for (const k of kindsOf(m)) {
     const dir = KIND_DIRS[k as PackKind];
     if (dir && !(await isDir(path.join(packDir, dir)))) {
-      problems.push({ rule: "kind.folder_missing", message: `missing folder: ${dir}/ (needed by kind ${String(k)})` });
+      problems.push({ rule: "kind.folder_missing", message: `missing folder: ${dir}/ (needed by kind ${k})` });
     }
   }
   const allowed: readonly unknown[] = [...KNOWN_KINDS, "core"];

@@ -39,7 +39,7 @@ describe("$input with an index", () => {
 });
 
 describe("$asset", () => {
-  it("names a reusable file of the pack by its path inside the pack", () => {
+  it("names a reusable file of the skill by its path inside the skill", () => {
     const out = run(
       [{ block: "overlays", as: "ring", paths: { $asset: "reusable/ring.svg" }, at: 0, duration: 2 }],
       {},
@@ -48,13 +48,13 @@ describe("$asset", () => {
     expect(overlays[0]?.path).toBe(path.join("/packs/demo", "reusable", "ring.svg"));
   });
 
-  it("is refused by pack check for a file that is not a listed reusable asset", () => {
+  it("is refused by skill check for a file that is not a listed reusable asset", () => {
     const bad = recipe([{ block: "overlays", as: "o", paths: { $asset: "../secret.svg" }, at: 0, duration: 2 }]);
     expect(
       checkRecipe(pack, bad)
         .map((p) => p.message)
         .join("\n"),
-    ).toContain("$asset ../secret.svg is not a reusable asset of the pack");
+    ).toContain("$asset ../secret.svg is not a reusable asset of the skill");
   });
 
   it("lists only reusable assets under reusable/", () => {

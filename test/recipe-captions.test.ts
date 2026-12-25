@@ -66,7 +66,7 @@ describe("captions_srt", () => {
       (p) => p.message,
     );
     expect(msgs).toEqual([
-      "build.stages.rough[0] captions_srt.srt_paths: must be an $input or $asset reference (a pack names files only as $input or $asset)",
+      "build.stages.rough[0] captions_srt.srt_paths: must be an $input or $asset reference (a skill names files only as $input or $asset)",
     ]);
   });
 
@@ -96,7 +96,7 @@ describe("caption_style", () => {
     expect(() => run([{ block: "caption_style", style: "neon" }])).toThrow("caption_style.style: must be one of");
   });
 
-  it("pack check accepts import then style", () => {
+  it("skill check accepts import then style", () => {
     const blocks = [
       { block: "captions_srt", as: "c", srt_paths: { $input: "subs" } },
       { block: "caption_style", style: "default" },

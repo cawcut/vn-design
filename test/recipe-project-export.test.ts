@@ -29,7 +29,7 @@ const run = (block: Record<string, unknown>) =>
     "rough",
   );
 
-/** Problems a pack check finds in a recipe of this one block (static: unknown arguments, shape). */
+/** Problems a skill check finds in a recipe of this one block (static: unknown arguments, shape). */
 const checked = (block: Record<string, unknown>) =>
   checkRecipe(pack, { name: "d", params: {}, stages: { setup: { requires: [], record: [], blocks: [block] } } }).map(
     (p) => p.message,
@@ -53,7 +53,7 @@ describe("create_project", () => {
     expect(() => create({ aspect: "5:7" })).toThrow("create_project.aspect: must be one of original, 9:16");
   });
 
-  it("the title defaults to the pack's name and is 1 to 200 characters", () => {
+  it("the title defaults to the skill's name and is 1 to 200 characters", () => {
     expect(create().steps[0]?.args.title).toBe("demo");
     expect(create({ title: "x".repeat(200) }).steps).toHaveLength(1);
     expect(() => create({ title: "x".repeat(201) })).toThrow("create_project.title: must be 1 to 200 characters");

@@ -75,7 +75,7 @@ describe("plan and VN Pro", () => {
   });
 });
 
-describe("pack check and VN Pro", () => {
+describe("skill check and VN Pro", () => {
   const dirOf = async (vn: Record<string, unknown>) => (await maskPack("custom", { points: triangle }, vn)).dir;
 
   it("asks for a declaration of the custom mask in vn.pro_required", async () => {

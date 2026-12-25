@@ -13,8 +13,8 @@ const OPTIONS = {
   until: { type: "string" },
   "idle-gap-minutes": { type: "string" },
   record: { type: "string" },
-  pack: { type: "string" },
-  "pack-version": { type: "string" },
+  skill: { type: "string" },
+  "skill-version": { type: "string" },
   "vn-version": { type: "string" },
   "with-vn-design": { type: "string" },
   status: { type: "string" },
@@ -27,7 +27,7 @@ const OPTIONS = {
 } as const;
 
 /** The flags `--record` needs, as written on the command line. */
-const RECORD_FLAGS = ["pack", "pack-version", "vn-version", "with-vn-design", "status"] as const;
+const RECORD_FLAGS = ["skill", "skill-version", "vn-version", "with-vn-design", "status"] as const;
 
 type Values = Record<string, string | boolean | string[] | undefined>;
 
@@ -53,8 +53,8 @@ function recordOf(stats: TranscriptStats, values: Values, io: Io): Record<string
   }
   return {
     time: stats.lastAt ?? new Date().toISOString(),
-    pack: values.pack,
-    packVersion: values["pack-version"],
+    pack: values.skill,
+    packVersion: values["skill-version"],
     kind: typeof values.kind === "string" ? values.kind : "video-style",
     platform: platformInfo(io).os,
     vnVersion: values["vn-version"],

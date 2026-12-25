@@ -4577,7 +4577,7 @@ ${p.text}`).join("\n\n")
 `);
       result.trace = { file: path.join(out, name), bytes: JSON.stringify(outlines).length };
       lines.push(
-        `outlines of #${trace.hex}, one SVG path per frame, in video px: ${path.join(out, name)} (keep it in the work folder: it is the reference's own shape, not for a style pack)`
+        `outlines of #${trace.hex}, one SVG path per frame, in video px: ${path.join(out, name)} (keep it in the work folder: it is the reference's own shape, not for a skill)`
       );
     }
     return { exit: 0, result, text: lines.join("\n") };

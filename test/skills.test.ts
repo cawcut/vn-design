@@ -1,13 +1,14 @@
-import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import "../src/commands.js";
 import { main } from "../src/cli/main.js";
-import { checkSkill, parseFrontmatter } from "../src/guard/skills.js";
-import { bundleToTemp } from "./helpers/bundle.js";
+import { checkSkill, parseFrontmatter, toolsNamed } from "../src/guard/skills.js";
+import { listFiles } from "../src/pack/files.js";
 import { memoryIo } from "./helpers/io.js";
+import { sampleSkillDirs } from "./helpers/pack.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -15,7 +16,7 @@ const doc = (front: string) => `---\n${front}\n---\n\n# Body\n`;
 const good = doc(
   [
     "name: vn-design-produce",
-    "description: Make a video from a style pack. Use vn-design-refine to change an existing project.",
+    "description: Make a video from a skill. Use vn-design-refine to change an existing project.",
     "vn:",
     "  kinds: [video-style]",
     "  tools: [create_project, add_overlay, preview_frames, get_job, search_resources]",
@@ -25,11 +26,13 @@ const good = doc(
   ].join("\n"),
 );
 
+const guide = path.join(root, "skills", "vn-design", "guide");
+
 describe("parseFrontmatter", () => {
   it("reads scalars, nested maps, inline lists and booleans", () => {
     expect(parseFrontmatter(good)).toEqual({
       name: "vn-design-produce",
-      description: "Make a video from a style pack. Use vn-design-refine to change an existing project.",
+      description: "Make a video from a skill. Use vn-design-refine to change an existing project.",
       vn: {
         kinds: ["video-style"],
         tools: ["create_project", "add_overlay", "preview_frames", "get_job", "search_resources"],
@@ -77,7 +80,7 @@ describe("checkSkill", () => {
     const text = [
       "---",
       "name: vn-design-pack-making",
-      "description: Make a pack.",
+      "description: Make a skill.",
       "vn:",
       "  kinds: [video-style]",
       "  tools: [extract_frame, detect_scenes, analyze_audio, transcribe_media]",
@@ -95,28 +98,38 @@ describe("checkSkill", () => {
       { name: "produce.md", text: "Call `set_animation` for each cell." },
       { name: "extra.md", text: "Nothing to see." },
     ];
-    const skill = good.replace("# Body", "# Body\n\nSee references/produce.md.");
-    expect(checkSkill("vn-design-produce", skill, refs)).toEqual([
+    const guide = "See references/produce.md.";
+    expect(checkSkill("vn-design-produce", good, refs, guide)).toEqual([
       "vn.tools: set_animation is used in references/produce.md but not listed",
-      "references/extra.md is not mentioned in SKILL.md",
+      "references/extra.md is not mentioned in GUIDE.md",
     ]);
     // Without the tool call in the first file, and without the unlinked one, nothing is left to report.
-    expect(checkSkill("vn-design-produce", skill, [{ name: "produce.md", text: "No tools here." }])).toEqual([]);
+    expect(checkSkill("vn-design-produce", good, [{ name: "produce.md", text: "No tools here." }], guide)).toEqual([]);
   });
 
-  it("the repository has one skill, with a reference file for each mode", async () => {
+  it("checks the guide beside the skill: its tools, and that it names every reference", () => {
+    const refs = [{ name: "produce.md", text: "Nothing." }];
+    expect(checkSkill("vn-design-produce", good, refs, "Call `set_animation`.")).toEqual([
+      "vn.tools: set_animation is used in GUIDE.md but not listed",
+      "references/produce.md is not mentioned in GUIDE.md",
+    ]);
+  });
+
+  it("the guide has a reference file for each mode", async () => {
     // what is vendored inside it is checked by `runGuard`: licence, SOURCE.md, the index, no SKILL.md
-    expect((await readdir(path.join(root, "skills"))).sort()).toEqual(["vn-design"]);
-    const dir = path.join(root, "skills", "vn-design");
-    const text = await readFile(path.join(dir, "SKILL.md"), "utf8");
+    const dir = guide;
+    const text = await readFile(path.join(root, "skills", "vn-design", "SKILL.md"), "utf8");
+    const routes = await readFile(path.join(dir, "GUIDE.md"), "utf8");
+    // the frontmatter is the entry skill's alone: a second copy would drift from it
+    expect(parseFrontmatter(routes)).toBeNull();
     const names = (await readdir(path.join(dir, "references"))).filter((n) => n.endsWith(".md")).sort();
     expect(names).toEqual([
       "cawcut.md",
       "craft.md",
       "create.md",
-      "effects-packs.md",
+      "effects-skills.md",
       "explain.md",
-      "make-pack.md",
+      "make-skill.md",
       "produce.md",
       "recreate.md",
       "refine.md",
@@ -130,14 +143,14 @@ describe("checkSkill", () => {
     const refs = await Promise.all(
       names.map(async (name) => ({ name, text: await readFile(path.join(dir, "references", name), "utf8") })),
     );
-    expect(checkSkill("vn-design", text, refs)).toEqual([]);
+    expect(checkSkill("vn-design", text, refs, routes)).toEqual([]);
     // One description covers the three things a user asks for.
     const description = String(parseFrontmatter(text)?.description);
     for (const phrase of [
-      "style pack",
+      "skill",
       "an idea",
       "a script or an outline",
-      "existing project",
+      "existing VN project",
       "reference video",
       "one-to-one remake",
       "long video",
@@ -148,19 +161,19 @@ describe("checkSkill", () => {
     expect(description).not.toContain("\\");
   });
 
-  it("offers a style pack once the video is done, except when the video was made from a style pack", async () => {
+  it("offers a skill once the video is done, except when the video was made from a skill", async () => {
     const offered = async (name: string) =>
-      (await readFile(path.join(root, "skills", "vn-design", "references", name), "utf8")).includes("make-pack.md");
+      (await readFile(path.join(guide, "references", name), "utf8")).includes("make-skill.md");
     for (const name of ["create.md", "slice.md", "explain.md"]) expect(await offered(name), name).toBe(true);
     expect(await offered("produce.md")).toBe(false);
   });
 });
 
 describe("the slicing reference", () => {
-  const read = (rel: string) => readFile(path.join(root, "skills", "vn-design", rel), "utf8");
+  const read = (rel: string) => readFile(path.join(guide, rel), "utf8");
 
-  it("is routed from SKILL.md and names the three slice commands and both modes", async () => {
-    const skill = await read("SKILL.md");
+  it("is routed from GUIDE.md and names the three slice commands and both modes", async () => {
+    const skill = await read("GUIDE.md");
     expect(skill).toContain("references/slice.md");
     const slice = await read("references/slice.md");
     for (const word of [
@@ -192,10 +205,10 @@ describe("the slicing reference", () => {
 });
 
 describe("the explainer reference", () => {
-  const read = (rel: string) => readFile(path.join(root, "skills", "vn-design", rel), "utf8");
+  const read = (rel: string) => readFile(path.join(guide, rel), "utf8");
 
-  it("is routed from SKILL.md and names the commands and the quote", async () => {
-    expect(await read("SKILL.md")).toContain("references/explain.md");
+  it("is routed from GUIDE.md and names the commands and the quote", async () => {
+    expect(await read("GUIDE.md")).toContain("references/explain.md");
     const explain = await read("references/explain.md");
     for (const word of [
       "explain sentences",
@@ -212,7 +225,7 @@ describe("the explainer reference", () => {
   });
 
   it("never calls the product courseware in the description", async () => {
-    const description = String(parseFrontmatter(await read("SKILL.md"))?.description);
+    const description = String(parseFrontmatter(await read("../SKILL.md"))?.description);
     expect(description.toLowerCase()).not.toContain("courseware");
   });
 
@@ -230,12 +243,65 @@ describe("the explainer reference", () => {
   });
 });
 
-describe("bundled command line", () => {
-  it("runs with plain node and reports the package version", async () => {
-    const bundle = await bundleToTemp();
-    const out = path.join(bundle.dir, "vn-design.mjs");
+describe("command line version", () => {
+  it("reports the package version", async () => {
+    const io = memoryIo();
     const pkg = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
-    const version = JSON.parse(execFileSync(process.execPath, [out, "--version"], { encoding: "utf8" }));
-    expect(version).toEqual({ version: pkg.version });
+    expect(await main(["--version"], io)).toBe(0);
+    expect(JSON.parse(io.out.join(""))).toEqual({ version: pkg.version });
+  });
+});
+
+describe("the way to get the command line", () => {
+  // a name nobody has published must never be fetched: whoever registers it would run code on the user's computer
+  it("is never npm: no skill, guide or document says to fetch vn-design from there", async () => {
+    const docs = ["README.md", "CONTRIBUTING.md", "SECURITY.md", "SUPPORT.md", "docs/cli.md", "docs/sample-skills.md"];
+    const skills = (await listFiles(path.join(root, "skills")))
+      .filter((f) => f.rel.endsWith(".md"))
+      .map((f) => path.join("skills", f.rel));
+    expect(skills.length).toBeGreaterThan(100);
+    for (const file of [...docs, ...skills]) {
+      const text = await readFile(path.join(root, file), "utf8");
+      expect(text, file).not.toMatch(/vn-design@|npm (install|i) -g vn-design/);
+    }
+  });
+});
+
+describe("the entry skill", () => {
+  const TOPICS = ["create", "refine", "slice", "explain", "recreate", "make-skill", "effects-skills"];
+  const skills = path.join(root, "skills");
+
+  it("is the one skill at the top of skills/; the styles are one level further down, in their categories", async () => {
+    const top = (await readdir(skills)).filter((name) => existsSync(path.join(skills, name, "SKILL.md")));
+    expect(top).toEqual(["vn-design"]);
+  });
+
+  // `npx skills add cawcut/vn-design -g` installs every skill it shows without asking when an agent runs it
+  it("is the only skill the skills tool shows: every other one is hidden until it is named", async () => {
+    const files = (await listFiles(skills)).map((f) => f.rel).filter((f) => path.basename(f) === "SKILL.md");
+    const shown: string[] = [];
+    for (const f of files) {
+      const fm = parseFrontmatter(await readFile(path.join(skills, f), "utf8"));
+      const metadata = fm?.metadata as { internal?: unknown } | undefined;
+      if (String(metadata?.internal) !== "true") shown.push(f);
+    }
+    // one for each sample skill, and the entry skill
+    expect(files).toHaveLength((await sampleSkillDirs()).length + 1);
+    expect(shown).toEqual(["vn-design/SKILL.md"]);
+  });
+
+  it("has valid frontmatter, reaches every task through the guide and lists the tools those tasks name", async () => {
+    const text = await readFile(path.join(skills, "vn-design", "SKILL.md"), "utf8");
+    expect(checkSkill("vn-design", text)).toEqual([]);
+    expect(text).toContain("scripts/vn-design.mjs");
+    expect(text).toContain("vn-design guide");
+    const tools = (parseFrontmatter(text)?.vn as { tools: string[] } | undefined)?.tools;
+    const routes = await readFile(path.join(guide, "GUIDE.md"), "utf8");
+    for (const topic of TOPICS) {
+      expect(routes, topic).toContain(`references/${topic}.md`);
+      expect(await main(["guide", topic], memoryIo()), topic).toBe(0);
+      const reference = await readFile(path.join(guide, "references", `${topic}.md`), "utf8");
+      for (const tool of toolsNamed(reference)) expect(tools, `${topic}: ${tool}`).toContain(tool);
+    }
   });
 });

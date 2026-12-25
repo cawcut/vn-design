@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "id": "C1",
+      "text": "The whole video has one look: white background, black lines, hollow round heads with no face, two arms and two legs each; at most 3 accent colours, and red/blue keep one meaning throughout"
+    },
+    {
+      "id": "C2",
+      "text": "Each shot matches one narration sentence, and every action the narration names is shown"
+    },
+    {
+      "id": "C3",
+      "text": "No whole-frame entrance, exit, transition or push/pull; only elements move"
+    },
+    {
+      "id": "C4",
+      "text": "Every element that moves (or might move) is its own layer and still things are in the base; layers were split while drawing, and rotating elements turn about their own centre"
+    },
+    {
+      "id": "C5",
+      "text": "Every SVG element has a tight canvas (its frame is not the whole picture), and the base is split into objects"
+    },
+    {
+      "id": "C6",
+      "text": "Every caption is one line (about 14 Chinese characters at most for Chinese narration) and none wraps; split into semantic phrases, at the bottom y≈0.9, not covering the subject; VN's own long captions are hidden and their sound is still there"
+    },
+    {
+      "id": "C7",
+      "text": "Shot starts are within about 0.2 s of the start of the narration sentence (using measured pauses)"
+    },
+    {
+      "id": "C8",
+      "text": "Loudness −16 ±1 LUFS, true peak ≤ −1 dBTP (measured on the exported file)"
+    },
+    {
+      "id": "C9",
+      "text": "The last frame holds about 0.5 s, with a deliberate ending"
+    },
+    {
+      "id": "C10",
+      "text": "After export: specs right, duration matches the narration, black frame check passes (extract_frame + check_black_frames.py)"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "Warm paper background",
+      "status": "untested",
+      "vn": {
+        "tool": "set_background",
+        "args": "background colour #F0EAE5, then add a full-frame pale peach radial gradient image"
+      },
+      "alternative": "",
+      "ref": "whole video",
+      "deviation": ""
+    },
+    {
+      "id": "E2",
+      "name": "Serif title + terracotta italic keyword",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "Playfair Display (or Source Serif Pro); italic needs a font with an Italic face, otherwise split the last word into its own text item"
+      },
+      "alternative": "",
+      "ref": "whole video",
+      "deviation": "whether italic works is not confirmed"
+    },
+    {
+      "id": "E3",
+      "name": "Step progress bar (N segments)",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "N rounded rectangles, the current segment terracotta, the rest grey"
+      },
+      "alternative": "",
+      "ref": "whole video",
+      "deviation": ""
+    },
+    {
+      "id": "E4",
+      "name": "Word-by-word voiceover captions",
+      "status": "approximate",
+      "vn": {
+        "tool": "import_srt",
+        "args": "write the SRT word by word, import it, then style all captions in one update_text"
+      },
+      "alternative": "",
+      "ref": "whole video",
+      "deviation": ""
+    },
+    {
+      "id": "E5",
+      "name": "Light grey preview of the next word in captions",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "colour the key word in the accent colour, with no preview word",
+      "ref": "whole video",
+      "deviation": "no matching way to do this in VN"
+    },
+    {
+      "id": "E6",
+      "name": "Dissolve transition between steps",
+      "status": "supported",
+      "vn": {
+        "tool": "set_transition",
+        "args": "preset Dissolve (id 1003), 0.5–0.8 s"
+      },
+      "alternative": "",
+      "ref": "step transitions",
+      "deviation": "preset found, not tried in a VN project"
+    },
+    {
+      "id": "E7",
+      "name": "Title slides up, blurs and fades",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "position + opacity keyframes; blur cannot be done"
+      },
+      "alternative": "",
+      "ref": "step transitions",
+      "deviation": "no blur"
+    },
+    {
+      "id": "E8",
+      "name": "UI card typing line by line",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "text segments appearing line by line + a cursor"
+      },
+      "alternative": "",
+      "ref": "Step 3",
+      "deviation": ""
+    },
+    {
+      "id": "E9",
+      "name": "Star particle burst",
+      "status": "untested",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "the search found no preset; use an overlay file supplied by the user"
+      },
+      "alternative": "",
+      "ref": "Save / Comment pages",
+      "deviation": "not found through the current VN MCP; the user needs to check in VN"
+    },
+    {
+      "id": "E10",
+      "name": "\"So easy\" number roll from 1 to N",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "N text items, about 0.05 s each; keyframe y in from below and out at the top, fading opacity in and out; a mask limits the window"
+      },
+      "alternative": "",
+      "ref": "2.6–5.2 s",
+      "deviation": "no vertical motion blur (a vertical blur on the digits may approximate it, untested); untested"
+    },
+    {
+      "id": "E11",
+      "name": "Bookmark outline drawing + fill + particles",
+      "status": "untested",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "use reusable/animations/bookmark-draw-fill.webp as an overlay"
+      },
+      "alternative": "",
+      "ref": "63–65 s",
+      "deviation": "there is no record of an animated WebP playing in VN"
+    },
+    {
+      "id": "E12",
+      "name": "Comment block + comment bar typing + Posted + card",
+      "status": "untested",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "use reusable/animations/comment-pill-typing-posted.webp as an overlay; re-render the sample words in it for another topic"
+      },
+      "alternative": "",
+      "ref": "65–73 s",
+      "deviation": "same as E11"
+    },
+    {
+      "id": "E13",
+      "name": "Countdown ring with a changing number",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "a ring asset plus frame-by-frame number text"
+      },
+      "alternative": "an AI-generated animation clip",
+      "ref": "Step 7",
+      "deviation": "untested"
+    }
+  ]
+}

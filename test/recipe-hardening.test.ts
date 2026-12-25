@@ -62,7 +62,7 @@ describe("recipe hardening", () => {
     expect(msgs(r)).toContain("build.stages.rough[2] beat_times.count: must be an integer from 1 to 1000");
   });
 
-  it("pack check applies the sequence rules", () => {
+  it("skill check applies the sequence rules", () => {
     const r = recipe();
     r.stages.rough?.blocks.pop();
     expect(msgs(r)).toContain(
@@ -75,8 +75,8 @@ describe("recipe hardening", () => {
     (r.stages.rough?.blocks[3] as Record<string, unknown>).path = "C:/private/photo.png";
     (r.stages.setup?.blocks[2] as Record<string, unknown>).own_path = "../../song.mp3";
     expect(msgs(r)).toEqual([
-      "build.stages.setup[2] music.own_path: must be an $input or $asset reference (a pack names files only as $input or $asset)",
-      "build.stages.rough[3] overlay_cells.path: must be an $input or $asset reference (a pack names files only as $input or $asset)",
+      "build.stages.setup[2] music.own_path: must be an $input or $asset reference (a skill names files only as $input or $asset)",
+      "build.stages.rough[3] overlay_cells.path: must be an $input or $asset reference (a skill names files only as $input or $asset)",
     ]);
   });
 

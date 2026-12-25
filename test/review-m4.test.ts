@@ -125,7 +125,7 @@ const measurements = (): Measurements => ({
   unknown: [],
 });
 
-describe("analyze draft: the reference stays out of the pack", () => {
+describe("analyze draft: the reference stays out of the skill", () => {
   const withSource = (source: object) =>
     makePack({
       files: {
@@ -156,7 +156,7 @@ describe("analyze draft: the reference stays out of the pack", () => {
   });
 });
 
-describe("pack check --public: the source record", () => {
+describe("skill check --public: the source record", () => {
   it("refuses an original_file that is a path", async () => {
     const dir = await makePack({
       files: { "source/source.json": JSON.stringify({ original_file: "C:/videos/ref.mp4" }) },
@@ -193,27 +193,27 @@ describe("skill frontmatter is valid YAML", () => {
     ].join("\n");
 
   it("refuses an unquoted description that holds a colon and a space", () => {
-    expect(checkSkill("demo", skill("Make a pack: measure it."))).toContain(
+    expect(checkSkill("demo", skill("Make a skill: measure it."))).toContain(
       "description: put it in quotes when it contains ': ' (YAML would read it as a mapping)",
     );
   });
 
   it("accepts a quoted one and a plain one", () => {
-    expect(checkSkill("demo", skill('"Make a pack: measure it."'))).toEqual([]);
-    expect(checkSkill("demo", skill("Make a pack and measure it."))).toEqual([]);
+    expect(checkSkill("demo", skill('"Make a skill: measure it."'))).toEqual([]);
+    expect(checkSkill("demo", skill("Make a skill and measure it."))).toEqual([]);
   });
 });
 
-describe("pack init keeps the reference path out of the record", () => {
+describe("skill init keeps the reference path out of the record", () => {
   it("writes the file name, not the path", async () => {
     const root = await tmp();
     const video = path.join(root, "refs", "ref.mp4");
     await writeFile(path.join(root, "placeholder.txt"), "x");
-    const io = memoryIo({ env: { STYLE_PACKS_ROOT: path.join(root, "packs") }, platform: "win32" });
+    const io = memoryIo({ cwd: path.join(root, "packs"), platform: "win32" });
     const { mkdir } = await import("node:fs/promises");
     await mkdir(path.dirname(video), { recursive: true });
     await writeFile(video, "not a video");
-    expect(await main(["pack", "init", "demo", "--source", video, "--no-copy"], io)).toBe(0);
+    expect(await main(["skill", "init", "demo", "--source", video, "--no-copy"], io)).toBe(0);
     const source = JSON.parse(await readFile(path.join(root, "packs", "demo", "source", "source.json"), "utf8"));
     expect(source.original_file).toBe("ref.mp4");
   });

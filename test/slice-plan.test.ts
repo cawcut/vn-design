@@ -20,15 +20,15 @@ async function files() {
   return { source_video: video, clip_captions: srt };
 }
 
-describe("the slice test pack", () => {
-  it("is a valid pack", async () => {
+describe("the slice test skill", () => {
+  it("is a valid skill", async () => {
     const r = await checkPack(await makeSlicePack(), { public: false });
     expect(r.problems).toEqual([]);
   });
 });
 
-describe("plan for a slicing pack", () => {
-  it("a slicing pack plans up to max_clips projects and says what to do at the limit", async () => {
+describe("plan for a slicing skill", () => {
+  it("a slicing skill plans up to max_clips projects and says what to do at the limit", async () => {
     const pack = await loadPack(await makeSlicePack({ params: { max_clips: 4 } }));
     const plan = await planProduction({ pack, inputs: await files() });
     expect(plan.ok).toBe(true);
@@ -45,7 +45,7 @@ describe("plan for a slicing pack", () => {
     expect(text).toContain("--mode single-project");
   });
 
-  it("a pack that is not a slicing pack still plans one project", async () => {
+  it("a skill that is not a slicing skill still plans one project", async () => {
     const dir = await makeGridPack({ inputs: gridInputs });
     const plan = await planProduction({
       pack: await loadPack(dir),
@@ -55,7 +55,7 @@ describe("plan for a slicing pack", () => {
     expect(planText(plan)).not.toContain("--mode");
   });
 
-  it("a slicing pack without max_clips plans one project and says so", async () => {
+  it("a slicing skill without max_clips plans one project and says so", async () => {
     const pack = await loadPack(await makeSlicePack({ params: { max_clips: undefined } }));
     const plan = await planProduction({ pack, inputs: await files() });
     expect(plan.projects.max).toBe(1);

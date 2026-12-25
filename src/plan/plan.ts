@@ -228,12 +228,12 @@ export async function planProduction(opts: {
     );
   }
   for (const id of opts.unused ?? []) {
-    if (!pack.inputs.some((i) => i.id === id)) warnings.push(`${id}: not an input of this pack`);
+    if (!pack.inputs.some((i) => i.id === id)) warnings.push(`${id}: not an input of this skill`);
     else if (!scriptDriven) {
-      warnings.push(`${id}: null is only for a pack that its own engine builds; it is treated as not given`);
+      warnings.push(`${id}: null is only for a skill that its own engine builds; it is treated as not given`);
     }
   }
-  if (pack.buildInvalid) inputProblems.push(`pack ${pack.name} has an invalid build block (run pack check)`);
+  if (pack.buildInvalid) inputProblems.push(`skill ${pack.name} has an invalid build block (run skill check)`);
   for (const input of pack.inputs) {
     if (isListInput(input) && !input.optional && usable[input.id] === undefined && inputs[input.id] === undefined) {
       const noun = isFileInput(input) ? "files" : "values";
@@ -295,7 +295,7 @@ export async function planProduction(opts: {
 
   for (const use of proUses) warnings.push(`${use} needs VN Pro (a free account gets pro_required)`);
   if (slicing && maxClips === undefined) {
-    warnings.push("max_clips is not a whole number of at least 1 in the pack's build params: planning one project");
+    warnings.push("max_clips is not a whole number of at least 1 in the skill's build params: planning one project");
   }
   const projects = projectsOf(scriptDriven, slicing, maxClips, mode);
   const min = stages.reduce((n, s) => n + s.steps, 0);
@@ -374,7 +374,7 @@ function paletteLines(p: Plan): string[] {
   return [
     `palette ${u.id} (${u.name}, ${u.mode} background): background ${u.bg}, accent ${u.accent}`,
     ...(u.engineArg !== undefined
-      ? [`give the pack's own script: ${u.engineArg}${u.engineNote ? ` (${u.engineNote})` : ""}`]
+      ? [`give the skill's own script: ${u.engineArg}${u.engineNote ? ` (${u.engineNote})` : ""}`]
       : []),
     ...u.warnings.map((w) => `palette warning: ${w}`),
   ];
@@ -382,14 +382,14 @@ function paletteLines(p: Plan): string[] {
 
 function scriptDrivenText(p: Plan): string {
   const lines = [
-    `pack ${p.pack} (script-driven): vn-design does not plan its VN calls; follow the pack's own flow and engine`,
+    `skill ${p.pack} (script-driven): vn-design does not plan its VN calls; follow the skill's own flow and engine`,
     ...paletteLines(p),
     p.declared.credits.length
-      ? `credits declared by the pack (vn-design does not plan them; quote before any, skip the ones for an input not used): ${p.declared.credits.join("; ")}`
-      : "credits: none declared by the pack",
+      ? `credits declared by the skill (vn-design does not plan them; quote before any, skip the ones for an input not used): ${p.declared.credits.join("; ")}`
+      : "credits: none declared by the skill",
     p.declared.uploads.length
-      ? `uploads declared by the pack (approving this plan approves these; credit steps are still priced one by one; skip the ones for an input not used): ${p.declared.uploads.join("; ")}`
-      : "uploads: none declared by the pack",
+      ? `uploads declared by the skill (approving this plan approves these; credit steps are still priced one by one; skip the ones for an input not used): ${p.declared.uploads.join("; ")}`
+      : "uploads: none declared by the skill",
   ];
   if (p.unusedInputs.length) lines.push(`inputs not used in this run: ${p.unusedInputs.join(", ")}`);
   if (p.agentChecks.length) lines.push("check before starting:", ...p.agentChecks.map((c) => `- ${c}`));
@@ -408,7 +408,7 @@ export function planText(p: Plan): string {
       ? `${calls}, one project that holds every clip (${p.clips} clips), exported once and cut into one file per clip`
       : `${calls}, ${p.projects.min} new project`;
   const lines = [
-    `pack ${p.pack} (${p.flow ?? "no flow"})${p.theme ? `, theme ${p.theme}` : ""}: ${header}`,
+    `skill ${p.pack} (${p.flow ?? "no flow"})${p.theme ? `, theme ${p.theme}` : ""}: ${header}`,
     ...paletteLines(p),
     ...(p.projects.limitHint ? [`projects: ${p.projects.limitHint}`] : []),
     `about ${p.readCalls} more calls to read and check (inspect_media on each file, get_project_changes after each stop, get_workspace, the export check)`,

@@ -1,7 +1,8 @@
 // Bundle the CLI into a small entry file, one file per group of commands (groups/) and shared chunks (chunks/), all dependency-free, to run with `node <dir>/vn-design.mjs`
-// for skills copied without npm. A command loads only the chunks it needs. The folder must be copied whole.
+// as the vn-design skill carries it: nothing is installed from npm. A command loads only the chunks it needs.
+// The folder must be copied whole.
 // Usage: node scripts/bundle.mjs [outDir]   (default: skills/vn-design/scripts, which gets vn-design.mjs, groups/ and chunks/)
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,15 +14,11 @@ const outdir = path.resolve(process.argv[2] ?? path.join(root, "skills", "vn-des
 
 // each module that registers commands is an entry of its own, named after its folder (groups/pack.mjs), so that the files tell
 // which command group they hold; code shared between them goes to chunks/
-const groups = [...readFileSync(path.join(root, "src", "command-groups.ts"), "utf8").matchAll(/import\("\.\/([\w-]+)\/(\w+)\.js"\)/g)]
-  .map((m) => m[1])
-  .filter((name, i, all) => all.indexOf(name) === i);
-if (groups.length < 10) throw new Error("no command modules found in src/command-groups.ts");
+const table = readFileSync(path.join(root, "src", "command-groups.ts"), "utf8");
+const modules = new Map([...table.matchAll(/import\("\.\/([\w-]+)\/(\w+)\.js"\)/g)].map((m) => [m[1], m[2]]));
+if (modules.size < 10) throw new Error("no command modules found in src/command-groups.ts");
 const entryPoints = { "vn-design": path.join(root, "src", "cli.ts") };
-for (const group of groups) {
-  const file = ["commands.ts", "index.ts"].find((f) => existsSync(path.join(root, "src", group, f)));
-  entryPoints[`groups/${group}`] = path.join(root, "src", group, file);
-}
+for (const [group, file] of modules) entryPoints[`groups/${group}`] = path.join(root, "src", group, `${file}.ts`);
 
 // files of an earlier bundle have other names: drop them so that only this bundle's are left
 for (const dir of ["chunks", "groups"]) await rm(path.join(outdir, dir), { recursive: true, force: true });

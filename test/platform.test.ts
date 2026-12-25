@@ -6,10 +6,10 @@ const home = path.resolve("/home-for-test");
 
 describe("platformInfo", () => {
   it("windows defaults", () => {
-    const p = platformInfo({ platform: "win32", env: {}, home });
+    const p = platformInfo({ platform: "win32", home });
     expect(p).toEqual({
       os: "windows",
-      packsRoot: path.join(home, "Videos", "StylePacks"),
+      runsDir: path.join(home, "Videos", "vn-design-runs"),
       vnInboxDir: null,
       ffmpegInstallHint: "winget install Gyan.FFmpeg",
       videoCutout: true,
@@ -17,33 +17,20 @@ describe("platformInfo", () => {
   });
 
   it("macos defaults", () => {
-    const p = platformInfo({ platform: "darwin", env: {}, home });
+    const p = platformInfo({ platform: "darwin", home });
     expect(p).toEqual({
       os: "macos",
-      packsRoot: path.join(home, "Movies", "StylePacks"),
+      runsDir: path.join(home, "Movies", "vn-design-runs"),
       vnInboxDir: path.join(home, "Movies", "VN", "MCP", "inbox"),
       ffmpegInstallHint: "brew install ffmpeg",
       videoCutout: true,
     });
   });
 
-  it("STYLE_PACKS_ROOT overrides root on both", () => {
-    const root = path.resolve("/custom/packs");
-    for (const platform of ["win32", "darwin"] as const) {
-      expect(platformInfo({ platform, env: { STYLE_PACKS_ROOT: root }, home }).packsRoot).toBe(root);
-    }
-  });
-
-  it("empty STYLE_PACKS_ROOT is ignored", () => {
-    expect(platformInfo({ platform: "win32", env: { STYLE_PACKS_ROOT: "" }, home }).packsRoot).toBe(
-      path.join(home, "Videos", "StylePacks"),
-    );
-  });
-
   it("linux is reported but not special-cased", () => {
-    const p = platformInfo({ platform: "linux", env: {}, home });
+    const p = platformInfo({ platform: "linux", home });
     expect(p.os).toBe("linux");
-    expect(p.packsRoot).toBe(path.join(home, "StylePacks"));
+    expect(p.runsDir).toBe(path.join(home, "vn-design-runs"));
     expect(p.vnInboxDir).toBeNull();
     expect(p.ffmpegInstallHint).toBe("Install ffmpeg with your package manager");
   });

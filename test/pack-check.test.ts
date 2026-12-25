@@ -115,7 +115,7 @@ const cases: Case[] = [
   },
   {
     rule: "inputs.not_list",
-    message: "inputs must be a list (empty if the pack has no replaceable inputs)",
+    message: "inputs must be a list (empty if the skill has no replaceable inputs)",
     pack: { manifest: { inputs: {} } },
   },
   {
@@ -136,7 +136,7 @@ const cases: Case[] = [
   },
   {
     rule: "public.reference_only",
-    message: "reference-only asset in a public pack: source/frame.png",
+    message: "reference-only asset in a public skill: source/frame.png",
     public: true,
     pack: {
       manifest: { assets: [asset({}), asset({ path: "source/frame.png", rights: "reference-only" })] },
@@ -186,7 +186,7 @@ describe("checkPack baseline", () => {
     expect(r.problems).toEqual([]);
   });
 
-  it("an effects pack passes without a kind folder, also with --public", async () => {
+  it("an effects skill passes without a kind folder, also with --public", async () => {
     const dir = await makePack({ manifest: { kind: ["effects"] } });
     for (const pub of [false, true]) {
       const r = await checkPack(dir, { public: pub });
@@ -195,7 +195,7 @@ describe("checkPack baseline", () => {
     }
   });
 
-  it("a cover pack passes without a kind folder, also with --public", async () => {
+  it("a cover skill passes without a kind folder, also with --public", async () => {
     const dir = await makePack({ manifest: { kind: ["cover"] } });
     for (const pub of [false, true]) {
       const r = await checkPack(dir, { public: pub });
@@ -204,7 +204,7 @@ describe("checkPack baseline", () => {
     }
   });
 
-  it("valid pack passes, also with --public", async () => {
+  it("valid skill passes, also with --public", async () => {
     const dir = await makePack();
     for (const pub of [false, true]) {
       const r = await checkPack(dir, { public: pub });
@@ -214,7 +214,7 @@ describe("checkPack baseline", () => {
     }
   });
 
-  it("summary describes the pack", async () => {
+  it("summary describes the skill", async () => {
     const r = await checkPack(await makePack(), { public: false });
     expect(r.summary).toEqual({ kind: ["video-style"], assets: 1, forGeneration: [], reusableFiles: 1 });
   });
@@ -234,20 +234,20 @@ describe.each(cases)("rule $rule", (c) => {
     expect(r.problems).toContainEqual({ rule: c.rule, message: c.message });
   });
 
-  it("is quiet on a valid pack", async () => {
+  it("is quiet on a valid skill", async () => {
     const r = await checkPack(await makePack(), { public: c.public ?? false });
     expect(r.problems.filter((p) => p.rule === c.rule)).toEqual([]);
   });
 });
 
 describe("executable files", () => {
-  it("public pack with a script passes", async () => {
+  it("public skill with a script passes", async () => {
     const dir = await makePack({ files: { "tools/x.py": "print(1)", "a.PS1": "Write-Host 1" } });
     const r = await checkPack(dir, { public: true });
     expect(r.problems).toEqual([]);
   });
 
-  it("private pack with a script passes", async () => {
+  it("private skill with a script passes", async () => {
     const dir = await makePack({ files: { "tools/x.py": "print(1)" } });
     expect((await checkPack(dir, { public: false })).problems).toEqual([]);
   });
@@ -298,10 +298,13 @@ describe("review focus", () => {
     );
   });
 
-  it("rejects asset path outside pack", async () => {
+  it("rejects asset path outside skill", async () => {
     for (const p of ["../x.png", "reusable/../../x.png", path.resolve("/abs/x.png"), "C:/x.png"]) {
       const r = await checkPack(await makePack({ manifest: { assets: [asset({ path: p })] } }), { public: false });
-      expect(r.problems).toContainEqual({ rule: "asset.outside_pack", message: `asset path outside the pack: ${p}` });
+      expect(r.problems).toContainEqual({
+        rule: "asset.outside_pack",
+        message: `asset path outside the skill: ${p}`,
+      });
       expect(r.problems.map((x) => x.rule)).not.toContain("asset.missing_file");
     }
   });

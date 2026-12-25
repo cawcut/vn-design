@@ -110,7 +110,7 @@ async function summarize(file, since) {
 // src/metrics/commands.ts
 function metricsFile(value, io) {
   if (typeof value === "string") return path2.resolve(io.cwd, value);
-  return path2.join(path2.dirname(platformInfo(io).packsRoot), "vn-design-runs", "metrics.jsonl");
+  return path2.join(platformInfo(io).runsDir, "metrics.jsonl");
 }
 var add = async (args, io) => {
   const { values, positionals } = parseCommandArgs(args, { file: { type: "string" } }, 1);

@@ -12,6 +12,7 @@ import { fromProject } from "./from-project.js";
 import { initPack } from "./init.js";
 import { loadPack } from "./load.js";
 import { mergeAssets } from "./merge.js";
+import { writeStyleSkill } from "./skill-md.js";
 import { type CheckResult, isObject, type PackKind } from "./types.js";
 
 /** Text rendering of a check: summary line, empty folders, then the problems or OK. */
@@ -61,6 +62,22 @@ const packInit: Command = async (args, io) => {
   return { exit: 0, result: r, text: [`created ${r.pack}`, ...r.warnings.map((w) => `warning: ${w}`)].join("\n") };
 };
 
+const packSkillMd: Command = async (args, io) => {
+  const { positionals } = parse(args, {}, Math.max(args.length, 1));
+  const written: string[] = [];
+  const skipped: string[] = [];
+  for (const p of positionals) {
+    const dir = await folderArg(io, p);
+    if (await writeStyleSkill(dir)) written.push(path.join(dir, "SKILL.md"));
+    else skipped.push(dir);
+  }
+  const text = [
+    ...written.map((f) => `wrote ${f}`),
+    ...skipped.map((d) => `skipped ${d}: no manifest.json or no usable name`),
+  ];
+  return { exit: 0, result: { written, skipped }, text: text.join("\n") };
+};
+
 const packMerge: Command = async (args, io) => {
   const { positionals } = parse(args, {}, 2);
   const dir = await folderArg(io, positionals[0] as string);
@@ -96,7 +113,7 @@ const packFromProject: Command = async (args, io) => {
   // the pack's own tokens: a colour they already name keeps its name in the recipe
   const tokens =
     typeof values.tokens === "string"
-      ? (await readJsonInput(io, values.tokens, "give the pack's tokens/tokens.json", "tokens")).json
+      ? (await readJsonInput(io, values.tokens, "give the skill's tokens/tokens.json", "tokens")).json
       : undefined;
   const r = fromProject(json, {
     tokens: isObject(tokens) ? tokens : undefined,
@@ -116,7 +133,7 @@ const packFromProject: Command = async (args, io) => {
   // the SVG files it drew go beside the draft, under the path they have in the pack (reusable/merged-1.svg)
   await Promise.all(r.write.map((w) => writeFileEnsured(path.join(path.dirname(file), ...w.to.split("/")), w.content)));
   const note =
-    `${r.unconverted.length} item(s) not converted, ${r.copy.length} file(s) to copy into the pack` +
+    `${r.unconverted.length} item(s) not converted, ${r.copy.length} file(s) to copy into the skill` +
     (r.write.length ? `, ${r.write.length} SVG file(s) drawn beside it` : "");
   return {
     exit: 0,
@@ -125,10 +142,11 @@ const packFromProject: Command = async (args, io) => {
   };
 };
 
-registerCommand("pack brief", packBriefCommand);
-registerCommand("pack from-project", packFromProject);
+registerCommand("skill brief", packBriefCommand);
+registerCommand("skill from-project", packFromProject);
 
-registerCommand("pack check", packCheck);
-registerCommand("pack init", packInit);
-registerCommand("pack merge", packMerge);
-registerCommand("pack add-variant", packAddVariant);
+registerCommand("skill check", packCheck);
+registerCommand("skill init", packInit);
+registerCommand("skill md", packSkillMd);
+registerCommand("skill merge", packMerge);
+registerCommand("skill add-variant", packAddVariant);

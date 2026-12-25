@@ -200,7 +200,7 @@ const knownVariants = (variants: string[]) => (variants.length ? `(${variants.jo
 function unknownStyles(items: unknown[], variants: string[]): string[] {
   return items.flatMap((item, i) =>
     isObject(item) && typeof item.variant === "string" && !variants.includes(item.variant)
-      ? [`items[${i}].variant: ${item.variant} is not a style of this pack ${knownVariants(variants)}`]
+      ? [`items[${i}].variant: ${item.variant} is not a style of this skill ${knownVariants(variants)}`]
       : [],
   );
 }
@@ -301,7 +301,7 @@ export function checkVerification(present: boolean, data: unknown, variants: str
     const first = runs.findIndex((r) => isObject(r) && r.variant === run.variant);
     if (!nonEmpty(run.variant)) out.push(v(`${at}: must be the id of a variant`));
     else if (!variants.includes(run.variant)) {
-      out.push(v(`${at}: ${run.variant} is not a variant of this pack ${knownVariants(variants)}`));
+      out.push(v(`${at}: ${run.variant} is not a variant of this skill ${knownVariants(variants)}`));
     } else if (first < i) {
       out.push(v(`${at}: ${run.variant} already has a run (runs[${first}]); keep one run for each variant`));
     }

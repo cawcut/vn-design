@@ -1,4 +1,5 @@
 import {
+  PACK_PLACEHOLDER,
   buildSequence,
   exampleSequences,
   snapshotProblems,
@@ -41,7 +42,7 @@ import path from "node:path";
 
 // src/flows/showreel.ts
 var round6 = (n) => Math.round(n * 1e6) / 1e6;
-var PACK = "<pack>/";
+var PACK = `${PACK_PLACEHOLDER}/`;
 var LEFT_OUT = /* @__PURE__ */ new Set(["create_project", "preview_frames", "export_project"]);
 function shifted(args, dt) {
   const out = structuredClone(args);
@@ -200,7 +201,7 @@ async function packAt(arg, io, opts = {}) {
   const pack = await loadPack(dir, variant, typeof opts.theme === "string" ? opts.theme : void 0);
   if (variant === void 0 && pack.variants.length > 0 && !opts.allVariants) {
     throw new UsageError(
-      `pack ${pack.name} has several styles: give --variant <id> (${pack.variants.map((v) => v.id).join(", ")})`
+      `skill ${pack.name} has several styles: give --variant <id> (${pack.variants.map((v) => v.id).join(", ")})`
     );
   }
   return pack;
@@ -283,11 +284,11 @@ var showreel = async (args, io) => {
   const whole = await packAt(dir, io, { allVariants: true, theme });
   const wanted = typeof values.variants === "string" ? values.variants.split(",").map((v) => v.trim()).filter((v) => v !== "") : whole.variants.map((v) => v.id);
   if (whole.variants.length === 0)
-    throw new UsageError(`pack ${whole.name} has no variants: a showreel plays variants`);
+    throw new UsageError(`skill ${whole.name} has no variants: a showreel plays variants`);
   const unknown = wanted.filter((v) => !whole.variants.some((x) => x.id === v));
   if (unknown.length)
     throw new UsageError(
-      `unknown variant ${unknown.join(", ")} (the pack has ${whole.variants.map((v) => v.id).join(", ")})`
+      `unknown variant ${unknown.join(", ")} (the skill has ${whole.variants.map((v) => v.id).join(", ")})`
     );
   const stages = typeof values.stages === "string" ? values.stages.split(",").map((s) => s.trim()) : ["rough", "style"];
   for (const s of stages) {

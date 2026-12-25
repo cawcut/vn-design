@@ -42,7 +42,7 @@ function checked(raw: unknown): VariantBundle {
   }
   for (const [i, a] of list(raw.assets, "assets").entries()) {
     if (!isObject(a) || typeof a.path !== "string" || !INSIDE.test(a.path) || a.path.split("/").includes("..")) {
-      throw new UsageError(`assets[${i}].path: must be a path inside the pack, such as reusable/svg/a.svg`);
+      throw new UsageError(`assets[${i}].path: must be a path inside the skill, such as reusable/svg/a.svg`);
     }
   }
   for (const [i, a] of list(raw.inputs, "inputs").entries()) {
@@ -65,7 +65,7 @@ function checked(raw: unknown): VariantBundle {
     if (!isObject(r) || typeof r.inputs !== "string" || r.inputs === "") {
       throw new UsageError("verification: needs inputs (text, what was built)");
     }
-    // the run goes into verification.json as pack check reads it
+    // the run goes into verification.json as skill check reads it
     const found = checkVerification(true, { runs: [{ ...r, variant: v.id }] }, [v.id]);
     if (found.length)
       throw new UsageError(

@@ -3,8 +3,8 @@ import { UsageError } from "../cli/errors.js";
 import { type PaletteUse, paletteFor, paletteSpecOf } from "../palette/pack.js";
 import type { BuildRecipe } from "../recipe/types.js";
 import { isHex } from "../util/colour.js";
-import { isPackJsonPath, readJson } from "./files.js";
-import { normalizeAssetPath, readManifest } from "./manifest.js";
+import { exists, isPackJsonPath, readJson } from "./files.js";
+import { kindsOf, normalizeAssetPath, readManifest } from "./manifest.js";
 import { includes, isObject, type Json, MEDIA_INPUT_TYPES } from "./types.js";
 
 export interface PackInput {
@@ -79,6 +79,8 @@ export interface LoadedPack {
   presets: Record<string, Preset>;
   /** Files a recipe may name with $asset: reusable assets under reusable/, pack-relative. */
   assets: string[];
+  /** The documents manifest.docs names that are in the pack folder: what the brief lists for the agent to read. */
+  docs: Array<{ key: string; path: string }>;
   build: BuildRecipe | null;
   /** The styles the pack offers (manifest variants); empty for a pack with one recipe. */
   variants: PackVariant[];
@@ -100,7 +102,7 @@ const itemOf = (c: Json): ChecklistItem => ({
   ...(typeof c.variant === "string" ? { variant: c.variant } : {}),
 });
 
-/** The well-formed entries of manifest.variants; pack check reports the others. */
+/** The well-formed entries of manifest.variants; skill check reports the others. */
 export function variantsOf(value: unknown): PackVariant[] {
   if (!Array.isArray(value)) return [];
   return value
@@ -120,6 +122,17 @@ export function reusableAssets(assets: unknown): string[] {
     .filter((p): p is string => p?.startsWith("reusable/") === true);
 }
 
+/** The entries of manifest.docs that are files of the pack folder, in the manifest's order. */
+export async function docsOf(dir: string, docs: unknown): Promise<LoadedPack["docs"]> {
+  if (!isObject(docs)) return [];
+  const named = Object.entries(docs).flatMap(([key, value]) => {
+    const rel = typeof value === "string" ? normalizeAssetPath(value) : null;
+    return rel ? [{ key, path: rel }] : [];
+  });
+  const there = await Promise.all(named.map((d) => exists(path.join(dir, ...d.path.split("/")))));
+  return named.filter((_, i) => there[i]);
+}
+
 /** A pack's tokens with a colour theme applied (`own` as they are without one); a theme is for a pack with a recipe. */
 export async function themedTokens(dir: string, manifest: Json, own: Json, theme?: string): Promise<Json> {
   if (theme === undefined) return own;
@@ -131,7 +144,7 @@ export async function themedTokens(dir: string, manifest: Json, own: Json, theme
   }
   if (!hasRecipe(manifest)) {
     throw new UsageError(
-      `pack ${String(manifest.pack ?? path.basename(dir))} has no build recipe: a colour theme is for a recipe`,
+      `skill ${String(manifest.pack ?? path.basename(dir))} has no build recipe: a colour theme is for a recipe`,
     );
   }
   return withTheme(own, await readTheme(dir, theme), theme);
@@ -159,16 +172,16 @@ export async function loadPack(dir: string, variant?: string, theme?: string): P
   const feasibility = (await data("feasibility.json"))?.effects;
   const unrecovered = (await data("unrecovered.json"))?.items;
   const presetsFile = await data("reusable/vn-presets.json", true);
-  // Only the shape is checked here; checkRecipe (pack check) validates the recipe itself.
+  // Only the shape is checked here; checkRecipe (skill check) validates the recipe itself.
   const variants = variantsOf(manifest.variants);
   let b: unknown = manifest.build;
   if (variant !== undefined) {
     const chosen = variants.find((v) => v.id === variant);
     if (!chosen) {
       const known = variants.length ? `variants: ${variants.map((v) => v.id).join(", ")}` : "it has no variants";
-      throw new UsageError(`pack ${String(manifest.pack ?? path.basename(dir))} has no variant ${variant} (${known})`);
+      throw new UsageError(`skill ${String(manifest.pack ?? path.basename(dir))} has no variant ${variant} (${known})`);
     }
-    // a recipe file outside the pack is not read (pack check names the problem)
+    // a recipe file outside the pack is not read (skill check names the problem)
     b = isPackJsonPath(chosen.build) ? await readJson(path.join(dir, ...chosen.build.split("/"))) : undefined;
   }
   const build = isObject(b) && typeof b.name === "string" && isObject(b.params) && isObject(b.stages) ? b : null;
@@ -178,7 +191,7 @@ export async function loadPack(dir: string, variant?: string, theme?: string): P
     name: String(manifest.pack ?? path.basename(dir)),
     version: String(manifest.version ?? "0"),
     summary: typeof manifest.summary === "string" ? manifest.summary : "",
-    kinds: Array.isArray(manifest.kind) ? manifest.kind.map(String) : [],
+    kinds: kindsOf(manifest),
     inputs: list(manifest.inputs) as unknown as PackInput[],
     vn: isObject(manifest.vn) ? manifest.vn : {},
     cawcut: isObject(manifest.cawcut) && manifest.cawcut.enabled === true,
@@ -189,6 +202,7 @@ export async function loadPack(dir: string, variant?: string, theme?: string): P
     rules: list((await data("rules.json", true))?.items).map(itemOf),
     presets: (isObject(presetsFile?.presets) ? presetsFile.presets : {}) as Record<string, Preset>,
     assets: reusableAssets(manifest.assets),
+    docs: await docsOf(dir, manifest.docs),
     build: build as unknown as BuildRecipe | null,
     variants,
     ...(variant !== undefined ? { variant } : {}),
@@ -213,7 +227,7 @@ export async function readTheme(dir: string, id: string): Promise<Json> {
     return (await paletteFor(dir, spec, isObject(own) ? own : {})).theme;
   }
   const theme = THEME_ID.test(id) ? await readJson(path.join(dir, "tokens", "themes", `${id}.json`)) : undefined;
-  if (!isObject(theme)) throw new UsageError(`the pack has no theme ${id} (tokens/themes/${id}.json)`);
+  if (!isObject(theme)) throw new UsageError(`the skill has no theme ${id} (tokens/themes/${id}.json)`);
   return theme;
 }
 

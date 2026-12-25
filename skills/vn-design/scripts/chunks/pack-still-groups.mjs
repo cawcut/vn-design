@@ -14,16 +14,6 @@ import {
   UsageError
 } from "./cli-main.mjs";
 
-// src/project/dump.ts
-var DUMP_FORMAT = "vn-design.project-dump/1";
-function parseDump(d) {
-  if (!isObject(d) || d.format !== DUMP_FORMAT) throw new UsageError(`not a ${DUMP_FORMAT} file`);
-  if (typeof d.durationSec !== "number" || !Array.isArray(d.main) || d.main.length === 0) {
-    throw new UsageError("a project dump needs durationSec and at least one main-track clip");
-  }
-  return d;
-}
-
 // src/pack/still-groups.ts
 var MERGE_AT_LEAST = 4;
 var FILLS = 0.9;
@@ -62,8 +52,18 @@ function svgOfGroup(blocks, aspect) {
   return svgRoot(w, h, "steps", rects.join(""));
 }
 
+// src/project/dump.ts
+var DUMP_FORMAT = "vn-design.project-dump/1";
+function parseDump(d) {
+  if (!isObject(d) || d.format !== DUMP_FORMAT) throw new UsageError(`not a ${DUMP_FORMAT} file`);
+  if (typeof d.durationSec !== "number" || !Array.isArray(d.main) || d.main.length === 0) {
+    throw new UsageError("a project dump needs durationSec and at least one main-track clip");
+  }
+  return d;
+}
+
 export {
-  parseDump,
   stillGroups,
-  svgOfGroup
+  svgOfGroup,
+  parseDump
 };

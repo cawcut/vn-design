@@ -126,7 +126,7 @@ describe("stickers", () => {
     expect(run({ block: "stickers", as: "marks", stickers: [{ id: null, at: 0 }] }).steps).toEqual([]);
   });
 
-  it("refuses entries VN would refuse and fields a pack cannot use", () => {
+  it("refuses entries VN would refuse and fields a skill cannot use", () => {
     const bad = (entry: Record<string, unknown>) => () => run({ block: "stickers", as: "m", stickers: [entry] });
     expect(bad({ id: "s" })).toThrow("stickers[0].at: must be a number of at least 0");
     expect(bad({ id: "s", at: 0, duration: 0 })).toThrow("stickers[0].duration: must be a number of at least 0.05");
@@ -139,7 +139,7 @@ describe("stickers", () => {
   });
 });
 
-describe("pack check", () => {
+describe("skill check", () => {
   it("accepts a recipe using these blocks", () => {
     const r = {
       name: "demo",

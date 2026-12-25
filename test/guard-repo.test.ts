@@ -8,6 +8,7 @@ import "../src/commands.js";
 import { main } from "../src/cli/main.js";
 import type { Finding } from "../src/guard/hygiene.js";
 import { keptAsIsFolders, runGuard } from "../src/guard/index.js";
+import { renderStyleSkill } from "../src/pack/skill-md.js";
 import { makeGridPack } from "./helpers/grid-pack.js";
 import { memoryIo } from "./helpers/io.js";
 import { makePack } from "./helpers/pack.js";
@@ -53,14 +54,11 @@ describe("runGuard", () => {
     expect(r).toEqual({ ok: true, findings: [] });
   });
 
-  it("without englishOnly in the config every file is checked, and the old languageAllow key is reported", async () => {
+  it("without englishOnly in the config every file is checked", async () => {
     const root = await repo({ "docs/a.md": `${String.fromCodePoint(0x4e2d, 0x6587)}\n` });
-    await writeFile(path.join(root, "guard.config.json"), JSON.stringify({ languageAllow: ["packs/**"] }));
+    await writeFile(path.join(root, "guard.config.json"), "{}");
     const r = await runGuard(root, memoryIo());
-    expect(r.findings.map((f) => [f.rule, f.file])).toEqual([
-      ["config.language_allow", "guard.config.json"],
-      ["content.cjk", "docs/a.md"],
-    ]);
+    expect(r.findings.map((f) => [f.rule, f.file])).toEqual([["content.cjk", "docs/a.md"]]);
   });
 
   it("flags an internal doc even when untracked", async () => {
@@ -74,19 +72,19 @@ describe("runGuard", () => {
     expect(r.ok).toBe(true);
   });
 
-  it("checks sample packs with the public rules", async () => {
+  it("checks sample skills with the public rules", async () => {
     const root = await repo({});
     const pack = await makePack({ files: { "local.json": "{}" } });
     execFileSync("git", ["-C", root, "status"]);
-    const dest = path.join(root, "packs", "demo");
+    const dest = path.join(root, "skills", "demo");
     await mkdir(path.dirname(dest), { recursive: true });
     await import("node:fs/promises").then((fs) => fs.cp(pack, dest, { recursive: true }));
     const r = await runGuard(root, memoryIo());
-    expect(r.findings).toContainEqual(expect.objectContaining({ rule: "pack.public.local_json", file: "packs/demo" }));
+    expect(r.findings).toContainEqual(expect.objectContaining({ rule: "pack.public.local_json", file: "skills/demo" }));
   });
 
-  it("a source vendored in skills/vn-design/vendor/<name> is kept as it is: it needs its licence and a SOURCE.md", async () => {
-    const dir = "skills/vn-design/vendor/some-skill";
+  it("a source vendored in guide/vendor/<name> is kept as it is: it needs its licence and a SOURCE.md", async () => {
+    const dir = "skills/vn-design/guide/vendor/some-skill";
     const zh = String.fromCodePoint(0x4e2d, 0x6587);
     const source = SOURCE_MD;
     // the index is checked in its own test below: these cases look at provenance only
@@ -123,8 +121,8 @@ describe("runGuard", () => {
         [`${dir}/references/a.md`]: `${zh}${nl}`,
         [`${dir}/LICENSE`]: `MIT${nl}`,
         [`${dir}/SOURCE.md`]: source,
-        "skills/vn-design/vendor/index.json": JSON.stringify({ sources: [row()] }),
-        "skills/vn-design/references/use.md": "read vendor/some-skill/references/a.md\n",
+        "skills/vn-design/guide/vendor/index.json": JSON.stringify({ sources: [row()] }),
+        "skills/vn-design/guide/references/use.md": "read vendor/some-skill/references/a.md\n",
       }),
       memoryIo(),
     );
@@ -133,13 +131,13 @@ describe("runGuard", () => {
   });
 
   describe("vendor/index.json routes the third-party sources", () => {
-    const base = "skills/vn-design/vendor";
+    const base = "skills/vn-design/guide/vendor";
     const vendored = {
       [`${base}/some-skill/notes.md`]: `# a skill${nl}`,
       [`${base}/some-skill/LICENSE`]: `MIT${nl}`,
       [`${base}/some-skill/SOURCE.md`]: SOURCE_MD,
       [`${base}/some-skill/references/a.md`]: `a${nl}`,
-      "skills/vn-design/references/use.md": `read vendor/some-skill/references/a.md${nl}`,
+      "skills/vn-design/guide/references/use.md": `read vendor/some-skill/references/a.md${nl}`,
     };
     const messages = async (files: Record<string, string>, index?: unknown) => {
       const r = await runGuard(
@@ -172,9 +170,9 @@ describe("runGuard", () => {
       expect(await messages({}, { sources: [row({ usedBy: ["references/none.md"] })] })).toEqual([
         `${base}/index.json: some-skill.usedBy: references/none.md is not a file of the skill`,
       ]);
-      expect(await messages({ "skills/vn-design/references/use.md": `nothing${nl}` }, { sources: [row()] })).toEqual([
-        `${base}/index.json: some-skill.usedBy: references/use.md does not mention vendor/some-skill/`,
-      ]);
+      expect(
+        await messages({ "skills/vn-design/guide/references/use.md": `nothing${nl}` }, { sources: [row()] }),
+      ).toEqual([`${base}/index.json: some-skill.usedBy: references/use.md does not mention vendor/some-skill/`]);
       expect(await messages({}, { sources: [row({ usedBy: [] })] })).toEqual([
         `${base}/index.json: some-skill.usedBy: name the reference files that use it`,
       ]);
@@ -265,120 +263,151 @@ describe("runGuard", () => {
     expect(
       keptAsIsFolders([
         "LICENSE",
-        "skills/vn-design/SKILL.md",
-        "skills/vn-design/vendor/a/LICENSE",
-        "skills/vn-design/vendor/a/references/license.md",
-        "skills/vn-design/vendor/b/SKILL.md",
-        "skills/vn-design/vendor/loose.md",
+        "skills/vn-design/guide/GUIDE.md",
+        "skills/vn-design/guide/vendor/a/LICENSE",
+        "skills/vn-design/guide/vendor/a/references/license.md",
+        "skills/vn-design/guide/vendor/b/SKILL.md",
+        "skills/vn-design/guide/vendor/loose.md",
         "c/LICENSE.txt",
       ]),
-    ).toEqual(["skills/vn-design/vendor/a", "skills/vn-design/vendor/b"]);
+    ).toEqual(["skills/vn-design/guide/vendor/a", "skills/vn-design/guide/vendor/b"]);
   });
 
-  it("finds sample packs in a folder for their kind, packs/<kind>/<pack>", async () => {
+  it("finds sample skills in a folder for their kind, skills/<kind>/<skill>", async () => {
     const root = await repo({});
     const pack = await makePack({ files: { "local.json": "{}" } });
-    const dest = path.join(root, "packs", "video-style", "demo");
+    const dest = path.join(root, "skills", "video-style", "demo");
     await mkdir(path.dirname(dest), { recursive: true });
     await cp(pack, dest, { recursive: true });
     const r = await runGuard(root, memoryIo());
     expect(r.findings).toContainEqual(
-      expect.objectContaining({ rule: "pack.public.local_json", file: "packs/video-style/demo" }),
+      expect.objectContaining({ rule: "pack.public.local_json", file: "skills/video-style/demo" }),
     );
   });
 
-  it("reports a pack of a kind folder that has no manifest on the pack, not on the folders inside it", async () => {
+  it("reports a skill of a kind folder that has no manifest on the skill, not on the folders inside it", async () => {
     const root = await repo({
-      "packs/video-style/broken/README.md": "# broken\n",
-      "packs/video-style/broken/example/a.txt": "a\n",
+      "skills/video-style/broken/README.md": "# broken\n",
+      "skills/video-style/broken/example/a.txt": "a\n",
     });
     const r = await runGuard(root, memoryIo());
     const files = r.findings.filter((f) => f.rule.startsWith("pack.")).map((f) => f.file);
-    expect(files).toContain("packs/video-style/broken");
-    expect(files.some((f) => f.startsWith("packs/video-style/broken/"))).toBe(false);
+    expect(files).toContain("skills/video-style/broken");
+    expect(files.some((f) => f.startsWith("skills/video-style/broken/"))).toBe(false);
   });
 
-  it("reports a flat pack that has no manifest on the pack", async () => {
-    const r = await runGuard(await repo({ "packs/flat/README.md": "# flat\n" }), memoryIo());
-    expect(r.findings.filter((f) => f.rule.startsWith("pack.")).map((f) => f.file)).toContain("packs/flat");
+  it("reports a flat skill that has no manifest on the skill", async () => {
+    const r = await runGuard(await repo({ "skills/flat/README.md": "# flat\n" }), memoryIo());
+    expect(r.findings.filter((f) => f.rule.startsWith("pack.")).map((f) => f.file)).toContain("skills/flat");
   });
 
-  it("flags sample packs whose sequence snapshots are missing or stale", async () => {
+  it("checks that the SKILL.md of a skill is the one written from its manifest", async () => {
+    const written = (category: string) =>
+      renderStyleSkill({ name: "demo", category, kinds: ["video-style"], summary: "Demo." }) as string;
+    const messages = async (category: string, text: string) => {
+      const root = await repo({
+        [`skills/${category}/demo/manifest.json`]: JSON.stringify({ kind: ["video-style"], summary: "Demo." }),
+        [`skills/${category}/demo/SKILL.md`]: text,
+      });
+      const r = await runGuard(root, memoryIo());
+      return r.findings.filter((f) => f.rule === "skill.frontmatter").map((f) => f.message);
+    };
+    const stale = ["SKILL.md is not what its manifest gives: run `vn-design skill md <folder>`"];
+    expect(await messages("promo", written("promo"))).toEqual([]);
+    expect(await messages("effects", written("effects"))).toEqual([]);
+    expect(await messages("promo", written("promo").replaceAll("\n", "\r\n"))).toEqual([]);
+    expect(await messages("promo", written("promo").replace("name: vn-demo", "name: demo"))).toEqual(stale);
+    expect(await messages("promo", written("promo").replace("skill brief", "skill check"))).toEqual(stale);
+    expect(await messages("promo", "no frontmatter\n")).toEqual(stale);
+  });
+
+  it("flags a sample skill that has no SKILL.md", async () => {
+    const root = await repo({
+      "skills/promo/demo/manifest.json": JSON.stringify({ kind: ["video-style"], summary: "Demo." }),
+    });
+    const r = await runGuard(root, memoryIo());
+    expect(r.findings.filter((f) => f.rule === "skill.frontmatter").map((f) => f.file)).toEqual([
+      "skills/promo/demo/SKILL.md",
+    ]);
+  });
+
+  it("does not take the entry skill for sample skills", async () => {
+    const r = await runGuard(
+      await repo({
+        "skills/vn-design/SKILL.md": "---\nname: vn-design\ndescription: x\n---\n",
+        "skills/vn-design/guide/note.md": "x\n",
+        "skills/vn-design/scripts/x.mjs": "export {};\n",
+      }),
+      memoryIo(),
+    );
+    expect(r.findings.filter((f) => f.rule.startsWith("pack."))).toEqual([]);
+  });
+
+  it("flags sample skills whose sequence snapshots are missing or stale", async () => {
     const root = await repo({});
     const pack = await makeGridPack();
-    const dest = path.join(root, "packs", "grid");
+    const dest = path.join(root, "skills", "grid");
     await mkdir(path.dirname(dest), { recursive: true });
     await cp(pack, dest, { recursive: true });
     const r = await runGuard(root, memoryIo());
     expect(r.findings).toContainEqual({
       rule: "pack.sequence_snapshot",
-      file: "packs/grid",
+      file: "skills/grid",
       message: "example/sequence.setup.json is missing",
     });
   });
 
-  it("checks skill frontmatter", async () => {
-    const r = await runGuard(await repo({ "skills/demo/SKILL.md": "# no frontmatter\n" }), memoryIo());
+  const entrySkill = [
+    "---",
+    "name: vn-design",
+    "description: Demo.",
+    "vn:",
+    "  kinds: [video-style]",
+    "  tools: [get_project]",
+    "  may_spend_credits: false",
+    "  may_upload_media: false",
+    "  needs: [node]",
+    "---",
+    "# Demo",
+  ].join("\n");
+
+  it("checks the frontmatter of the entry skill", async () => {
+    const r = await runGuard(await repo({ "skills/vn-design/SKILL.md": "# no frontmatter\n" }), memoryIo());
     expect(r.findings).toEqual([
-      { rule: "skill.frontmatter", file: "skills/demo/SKILL.md", message: "SKILL.md has no frontmatter block" },
+      { rule: "skill.frontmatter", file: "skills/vn-design/SKILL.md", message: "SKILL.md has no frontmatter block" },
     ]);
   });
 
-  it("checks the tools a skill's reference files use against its frontmatter", async () => {
-    const skill = [
-      "---",
-      "name: demo",
-      "description: Demo.",
-      "vn:",
-      "  kinds: [video-style]",
-      "  tools: [get_project]",
-      "  may_spend_credits: false",
-      "  may_upload_media: false",
-      "  needs: [node]",
-      "---",
-      "# Demo",
-      "See references/a.md.",
-    ].join("\n");
-    const r = await runGuard(
-      await repo({ "skills/demo/SKILL.md": skill, "skills/demo/references/a.md": "Call `set_animation`.\n" }),
-      memoryIo(),
-    );
-    expect(r.findings).toEqual([
-      {
-        rule: "skill.frontmatter",
-        file: "skills/demo/SKILL.md",
-        message: "vn.tools: set_animation is used in references/a.md but not listed",
-      },
-    ]);
-  });
-
-  it("flags a reference file the skill never mentions, and ignores nested folders", async () => {
-    const skill = [
-      "---",
-      "name: demo",
-      "description: Demo.",
-      "vn:",
-      "  kinds: [video-style]",
-      "  tools: [get_project]",
-      "  may_spend_credits: false",
-      "  may_upload_media: false",
-      "  needs: [node]",
-      "---",
-      "# Demo",
-    ].join("\n");
+  it("checks the tools the guide and its reference files use against the entry skill", async () => {
     const r = await runGuard(
       await repo({
-        "skills/demo/SKILL.md": skill,
-        "skills/demo/references/lonely.md": "Nothing.\n",
-        "skills/demo/references/sub/deep.md": "Call `set_animation`.\n",
+        "skills/vn-design/SKILL.md": entrySkill,
+        "skills/vn-design/guide/GUIDE.md": "See references/a.md. Call `add_text`.\n",
+        "skills/vn-design/guide/references/a.md": "Call `set_animation`.\n",
+      }),
+      memoryIo(),
+    );
+    expect(r.findings.map((f) => [f.file, f.message])).toEqual([
+      ["skills/vn-design/SKILL.md", "vn.tools: add_text is used in GUIDE.md but not listed"],
+      ["skills/vn-design/SKILL.md", "vn.tools: set_animation is used in references/a.md but not listed"],
+    ]);
+  });
+
+  it("flags a reference file the guide never mentions, and ignores nested folders", async () => {
+    const r = await runGuard(
+      await repo({
+        "skills/vn-design/SKILL.md": entrySkill,
+        "skills/vn-design/guide/GUIDE.md": "# Demo\n",
+        "skills/vn-design/guide/references/lonely.md": "Nothing.\n",
+        "skills/vn-design/guide/references/sub/deep.md": "Call `set_animation`.\n",
       }),
       memoryIo(),
     );
     expect(r.findings).toEqual([
       {
         rule: "skill.frontmatter",
-        file: "skills/demo/SKILL.md",
-        message: "references/lonely.md is not mentioned in SKILL.md",
+        file: "skills/vn-design/SKILL.md",
+        message: "references/lonely.md is not mentioned in GUIDE.md",
       },
     ]);
   });

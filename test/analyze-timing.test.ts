@@ -49,7 +49,7 @@ const starts = (t: { sentences: { startSec: number }[] }) => t.sentences.map((s)
 const ends = (t: { sentences: { endSec: number }[] }) => t.sentences.map((s) => s.endSec);
 
 describe("sentence times from silences alone", () => {
-  it("reproduces what the pack engine gave (the port is faithful)", () => {
+  it("reproduces what the skill engine gave (the port is faithful)", () => {
     const t = run();
     expect(starts(t)).toEqual(fixture.original.map((r) => r.start));
     expect(ends(t)).toEqual(fixture.original.map((r) => r.end));
@@ -305,7 +305,7 @@ describe("analyze timing", () => {
     return { code, out: io.out.join(""), err: io.err.join("") };
   };
 
-  it("anchors on the chunks, finds the end of the voice itself and writes the pack engine's file", async () => {
+  it("anchors on the chunks, finds the end of the voice itself and writes the skill engine's file", async () => {
     const f = await files();
     const r = await go(
       ["--narration", f.narration, "--silences", f.silences, "--chunks", f.chunks, "--out", "timing.json"],
