@@ -6,12 +6,17 @@ import {
 } from "../chunks/flows.mjs";
 import "../chunks/sequence-facts.mjs";
 import "../chunks/recipe-output.mjs";
-import "../chunks/svg-files.mjs";
 import "../chunks/sequence-invariants.mjs";
+import "../chunks/svg-files.mjs";
 import "../chunks/svg-audit.mjs";
 import "../chunks/util-spans.mjs";
 import "../chunks/pack-load.mjs";
 import "../chunks/palette-map.mjs";
+import {
+  ENTRY_SKILL,
+  NEEDS_ENTRY,
+  STYLE_PREFIX
+} from "../chunks/skill-root.mjs";
 import "../chunks/svg-root.mjs";
 import "../chunks/text-faces.mjs";
 import {
@@ -29,8 +34,8 @@ import {
 } from "../chunks/pack-types.mjs";
 import {
   exists,
-  isDir,
-  readJson
+  readJson,
+  readText
 } from "../chunks/pack-files.mjs";
 import {
   platformInfo
@@ -47,9 +52,10 @@ import {
 import path2 from "node:path";
 
 // src/doctor/doctor.ts
-import { open, readFile, realpath } from "node:fs/promises";
+import { open, readdir, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 var MIN_NODE_MAJOR = 22;
+var SKILL_HOMES = [".claude", ".agents"];
 var PACKAGE_SEARCH_DEPTH = 6;
 async function isVnDesign(file) {
   try {
@@ -74,13 +80,41 @@ async function isVnDesign(file) {
     return null;
   }
 }
+async function installedSkills(home) {
+  const names = /* @__PURE__ */ new Set();
+  const old = [];
+  for (const agent of SKILL_HOMES) {
+    const dir = path.join(home, agent, "skills");
+    for (const name of await readdir(dir).catch(() => [])) {
+      if (!name.startsWith(STYLE_PREFIX)) continue;
+      const text = await readText(path.join(dir, name, "SKILL.md"));
+      if (text !== void 0 && (name === ENTRY_SKILL || text.includes(NEEDS_ENTRY))) names.add(name);
+    }
+    if (await exists(path.join(dir, ENTRY_SKILL, "references"))) old.push(path.join(dir, ENTRY_SKILL));
+  }
+  return { names, old };
+}
+async function skillChecks(home) {
+  const { names, old } = await installedSkills(home);
+  const checks = [
+    names.size ? { id: "skills", status: "ok", detail: `${names.size} installed: ${[...names].sort().join(", ")}` } : { id: "skills", status: "warn", detail: "no VN skill is installed: run `vn-design install`" }
+  ];
+  if (old.length) {
+    checks.push({
+      id: "old_skill",
+      status: "warn",
+      detail: `an older vn-design skill is installed (${old.join(", ")}): \`vn-design install\` replaces it`
+    });
+  }
+  return checks;
+}
 async function checkVnd(io) {
   const vnd = await findTool("vnd", io);
   if (!vnd) {
     return {
       id: "vnd",
       status: "info",
-      detail: "vnd is not on PATH; the skills run the bundled script, so this is optional"
+      detail: "vnd is not on PATH; the skills run the command line in the vn-design skill, so this is optional"
     };
   }
   const ours = await isVnDesign(vnd);
@@ -95,17 +129,7 @@ async function runDoctor(opts, io) {
     major >= MIN_NODE_MAJOR ? { id: "node", status: "ok", detail: `Node ${version}` } : { id: "node", status: "fail", detail: `Node ${version}; vn-design needs ${MIN_NODE_MAJOR} or later` }
   );
   const platform = platformInfo(io);
-  checks.push(
-    await isDir(platform.packsRoot) ? { id: "packs_root", status: "ok", detail: platform.packsRoot } : { id: "packs_root", status: "warn", detail: `${platform.packsRoot} does not exist yet; pack init creates it` }
-  );
-  const skill = path.join(io.home, ".claude", "skills", "vn-design", "SKILL.md");
-  checks.push(
-    await exists(skill) ? { id: "skills", status: "ok", detail: path.dirname(skill) } : {
-      id: "skills",
-      status: "warn",
-      detail: `the vn-design skill was not found in ${path.dirname(path.dirname(skill))}`
-    }
-  );
+  checks.push(...await skillChecks(io.home));
   checks.push(await checkVnd(io));
   if (opts.path === "make") {
     const ffmpeg = await findTool("ffmpeg", io);
@@ -132,7 +156,7 @@ function verifyExport(opts) {
   const size = picture ? `${spec.width}x${spec.height}` : "";
   const wantsAspect = expect.aspect !== void 0 && expect.aspect !== "original";
   const checks = [
-    expect.durationSec === void 0 ? { id: "duration", ok: true, detail: "not checked: the pack states no duration" } : {
+    expect.durationSec === void 0 ? { id: "duration", ok: true, detail: "not checked: the skill states no duration" } : {
       id: "duration",
       ok: Math.abs(spec.durationSec - expect.durationSec) <= DURATION_TOLERANCE_SEC,
       detail: `${spec.durationSec} s, expected ${expect.durationSec} s`
@@ -155,7 +179,7 @@ function verifyExport(opts) {
 // src/verify/commands.ts
 function expectations(pack) {
   const e = pack.build ? expectOf(pack, pack.build) : void 0;
-  if (!e) throw new UsageError(`pack ${pack.name} has no build.expect`);
+  if (!e) throw new UsageError(`skill ${pack.name} has no build.expect`);
   return e;
 }
 function checkSpec(spec) {
@@ -172,15 +196,15 @@ function checkSpec(spec) {
 var verify = async (args, io) => {
   const { values } = parseCommandArgs(
     args,
-    { spec: { type: "string" }, pack: { type: "string" }, variant: { type: "string" } },
+    { spec: { type: "string" }, skill: { type: "string" }, variant: { type: "string" } },
     0
   );
-  if (typeof values.spec !== "string" || typeof values.pack !== "string") {
-    throw new UsageError("--spec <file> and --pack <pack> are required");
+  if (typeof values.spec !== "string" || typeof values.skill !== "string") {
+    throw new UsageError("--spec <file> and --skill <skill> are required");
   }
   const specFile = path2.resolve(io.cwd, values.spec);
   const spec = checkSpec(await readJson(specFile));
-  const pack = await packAt(values.pack, io, { variant: values.variant });
+  const pack = await packAt(values.skill, io, { variant: values.variant });
   const expect = expectations(pack);
   const r = verifyExport({ spec, expect });
   const text = [

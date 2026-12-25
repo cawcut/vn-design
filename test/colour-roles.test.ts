@@ -42,7 +42,7 @@ describe("colour roles", () => {
     });
   });
 
-  it("keeps the names the pack's tokens already give, and adds only the colours they lack", () => {
+  it("keeps the names the skill's tokens already give, and adds only the colours they lack", () => {
     const tokens = { colors: { orange: { value: "#F24D1F", source: "measured", from: "x" } } };
     const r = colourRoles(recipe, tokens);
     expect(Object.keys(r.tokens.colors as object)).toEqual(["orange", "text-1", "scene-1"]);

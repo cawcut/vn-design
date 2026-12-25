@@ -1,7 +1,4 @@
 import {
-  isSvg
-} from "./svg-files.mjs";
-import {
   CALLOUT_KINDS,
   KEYFRAME_SAME_TIME,
   MAX_OVERLAYS_PER_CALL,
@@ -11,6 +8,9 @@ import {
   StepList,
   checkSequence
 } from "./sequence-invariants.mjs";
+import {
+  isSvg
+} from "./svg-files.mjs";
 import {
   MAX_INLINE_SVG_BYTES
 } from "./svg-audit.mjs";
@@ -56,7 +56,7 @@ var spend = (ctx, bad) => {
     bad(`the expressions do more than ${MAX_WORK} steps (a $map inside a $map, or a function calling itself?)`);
 };
 var MAX_CALLS = 16;
-var assetRefError = (name) => `$asset ${name} is not a reusable asset of the pack (listed in assets, under reusable/)`;
+var assetRefError = (name) => `$asset ${name} is not a reusable asset of the skill (listed in assets, under reusable/)`;
 var isListIndex = (i) => typeof i === "number" && Number.isInteger(i) && i >= 0;
 var LIST_INDEX_ERROR = "$input index must be a whole number, 0 or more";
 var ARITHMETIC = {
@@ -3736,7 +3736,7 @@ var narrationAudioBlock = {
     if (!own) {
       if (!a.voice_id) {
         throw new UsageError(
-          `${ctx.where} narration_audio.voice_id: no voice chosen: search VN's voices (kind tts_voice), pick one with the user and record its id in the pack's vn-presets.json (narrator)`
+          `${ctx.where} narration_audio.voice_id: no voice chosen: search VN's voices (kind tts_voice), pick one with the user and record its id in the skill's vn-presets.json (narrator)`
         );
       }
       voiceOverBlock.run({ text, voice_id: a.voice_id, ...given(a, { at: "at", speed: "speed" }) }, ctx);
@@ -4511,7 +4511,7 @@ function allowedFiles(env) {
 function checkFiles(spec, call, args, allowed, where) {
   const refuse = (k, f) => {
     if (typeof f === "string" && !allowed.has(f)) {
-      throw new UsageError(`${where} ${spec.name}.${k}: ${f} is neither an $input nor an $asset of the pack`);
+      throw new UsageError(`${where} ${spec.name}.${k}: ${f} is neither an $input nor an $asset of the skill`);
     }
   };
   for (const [k, arg] of Object.entries(spec.args)) {
@@ -4529,7 +4529,7 @@ function callArgs(call) {
 }
 function evaluateStage(env, stage) {
   const stageRecipe = env.recipe.stages[stage];
-  if (!stageRecipe) throw new UsageError(`pack ${env.pack.name} has no stage ${stage} in its build block`);
+  if (!stageRecipe) throw new UsageError(`skill ${env.pack.name} has no stage ${stage} in its build block`);
   const mode = env.mode ?? "per-clip";
   checkRequires(env.facts, pathsForMode(stageRecipe.requires, mode), stage);
   const vars = /* @__PURE__ */ new Map();

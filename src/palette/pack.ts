@@ -45,7 +45,9 @@ export async function paletteFor(dir: string, spec: string, own: Json): Promise<
   const map = await readThemeMap(dir);
   const name = path.basename(dir);
   if (!map)
-    throw new UsageError(`pack ${name} has no ${THEME_MAP_FILE}: it does not support --palette yet (use --theme <id>)`);
+    throw new UsageError(
+      `skill ${name} has no ${THEME_MAP_FILE}: it does not support --palette yet (use --theme <id>)`,
+    );
   const palette: DerivedPalette = resolvePalette(spec);
   const use: PaletteUse = {
     id: palette.id,

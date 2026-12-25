@@ -85,12 +85,12 @@ export function minVersionText(min: unknown): string {
 export function vnVersionWarning(minVersion: unknown, run: VnRuntime): string | null {
   const min = minVersionFor(minVersion, run.platform);
   if (min === undefined) {
-    return `the pack names no oldest VN for ${run.platform}: VN ${run.version} is not compared`;
+    return `the skill names no oldest VN for ${run.platform}: VN ${run.version} is not compared`;
   }
   if (!isVersion(run.version) || !isVersion(min)) {
-    return `VN ${run.version} cannot be compared with the pack's oldest VN for ${run.platform} (${min})`;
+    return `VN ${run.version} cannot be compared with the skill's oldest VN for ${run.platform} (${min})`;
   }
   return compareVersions(run.version, min) < 0
-    ? `VN ${run.version} is older than the oldest this pack is meant for on ${run.platform} (${min}): some steps may fail or look different; update VN or check each step with preview_frames`
+    ? `VN ${run.version} is older than the oldest this skill is meant for on ${run.platform} (${min}): some steps may fail or look different; update VN or check each step with preview_frames`
     : null;
 }

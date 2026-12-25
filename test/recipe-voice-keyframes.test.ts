@@ -251,7 +251,7 @@ describe("keyframes", () => {
   });
 });
 
-describe("pack check", () => {
+describe("skill check", () => {
   it("accepts a recipe whose flags match the tools", () => {
     const r = {
       name: "demo",

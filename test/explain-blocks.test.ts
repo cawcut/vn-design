@@ -397,7 +397,7 @@ describe("seq.tts_twice counts across stages", () => {
     );
   });
 
-  it("pack check dry-runs the stages in order, so a recipe that voices twice is refused", () => {
+  it("skill check dry-runs the stages in order, so a recipe that voices twice is refused", () => {
     const twice = {
       name: "demo",
       params: {},

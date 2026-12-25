@@ -112,7 +112,7 @@ function validateFacts(raw) {
 // src/flows/index.ts
 function buildSequence(input) {
   const recipe = input.pack.build;
-  if (!recipe) throw new UsageError(`pack ${input.pack.name} has no build block`);
+  if (!recipe) throw new UsageError(`skill ${input.pack.name} has no build block`);
   const facts = validateFacts(input.facts);
   for (const declared of input.pack.inputs) {
     const v = input.inputs[declared.id];
@@ -142,7 +142,7 @@ function buildSequence(input) {
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 var SNAPSHOT_STAGES = ["setup", "rough", "style", "export"];
-var PACK_PLACEHOLDER = "<pack>";
+var PACK_PLACEHOLDER = "<skill>";
 var snapshotStages = (pack) => [
   ...SNAPSHOT_STAGES,
   ...pack.build?.stages.replace ? ["replace"] : []
@@ -227,6 +227,7 @@ async function writeSnapshots(pack) {
 export {
   validateFacts,
   buildSequence,
+  PACK_PLACEHOLDER,
   exampleSequences,
   snapshotProblems,
   writeSnapshots

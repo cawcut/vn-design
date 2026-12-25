@@ -18,7 +18,7 @@ export async function checkVariants(packDir: string, manifest: Json): Promise<Pr
     return [problem("variants: must be a list of { id, use, build }")];
   }
   const problems: Problem[] = [];
-  if (manifest.build !== undefined) problems.push(problem("variants: a pack has variants or a build block, not both"));
+  if (manifest.build !== undefined) problems.push(problem("variants: a skill has variants or a build block, not both"));
   const seen = new Set<string>();
   // the inputs, tokens and presets a recipe refers to are the pack's own, shared by every variant
   const base = await loadPack(packDir);
@@ -40,7 +40,7 @@ export async function checkVariants(packDir: string, manifest: Json): Promise<Pr
       problems.push(problem(`${at}.use: must say in a sentence when to use this style`));
     }
     if (typeof build !== "string" || !isPackJsonPath(build)) {
-      problems.push(problem(`${at}.build: must be a .json file inside the pack, such as builds/${String(id)}.json`));
+      problems.push(problem(`${at}.build: must be a .json file inside the skill, such as builds/${String(id)}.json`));
       continue;
     }
     // the recipe is read from the entry's own file, so that a repeated id does not hide a problem in its recipe

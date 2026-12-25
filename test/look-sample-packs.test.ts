@@ -5,14 +5,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { pagesEvenly } from "../src/explain/pages.js";
 import { parseScript } from "../src/explain/script.js";
 import { buildSequence } from "../src/flows/index.js";
-import { snapshotProblems } from "../src/flows/snapshot.js";
-import { checkPack } from "../src/pack/check/index.js";
 import { type LoadedPack, loadPack } from "../src/pack/load.js";
 import { planProduction } from "../src/plan/plan.js";
 import type { Facts, Sequence } from "../src/sequence/types.js";
 import { estimateWidth } from "../src/text/width.js";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "packs", "courseware");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "courseware");
 
 type Page = NonNullable<Facts["pages"]>[number];
 type Args = Record<string, unknown>;
@@ -20,7 +18,7 @@ type Args = Record<string, unknown>;
 const PACKS = ["film-chapter-cards"] as const;
 const ASPECT = { "film-chapter-cards": "2.35:1" } as const;
 
-describe.each(PACKS)("the sample pack %s: cards without narration", (name) => {
+describe.each(PACKS)("the sample skill %s: cards without narration", (name) => {
   const dir = path.join(root, name);
   const example = (file: string) => path.join(dir, "example", file);
   let pack: LoadedPack;
@@ -53,11 +51,6 @@ describe.each(PACKS)("the sample pack %s: cards without narration", (name) => {
     if (name === "film-chapter-cards") inputs.backdrop = path.join(dir, "reusable", "glow-warm.jpg");
   });
 
-  it("pack check --public passes and the committed sequence snapshots match what build generates", async () => {
-    expect((await checkPack(dir, { public: true })).problems).toEqual([]);
-    expect(await snapshotProblems(pack)).toEqual([]);
-  });
-
   it("the example pages are what explain pages --each-sec makes from the example cards", async () => {
     const script = parseScript(await readFile(example("cards.md"), "utf8"), { bodyOptional: true });
     expect(pagesEvenly(script, (pages[0] as Page).durationSec)).toEqual(pages);
@@ -80,7 +73,7 @@ describe.each(PACKS)("the sample pack %s: cards without narration", (name) => {
     expect(plan.checkpoints).toEqual(["rough_cut", "styled", "pre_export"]);
   });
 
-  it("setup only makes the project, in the pack's aspect", () => {
+  it("setup only makes the project, in the skill's aspect", () => {
     const seq = build("setup", {}, {});
     expect(seq.steps.map((s) => s.tool)).toEqual(["create_project"]);
     expect(seq.steps[0]?.args.aspectRatio).toBe(ASPECT[name]);

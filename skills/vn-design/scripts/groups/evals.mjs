@@ -168,8 +168,8 @@ var OPTIONS = {
   until: { type: "string" },
   "idle-gap-minutes": { type: "string" },
   record: { type: "string" },
-  pack: { type: "string" },
-  "pack-version": { type: "string" },
+  skill: { type: "string" },
+  "skill-version": { type: "string" },
   "vn-version": { type: "string" },
   "with-vn-design": { type: "string" },
   status: { type: "string" },
@@ -180,7 +180,7 @@ var OPTIONS = {
   kind: { type: "string" },
   force: { type: "boolean" }
 };
-var RECORD_FLAGS = ["pack", "pack-version", "vn-version", "with-vn-design", "status"];
+var RECORD_FLAGS = ["skill", "skill-version", "vn-version", "with-vn-design", "status"];
 var list = (v) => typeof v === "string" && v !== "" ? v.split(",").map((s) => s.trim()) : [];
 var freshTokens = (t) => t.input + t.cacheCreation + t.output;
 function recordOf(stats, values, io) {
@@ -200,8 +200,8 @@ function recordOf(stats, values, io) {
   }
   return {
     time: stats.lastAt ?? (/* @__PURE__ */ new Date()).toISOString(),
-    pack: values.pack,
-    packVersion: values["pack-version"],
+    pack: values.skill,
+    packVersion: values["skill-version"],
     kind: typeof values.kind === "string" ? values.kind : "video-style",
     platform: platformInfo(io).os,
     vnVersion: values["vn-version"],

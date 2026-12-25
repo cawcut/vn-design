@@ -78,8 +78,23 @@ export function parseFrontmatter(text: string): Frontmatter | null {
 
 const list = (v: Value | undefined): string[] => (Array.isArray(v) ? v : []);
 
-/** Problems with a skill's frontmatter: standard fields plus the `vn:` block vn-design reads. */
-export function checkSkill(folder: string, text: string, references: { name: string; text: string }[] = []): string[] {
+/** The VN tools a text names in backticks, each once, in the order they first appear. */
+export function toolsNamed(text: string): string[] {
+  const names = [...text.matchAll(/`([a-z][a-z0-9_]*)`/g)].map((m) => m[1] as string);
+  return [...new Set(names)].filter((t) => SUPPORTED_TOOLS.has(t) || AGENT_TOOLS.has(t));
+}
+
+/**
+ * Problems with the entry skill's frontmatter: its name (its folder's), its description and the `vn:` block vn-design
+ * reads. `guide` is the text of the GUIDE.md beside it: the references are the guide's, and it is the guide that has to
+ * name them.
+ */
+export function checkSkill(
+  folder: string,
+  text: string,
+  references: { name: string; text: string }[] = [],
+  guide = "",
+): string[] {
   const fm = parseFrontmatter(text);
   if (!fm) return ["SKILL.md has no frontmatter block"];
   const problems: string[] = [];
@@ -108,20 +123,17 @@ export function checkSkill(folder: string, text: string, references: { name: str
   const body = text.replace(/^---\r?\n[\s\S]*?\r?\n---/, "");
   const texts = [
     { where: "the text", text: body },
+    { where: "GUIDE.md", text: guide },
     ...references.map((r) => ({ where: `references/${r.name}`, text: r.text })),
   ];
   for (const { where, text: t } of texts) {
-    for (const m of t.matchAll(/`([a-z][a-z0-9_]*)`/g)) {
-      const tool = m[1] as string;
-      if ((SUPPORTED_TOOLS.has(tool) || AGENT_TOOLS.has(tool)) && !listed.has(tool)) {
-        const msg = `vn.tools: ${tool} is used in ${where} but not listed`;
-        if (!problems.includes(msg)) problems.push(msg);
-      }
+    for (const tool of toolsNamed(t)) {
+      if (!listed.has(tool)) problems.push(`vn.tools: ${tool} is used in ${where} but not listed`);
     }
   }
   // A reference nobody points to is never read.
   for (const r of references) {
-    if (!body.includes(`references/${r.name}`)) problems.push(`references/${r.name} is not mentioned in SKILL.md`);
+    if (!guide.includes(`references/${r.name}`)) problems.push(`references/${r.name} is not mentioned in GUIDE.md`);
   }
   for (const k of ["may_spend_credits", "may_upload_media"]) {
     if (typeof vn[k] !== "boolean") problems.push(`vn.${k} must be true or false`);

@@ -1,0 +1,160 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "SVG base picture on the main track",
+      "status": "supported",
+      "vn": {
+        "tool": "add_clips",
+        "args": "one _base.svg per shot, scaleMode fit"
+      },
+      "alternative": "",
+      "ref": "whole video",
+      "deviation": ""
+    },
+    {
+      "id": "E2",
+      "name": "Element layers",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "frame {0,0,1,1} or a tight frame, fit: fit"
+      },
+      "alternative": "",
+      "ref": "whole video",
+      "deviation": ""
+    },
+    {
+      "id": "E3",
+      "name": "Element motion (move, fade in, scale)",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "opacity, x, y, scale; easing such as back-out"
+      },
+      "alternative": "",
+      "ref": "whole video",
+      "deviation": "only extracted frames were looked at; the feel was not checked in continuous playback"
+    },
+    {
+      "id": "E4",
+      "name": "Rotation (clock hands, timer)",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "a small picture whose frame is centred on the pivot, rotation keyframes"
+      },
+      "alternative": "",
+      "ref": "clock and timer shots",
+      "deviation": ""
+    },
+    {
+      "id": "E5",
+      "name": "One-line captions",
+      "status": "supported",
+      "vn": {
+        "tool": "import_srt",
+        "args": "captionStyle black_fill, then set font and y with update_text"
+      },
+      "alternative": "",
+      "ref": "whole video",
+      "deviation": ""
+    },
+    {
+      "id": "E6",
+      "name": "In-scene text",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "add opacity, rotation and scale keyframes"
+      },
+      "alternative": "",
+      "ref": "shots with labels",
+      "deviation": "once a text has keyframes, its position can only be changed with set_keyframes"
+    },
+    {
+      "id": "E7",
+      "name": "Hide the long voiced captions",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "opacity 0 keyframes"
+      },
+      "alternative": "",
+      "ref": "whole video",
+      "deviation": ""
+    },
+    {
+      "id": "E8",
+      "name": "Narration",
+      "status": "supported",
+      "vn": {
+        "tool": "generate_tts",
+        "args": "the whole text as one line, a VN preset voice"
+      },
+      "alternative": "",
+      "ref": "whole video",
+      "deviation": "spends credits and uploads the narration text to VN's cloud"
+    },
+    {
+      "id": "E9",
+      "name": "Sound effects",
+      "status": "supported",
+      "vn": {
+        "tool": "add_audio",
+        "args": "kind sound-effect, volume 0.35 to 0.4"
+      },
+      "alternative": "",
+      "ref": "whole video",
+      "deviation": ""
+    },
+    {
+      "id": "E10",
+      "name": "Loudness control",
+      "status": "supported",
+      "vn": {
+        "tool": "analyze_audio",
+        "args": "volume keyframes on the captions, then measure an audio-only export"
+      },
+      "alternative": "",
+      "ref": "whole video",
+      "deviation": "measured −16.2 LUFS / −1.2 dBTP"
+    },
+    {
+      "id": "E11",
+      "name": "Time of each sentence",
+      "status": "supported",
+      "vn": {
+        "tool": "export_project",
+        "args": "export with audioOnly, then analyze_audio silence"
+      },
+      "alternative": "",
+      "ref": "whole video",
+      "deviation": ""
+    },
+    {
+      "id": "E12",
+      "name": "Black frame check",
+      "status": "supported",
+      "vn": {
+        "tool": "extract_frame",
+        "args": "one frame every 0.5 s plus tools/check_black_frames.py"
+      },
+      "alternative": "",
+      "ref": "whole video",
+      "deviation": "detect_scenes does not find hard cuts on a white background"
+    },
+    {
+      "id": "E14",
+      "name": "A really swinging door, a frame-by-frame walk, complex paths",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "a move with a slight bob (y ±0.006)",
+      "ref": "",
+      "deviation": "this skill only moves, fades, rotates and scales elements"
+    }
+  ]
+}

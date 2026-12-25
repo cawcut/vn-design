@@ -44,7 +44,7 @@ describe("scanPaths", () => {
     expect(
       scanPaths([
         "skills/x/references/a.md",
-        "skills/vn-design/references/spec/style-pack.md",
+        "skills/vn-design/guide/references/spec/skill-spec.md",
         "src/pack/check/index.ts",
         "README.md",
       ]),
@@ -102,9 +102,14 @@ describe("scanContent", () => {
     expect(scan("title \u4e2d\u6587", "scripts/bundle.mjs")).toEqual(["content.cjk"]);
   });
 
-  it("only our code must be in English: docs, packs and bundled skills may be in any language", () => {
+  it("only our code must be in English: docs, skills and bundled skills may be in any language", () => {
     const zh = String.fromCodePoint(0x4e2d, 0x6587);
-    for (const file of ["docs/a.md", "README.zh-CN.md", "packs/demo/README.md", "skills/vn-design/vendor/x/SKILL.md"]) {
+    for (const file of [
+      "docs/a.md",
+      "README.zh-CN.md",
+      "packs/demo/README.md",
+      "skills/vn-design/guide/vendor/x/SKILL.md",
+    ]) {
       expect(rules(scanContent(file, zh, cfg)), file).toEqual([]);
     }
   });

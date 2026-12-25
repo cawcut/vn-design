@@ -69,7 +69,7 @@ function packOf(r: ReturnType<typeof fromProject>): LoadedPack {
   } as unknown as LoadedPack;
 }
 
-describe("pack from-project", () => {
+describe("skill from-project", () => {
   it("turns a project of VN items into a recipe that checks and builds", () => {
     const r = fromProject(dump);
     const pack = packOf(r);
@@ -228,7 +228,7 @@ describe("pack from-project", () => {
     expect(r.copy).toHaveLength(1);
   });
 
-  it("gives two SVG files of the same name different names in the pack", () => {
+  it("gives two SVG files of the same name different names in the skill", () => {
     const svg = { type: "svg" as const, atSec: 0, durationSec: 1, frame: { x: 0, y: 0, width: 1, height: 1 } };
     const r = fromProject({
       ...dump,
@@ -322,7 +322,7 @@ describe("pack from-project", () => {
 });
 
 /** Dumps written from four real VN projects (paths and words replaced): every kind converts into a recipe that checks. */
-describe("pack from-project on dumps of real projects", () => {
+describe("skill from-project on dumps of real projects", () => {
   const dir = "test/fixtures/project-dump";
   const loadDump = (file: string) => JSON.parse(readFileSync(path.join(dir, file), "utf8"));
   const cases: Record<string, string[]> = {

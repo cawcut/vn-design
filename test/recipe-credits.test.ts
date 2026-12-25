@@ -284,7 +284,7 @@ describe("AI transitions", () => {
   });
 });
 
-describe("pack check accepts the credit blocks with their flags", () => {
+describe("skill check accepts the credit blocks with their flags", () => {
   it("a recipe using them passes the sequence rules", async () => {
     const { checkRecipe } = await import("../src/recipe/check.js");
     const p = {
@@ -363,7 +363,7 @@ describe("review fixes", () => {
   });
 });
 
-describe("a pack declares what costs credits and what is uploaded", () => {
+describe("a skill declares what costs credits and what is uploaded", () => {
   const withVn = (vn: Record<string, unknown>) =>
     ({
       name: "demo",

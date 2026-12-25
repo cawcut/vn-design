@@ -81,7 +81,7 @@ describe("comparing VN versions", () => {
     [
       min,
       run("0.6.1.200", "windows"),
-      "VN 0.6.1.200 is older than the oldest this pack is meant for on windows (0.6.4.282)",
+      "VN 0.6.1.200 is older than the oldest this skill is meant for on windows (0.6.4.282)",
     ],
     [min, run("1.6.9", "macos"), "(1.7.0)"],
     ["0.6.4", run("0.5.0", "windows"), "older than"],
@@ -104,10 +104,10 @@ describe("plan with the VN version", () => {
     return { dir, inputs };
   };
 
-  it("adds a warning, not a problem, when VN is older than the pack's oldest", async () => {
+  it("adds a warning, not a problem, when VN is older than the skill's oldest", async () => {
     const pack = await loadPack(await makeGridPack({}));
     const old = await planProduction({ pack, inputs: {}, vn: run("0.5.0", "windows") });
-    expect(old.warnings.some((w) => w.includes("is older than the oldest this pack is meant for"))).toBe(true);
+    expect(old.warnings.some((w) => w.includes("is older than the oldest this skill is meant for"))).toBe(true);
     expect(old.inputProblems.join("")).not.toContain("older");
     const fine = await planProduction({ pack, inputs: {}, vn: run("0.7.1.304", "windows") });
     expect(fine.warnings.some((w) => w.includes("older than"))).toBe(false);
@@ -122,9 +122,9 @@ describe("plan with the VN version", () => {
     };
     const a = await plan("--vn-version", "0.5.0", "--platform", "windows");
     expect(a.code).toBe(0);
-    expect(a.out).toContain("warning: VN 0.5.0 is older than the oldest this pack is meant for on windows");
+    expect(a.out).toContain("warning: VN 0.5.0 is older than the oldest this skill is meant for on windows");
     const b = await plan("--vn-version", "VN 1.6.0 on macos, file access unrestricted.");
-    expect(b.out).toContain("warning: VN 1.6.0 is older than the oldest this pack is meant for on macos (1.7.0)");
+    expect(b.out).toContain("warning: VN 1.6.0 is older than the oldest this skill is meant for on macos (1.7.0)");
     expect((await plan("--vn-version", "0.9.0", "--platform", "windows")).out).not.toContain("older than");
     expect((await plan()).out).not.toContain("older than");
   });

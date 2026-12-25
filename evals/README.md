@@ -3,7 +3,7 @@
 This folder holds the tasks for one question: does an agent that uses vn-design
 make a better VN project, in fewer steps, than the same agent with only the VN
 MCP server? The file format is described in
-[evals-files.md](../skills/vn-design/references/formats/evals-files.md).
+[evals-files.md](../skills/vn-design/guide/references/formats/evals-files.md).
 
 ## The two groups
 
@@ -23,21 +23,21 @@ absolute path of the file named in `inputs`.
    and say "go on".
 2. When the export is done, inspect the exported file with `inspect_media`, write
    `spec.json` (`durationSec`, `width`, `height`, `fps`, `hasAudio`) and run
-   `vn-design verify-export --spec spec.json --pack <pack>`. Both groups use it:
+   `vn-design verify-export --spec spec.json --skill <skill>`. Both groups use it:
    it only reads the file.
-3. Go through the pack's `checklist.json` by eye and note which items pass.
-   For a case without a pack (E2, a remake), skip `verify-export`: run `vn-design compare video --reference <the reference> --output <the export> --out <folder>` and go through the case's `expected` lines instead.
+3. Go through the skill's `checklist.json` by eye and note which items pass.
+   For a case without a ready-made skill (E2, a remake), skip `verify-export`: run `vn-design compare video --reference <the reference> --output <the export> --out <folder>` and go through the case's `expected` lines instead.
 4. Turn the session into a record (maintainers only):
 
    ```
    vn-design dev eval-report <session.jsonl> --record run.json \
-     --pack city-grid-beat --pack-version <version> --vn-version <version> \
+     --skill city-grid-beat --skill-version <version> --vn-version <version> \
      --with-vn-design false --status done --passed C1,C2,C3 --failed C4
    ```
 
    `--with-vn-design` is `false` for group A and `true` for group B.
-   `--pack` and `--pack-version` are required and must not be empty; for a case
-   without a pack (E2) pass `--pack none --pack-version -`. `metrics summary` does
+   `--skill` and `--skill-version` are required and must not be empty; for a case
+   without a ready-made skill (E2) pass `--skill none --skill-version -`. `metrics summary` does
    not group by case, so keep E2 records in their own file (`--file` on
    `metrics add` and `metrics summary`).
    `--since` and `--until` cut a session that holds more than one run.
@@ -54,7 +54,7 @@ the state of VN do not favour one of them.
 The first release asks for one thing: group B needs fewer steps on average and a
 first-time-usable share at least as high as group A (equal is enough; lower is not). If it does not, find where B
 spends its extra steps (`vnCallsByTool` in `dev eval-report`) and fix that in the
-skills or blocks first; do not change the style pack during the comparison.
+skills or blocks first; do not change the skill during the comparison.
 
 Interventions in these records are the messages the person typed, minus the task.
 That is not the same count as the stops an agent reports for itself in a normal
@@ -88,7 +88,7 @@ first-time-usable share is equal, which is the criterion of the first release. R
   What differed was consistency: the three B runs built the same structure, the A runs chose
   different beat spacings and fonts.
 - **Group B's step count includes checks that the skill adds** (`inspect_media`,
-  `get_project_changes`), and the choice of a cell animation, which the pack leaves open (nine
+  `get_project_changes`), and the choice of a cell animation, which the skill leaves open (nine
   `set_animation` calls). Group A's prompt asks for neither.
 - **Group A's interventions are lower** only because two of its runs merged the "after styling" and
   "before export" stops into one.

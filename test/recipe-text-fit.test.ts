@@ -62,11 +62,11 @@ describe("a centred title that runs past the picture", () => {
   });
 });
 
-describe("the default words of a pack", () => {
+describe("the default words of a skill", () => {
   const longDefault = { $default: [{ $input: "wordmark" }, { $param: "wordmark" }] };
   const withDefault = (text: string) => recipe(title(longDefault), { wordmark: text });
 
-  it("pack check names a default that does not fit, even when the placeholder input does", () => {
+  it("skill check names a default that does not fit, even when the placeholder input does", () => {
     const out = checkRecipe(pack, withDefault("AI-made video that stays editable in VN")).map((p) => p.message);
     expect(out.join("\n")).toMatch(/default words/);
     expect(out.join("\n")).toMatch(/runs past/);

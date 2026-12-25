@@ -11,6 +11,7 @@ import {
   isObject
 } from "./pack-types.mjs";
 import {
+  exists,
   isPackJsonPath,
   readJson,
   readText,
@@ -47,6 +48,9 @@ async function readManifest(packDir) {
 }
 function specVersion(m) {
   return m.spec_version === void 0 ? "(missing)" : String(m.spec_version);
+}
+function kindsOf(m) {
+  return Array.isArray(m.kind) ? m.kind.map(String) : [];
 }
 function usesCawcut(m) {
   return isObject(m.cawcut) && m.cawcut.enabled === true;
@@ -85,6 +89,15 @@ function variantsOf(value) {
 function reusableAssets(assets) {
   return list(assets).filter((a) => a.rights === "reusable" && typeof a.path === "string").map((a) => normalizeAssetPath(String(a.path))).filter((p) => p?.startsWith("reusable/") === true);
 }
+async function docsOf(dir, docs) {
+  if (!isObject(docs)) return [];
+  const named = Object.entries(docs).flatMap(([key, value]) => {
+    const rel = typeof value === "string" ? normalizeAssetPath(value) : null;
+    return rel ? [{ key, path: rel }] : [];
+  });
+  const there = await Promise.all(named.map((d) => exists(path2.join(dir, ...d.path.split("/")))));
+  return named.filter((_, i) => there[i]);
+}
 async function themedTokens(dir, manifest, own, theme) {
   if (theme === void 0) return own;
   const spec = paletteSpecOf(theme);
@@ -94,7 +107,7 @@ async function themedTokens(dir, manifest, own, theme) {
   }
   if (!hasRecipe(manifest)) {
     throw new UsageError(
-      `pack ${String(manifest.pack ?? path2.basename(dir))} has no build recipe: a colour theme is for a recipe`
+      `skill ${String(manifest.pack ?? path2.basename(dir))} has no build recipe: a colour theme is for a recipe`
     );
   }
   return withTheme(own, await readTheme(dir, theme), theme);
@@ -123,7 +136,7 @@ async function loadPack(dir, variant, theme) {
     const chosen = variants.find((v) => v.id === variant);
     if (!chosen) {
       const known = variants.length ? `variants: ${variants.map((v) => v.id).join(", ")}` : "it has no variants";
-      throw new UsageError(`pack ${String(manifest.pack ?? path2.basename(dir))} has no variant ${variant} (${known})`);
+      throw new UsageError(`skill ${String(manifest.pack ?? path2.basename(dir))} has no variant ${variant} (${known})`);
     }
     b = isPackJsonPath(chosen.build) ? await readJson(path2.join(dir, ...chosen.build.split("/"))) : void 0;
   }
@@ -133,7 +146,7 @@ async function loadPack(dir, variant, theme) {
     name: String(manifest.pack ?? path2.basename(dir)),
     version: String(manifest.version ?? "0"),
     summary: typeof manifest.summary === "string" ? manifest.summary : "",
-    kinds: Array.isArray(manifest.kind) ? manifest.kind.map(String) : [],
+    kinds: kindsOf(manifest),
     inputs: list(manifest.inputs),
     vn: isObject(manifest.vn) ? manifest.vn : {},
     cawcut: isObject(manifest.cawcut) && manifest.cawcut.enabled === true,
@@ -144,6 +157,7 @@ async function loadPack(dir, variant, theme) {
     rules: list((await data("rules.json", true))?.items).map(itemOf),
     presets: isObject(presetsFile?.presets) ? presetsFile.presets : {},
     assets: reusableAssets(manifest.assets),
+    docs: await docsOf(dir, manifest.docs),
     build,
     variants,
     ...variant !== void 0 ? { variant } : {},
@@ -162,7 +176,7 @@ async function readTheme(dir, id) {
     return (await paletteFor(dir, spec, isObject(own) ? own : {})).theme;
   }
   const theme = THEME_ID.test(id) ? await readJson(path2.join(dir, "tokens", "themes", `${id}.json`)) : void 0;
-  if (!isObject(theme)) throw new UsageError(`the pack has no theme ${id} (tokens/themes/${id}.json)`);
+  if (!isObject(theme)) throw new UsageError(`the skill has no theme ${id} (tokens/themes/${id}.json)`);
   return theme;
 }
 function applyTheme(tokens, theme) {
@@ -187,11 +201,13 @@ function withTheme(tokens, theme, id) {
 export {
   readManifest,
   specVersion,
+  kindsOf,
   usesCawcut,
   normalizeAssetPath,
   isListInput,
   isMediaInput,
   isFileInput,
+  docsOf,
   themedTokens,
   loadPack,
   THEME_ID,

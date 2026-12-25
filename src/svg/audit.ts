@@ -1,5 +1,5 @@
 /**
- * Checks an SVG meant for a VN project against the "VN first" rule (skills/vn-design/references/vn-native.md): an SVG is
+ * Checks an SVG meant for a VN project against the "VN first" rule (guide/references/vn-native.md): an SVG is
  * one element VN cannot make itself, with its reason written on the root, never a flat background or a word that a VN
  * text could be.
  */

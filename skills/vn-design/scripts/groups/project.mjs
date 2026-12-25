@@ -18,6 +18,7 @@ import {
 import {
   themeArg
 } from "../chunks/palette-map.mjs";
+import "../chunks/skill-root.mjs";
 import "../chunks/svg-root.mjs";
 import "../chunks/flows-geometry.mjs";
 import {
@@ -248,7 +249,7 @@ var recolorCommand = async (args, io) => {
     args,
     {
       map: { type: "string" },
-      pack: { type: "string" },
+      skill: { type: "string" },
       theme: { type: "string" },
       palette: { type: "string" },
       project: { type: "string" },
@@ -261,8 +262,8 @@ var recolorCommand = async (args, io) => {
   let map;
   if (typeof values.map === "string") {
     map = colourMap((await readJsonInput(io, values.map, "give the colour map file", "colour map")).json);
-  } else if (typeof values.pack === "string" && themeArg(values) !== void 0) {
-    const dir = await folderArg(io, values.pack);
+  } else if (typeof values.skill === "string" && themeArg(values) !== void 0) {
+    const dir = await folderArg(io, values.skill);
     const [{ manifest, problems }, tokens] = await Promise.all([
       readManifest(dir),
       readJson(path.join(dir, "tokens", "tokens.json"))
@@ -271,7 +272,7 @@ var recolorCommand = async (args, io) => {
     const own = isObject(tokens) ? tokens : {};
     map = themeMap(own, await themedTokens(dir, manifest, own, themeArg(values)));
   } else {
-    throw new UsageError("give --map <file>, or --pack <pack> with --theme <id> or --palette <id>");
+    throw new UsageError("give --map <file>, or --skill <skill> with --theme <id> or --palette <id>");
   }
   const r = await recolor(json, map, values.project);
   const text = [

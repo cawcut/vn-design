@@ -6,10 +6,10 @@ import { main } from "../src/cli/main.js";
 import { loadPack } from "../src/pack/load.js";
 import { memoryIo } from "./helpers/io.js";
 
-const dir = path.resolve("packs/effects/graphic-looks");
+const dir = path.resolve("skills/effects/graphic-looks");
 const load = (...variants: string[]) => Promise.all(variants.map((v) => loadPack(dir, v)));
 
-describe("a showreel: several variants of a pack in one project", () => {
+describe("a showreel: several variants of a skill in one project", () => {
   it("makes one project: a first step, one main track, then each variant's items after the one before", async () => {
     const reel = await buildShowreel({ packs: await load("line-boil", "riso-print"), title: "Reel" });
     expect(reel.steps[0]).toMatchObject({ tool: "create_project", saveAs: "project", args: { title: "Reel" } });
@@ -64,13 +64,13 @@ describe("the showreel command", () => {
     expect(text.indexOf("riso-print")).toBeLessThan(text.indexOf("line-boil"));
   });
 
-  it("names a variant the pack does not have", async () => {
+  it("names a variant the skill does not have", async () => {
     const io = memoryIo();
     expect(await main(["showreel", dir, "--variants", "nope"], io)).not.toBe(0);
     expect(io.err.join("")).toContain("unknown variant nope");
   });
 
-  it("takes every variant of the pack when none is named", async () => {
+  it("takes every variant of the skill when none is named", async () => {
     const io = memoryIo();
     expect(await main(["showreel", dir, "--format", "json"], io)).toBe(0);
     const reel = JSON.parse(io.out.join("")) as { scenes: { variant: string }[] };
@@ -85,7 +85,7 @@ describe("references inside a reel", () => {
     expect(renamed({ $ref: "pages" }, "b", "/p", cards)).toEqual({ $ref: "pages", index: 2 });
     expect(renamed({ $ref: "label", index: 0 }, "b", "/p", cards)).toEqual({ $ref: "b:label", index: 0 });
     expect(renamed({ $ref: "project" }, "b", "/p", cards)).toEqual({ $ref: "project" });
-    expect(renamed("<pack>/reusable/a.svg", "b", "C:\\packs\\x", cards)).toBe("C:/packs/x/reusable/a.svg");
+    expect(renamed("<skill>/reusable/a.svg", "b", "C:\\packs\\x", cards)).toBe("C:/packs/x/reusable/a.svg");
   });
 
   it("refuses a variant twice", async () => {

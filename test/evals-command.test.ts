@@ -39,7 +39,7 @@ async function session(): Promise<{ dir: string; file: string }> {
   return { dir, file };
 }
 
-const flags = ["--pack", "city-grid-beat", "--pack-version", "0.2", "--vn-version", "0.6.4.282", "--status", "done"];
+const flags = ["--skill", "city-grid-beat", "--skill-version", "0.2", "--vn-version", "0.6.4.282", "--status", "done"];
 
 describe("dev eval-report", () => {
   it("prints the stats of a session file", async () => {
@@ -87,7 +87,7 @@ describe("dev eval-report", () => {
     const { dir, file } = await session();
     const io = memoryIo();
     expect(await main(["dev", "eval-report", file, "--record", path.join(dir, "r.json")], io)).toBe(2);
-    expect(io.err.join("")).toContain("--pack");
+    expect(io.err.join("")).toContain("--skill");
   });
 
   it("reads the sub-agent files next to the session file", async () => {

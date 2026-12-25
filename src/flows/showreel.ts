@@ -2,7 +2,7 @@ import { UsageError } from "../cli/errors.js";
 import type { LoadedPack } from "../pack/load.js";
 import { isObject } from "../pack/types.js";
 import { SEQUENCE_FORMAT, type Sequence, type Stage, type Step } from "../sequence/types.js";
-import { exampleSequences } from "./snapshot.js";
+import { exampleSequences, PACK_PLACEHOLDER } from "./snapshot.js";
 
 /** Where one variant plays in the reel. */
 export interface ShowreelScene {
@@ -22,7 +22,7 @@ export interface Showreel extends Omit<Sequence, "steps"> {
 }
 
 const round6 = (n: number) => Math.round(n * 1e6) / 1e6;
-const PACK = "<pack>/";
+const PACK = `${PACK_PLACEHOLDER}/`;
 
 /** Tools whose steps are not part of a reel: the project is made once, and the previews and the export are the agent's. */
 const LEFT_OUT = new Set(["create_project", "preview_frames", "export_project"]);
@@ -46,7 +46,7 @@ function shifted(args: Record<string, unknown>, dt: number): Record<string, unkn
 /**
  * The value moved into the reel: a reference to an item of one variant gets a name of its own (two variants may save items under
  * the same name), a reference to the main-track cards of a variant points into the one list of cards of the reel, and a path
- * written as <pack>/... becomes a path in the pack's folder.
+ * written as <skill>/... becomes a path in the pack's folder.
  */
 export function renamed(
   value: unknown,

@@ -14,10 +14,10 @@ body:
     attributes:
       label: Where did it go wrong?
       options:
-        - A style pack (its files, or a video built from it)
-        - The skill (the agent did the wrong thing or skipped a step)
+        - A skill (its files, or a video built from it)
+        - The guide or the vn-design skill (the agent did the wrong thing or skipped a step)
         - The command-line tool (`vn-design` / `vnd`)
-        - Setup (`vn-design setup`, installing the skill)
+        - Installing (`npx skills add`, `vn-design install`)
         - Docs
         - Not sure
     validations:
@@ -35,9 +35,9 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: The prompt you gave the agent, or the exact command, and the pack involved.
+      description: The prompt you gave the agent, or the exact command, and the skill involved.
       placeholder: |
-        1. vn-design pack check packs/<category>/<name>
+        1. vn-design skill check skills/<category>/<name>
         2. ...
     validations:
       required: true

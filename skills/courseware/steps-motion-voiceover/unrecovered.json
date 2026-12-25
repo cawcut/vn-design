@@ -1,0 +1,32 @@
+{
+  "items": [
+    {
+      "question": "Which exact title font is it (it looks like Instrument Serif)? Can VN do italic?",
+      "how_to_confirm": "enlarge the title in the reference video and compare candidate fonts; set italic on Playfair Display in VN and look at the result"
+    },
+    {
+      "question": "Is the voiceover a real person or TTS?",
+      "how_to_confirm": "the pauses are digital silence and the rhythm very regular, so TTS or an edited recording is likely; ask the creator"
+    },
+    {
+      "question": "What are the exact curve and length of each sub-animation?",
+      "how_to_confirm": "only roughly measured so far as 0.5–1 s; measure the reference video frame by frame"
+    },
+    {
+      "question": "Can the light grey word-by-word preview word in captions be done in VN?",
+      "how_to_confirm": "try a per-word text animation in VN; if it cannot be done, follow E5 in feasibility.json"
+    },
+    {
+      "question": "Should music be added (the reference has none)?",
+      "how_to_confirm": "ask the user; adding it departs from the reference"
+    },
+    {
+      "question": "Do the effects actually work in VN (most in feasibility.json are untested or approximate)?",
+      "how_to_confirm": "in a new session, make one complete video following the style card and record the steps that get stuck"
+    },
+    {
+      "question": "The Pro flags of the presets were not recorded.",
+      "how_to_confirm": "run get_resource on each preset in VN and record the pro field"
+    }
+  ]
+}

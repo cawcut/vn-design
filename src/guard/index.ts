@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { readdir, readFile, stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import { UsageError } from "../cli/errors.js";
@@ -10,7 +10,9 @@ import { snapshotProblems } from "../flows/snapshot.js";
 import { checkPack } from "../pack/check/index.js";
 import { MAX_SCAN_BYTES, readJson, readText, stripBom } from "../pack/files.js";
 import { loadPack } from "../pack/load.js";
+import { styleSkillText } from "../pack/skill-md.js";
 import { isObject } from "../pack/types.js";
+import { ENTRY_SKILL } from "../skill-root.js";
 import {
   type Finding,
   type GuardConfig,
@@ -20,6 +22,7 @@ import {
   scanPaths,
   scanVnFixture,
 } from "./hygiene.js";
+import { samplePacks } from "./sample-packs.js";
 import { checkSkill } from "./skills.js";
 import { checkVendorIndex, sourceField } from "./vendor.js";
 
@@ -44,28 +47,16 @@ async function gitFiles(root: string): Promise<string[]> {
   return [...new Set(stdout.split("\0").filter(Boolean))].sort();
 }
 
-/**
- * The guard's settings. Without `englishOnly` every file is checked for language, so a missing or misspelt key never turns
- * the check off; the key it replaced, `languageAllow`, is reported so that an old config is noticed.
- */
-async function loadConfig(root: string): Promise<{ cfg: GuardConfig; findings: Finding[] }> {
+/** The guard's settings. Without `englishOnly` every file is checked for language: a missing or misspelt key never turns the check off. */
+async function loadConfig(root: string): Promise<GuardConfig> {
   const raw = await readJson(path.join(root, "guard.config.json"));
   const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
   const c = isObject(raw) ? raw : {};
-  const findings: Finding[] = [];
-  if ("languageAllow" in c) {
-    findings.push({
-      rule: "config.language_allow",
-      file: "guard.config.json",
-      message: "languageAllow was replaced by englishOnly: list the globs of code that must be in English",
-    });
-  }
-  const cfg = {
+  return {
     allowEmails: list(c.allowEmails),
     englishOnly: Array.isArray(c.englishOnly) ? list(c.englishOnly) : ["**"],
     internalNames: list(c.internalNames),
   };
-  return { cfg, findings };
 }
 
 async function scanFile(root: string, file: string, cfg: GuardConfig): Promise<Finding[]> {
@@ -90,44 +81,57 @@ async function scanFile(root: string, file: string, cfg: GuardConfig): Promise<F
   return findings;
 }
 
-/**
- * Every committed skills/<name>/SKILL.md has valid frontmatter, including the vn block. A source kept inside one
- * (skills/<name>/vendor/<other>) is somebody else's, follows its own conventions and is not matched here.
- */
-async function scanSkills(root: string, files: string[]): Promise<Finding[]> {
+/** The guide is a folder of the entry skill. */
+const GUIDE = `skills/${ENTRY_SKILL}/guide`;
+
+/** The SKILL.md of each style pack is the one written from its manifest (see skill-md.ts). */
+async function scanStyleSkills(root: string): Promise<Finding[]> {
   const findings: Finding[] = [];
-  for (const file of files) {
-    const m = /^skills\/([^/]+)\/SKILL\.md$/.exec(file);
-    if (!m) continue;
-    const text = await readFile(path.join(root, ...file.split("/")), "utf8").catch(() => undefined);
-    if (text === undefined) continue;
-    const prefix = `skills/${m[1]}/references/`;
-    const references = await Promise.all(
-      files
-        .filter((f) => f.startsWith(prefix) && f.endsWith(".md") && !f.slice(prefix.length).includes("/"))
-        .map(async (f) => ({
-          name: f.slice(prefix.length),
-          text: await readFile(path.join(root, ...f.split("/")), "utf8").catch(() => ""),
-        })),
-    );
-    for (const message of checkSkill(m[1] as string, text, references)) {
-      findings.push({ rule: "skill.frontmatter", file, message });
-    }
+  for (const { dir, file } of await samplePacks(root)) {
+    const text = await readText(path.join(dir, "SKILL.md"));
+    // a pack without a usable manifest is reported by the pack check
+    const wanted = await styleSkillText(dir);
+    if (wanted === undefined || text?.replaceAll("\r\n", "\n") === wanted) continue;
+    const message = "SKILL.md is not what its manifest gives: run `vn-design skill md <folder>`";
+    findings.push({ rule: "skill.frontmatter", file: `${file}/SKILL.md`, message });
   }
   return findings;
+}
+
+/** The entry skill's SKILL.md: valid frontmatter, whose vn block names every VN tool it and the guide call. */
+async function scanEntrySkill(root: string, files: string[]): Promise<Finding[]> {
+  const file = `skills/${ENTRY_SKILL}/SKILL.md`;
+  const text = await readText(path.join(root, ...file.split("/")));
+  if (text === undefined) return [];
+  const guide = await readText(path.join(root, ...GUIDE.split("/"), "GUIDE.md"));
+  const prefix = `${GUIDE}/references/`;
+  const references = await Promise.all(
+    files
+      .filter((f) => f.startsWith(prefix) && f.endsWith(".md") && !f.slice(prefix.length).includes("/"))
+      .map(async (f) => ({
+        name: f.slice(prefix.length),
+        text: (await readText(path.join(root, ...f.split("/")))) ?? "",
+      })),
+  );
+  return checkSkill(ENTRY_SKILL, text, references, guide).map((message) => ({
+    rule: "skill.frontmatter",
+    file,
+    message,
+  }));
 }
 
 /** A licence file, as upstream projects name it. */
 export const LICENSE_FILE = /^(LICENSE|LICENCE|COPYING)(\.[A-Za-z]+)?$/i;
 
 /**
- * Folders of somebody else's work: the sources vendored inside a skill of ours, skills/<skill>/vendor/<name>.
+ * Folders of somebody else's work: the sources vendored for the guide, <guide>/vendor/<name>.
  * Only there; a licence file anywhere else is just a file.
  */
 export function keptAsIsFolders(files: string[]): string[] {
   const dirs = new Set<string>();
+  const vendored = new RegExp(`^${GUIDE}/vendor/[^/]+(?=/)`);
   for (const f of files) {
-    const m = /^skills\/[^/]+\/vendor\/[^/]+(?=\/)/.exec(f);
+    const m = vendored.exec(f);
     if (m) dirs.add(m[0]);
   }
   return [...dirs].sort();
@@ -168,10 +172,10 @@ function scanKeptAsIs(files: string[], dirs: string[], sources: Map<string, stri
 }
 
 /**
- * skills/<skill>/vendor/index.json routes the third-party sources (its shape is checked in vendor.ts). Here it is
+ * <guide>/vendor/index.json routes the third-party sources (its shape is checked in vendor.ts). Here it is
  * checked against the files: each vendored folder has a row and each vendored row a folder, the row's licence and
  * commit are the ones in SOURCE.md, its entry is a file in the folder, and every reference in usedBy is a file of the
- * skill that names the folder.
+ * guide that names the folder.
  */
 async function scanVendor(
   root: string,
@@ -181,66 +185,57 @@ async function scanVendor(
 ): Promise<Finding[]> {
   const findings: Finding[] = [];
   const fileSet = new Set(files);
-  const skills = new Set<string>();
-  for (const f of files) {
-    const m = /^skills\/([^/]+)\/vendor\//.exec(f);
-    if (m) skills.add(m[1] as string);
+  if (!files.some((f) => f.startsWith(`${GUIDE}/vendor/`))) return findings;
+  const base = `${GUIDE}/vendor`;
+  const file = `${base}/index.json`;
+  const problem = (message: string, at = file) => findings.push({ rule: "vendor.index", file: at, message });
+  const folders = dirs.map((d) => d.slice(base.length + 1));
+  if (!fileSet.has(file)) {
+    problem("no index.json: list each source kept in vendor/ (see references/vendor.md)", base);
+    return findings;
   }
-  for (const skill of [...skills].sort()) {
-    const skillDir = `skills/${skill}`;
-    const base = `${skillDir}/vendor`;
-    const file = `${base}/index.json`;
-    const problem = (message: string, at = file) => findings.push({ rule: "vendor.index", file: at, message });
-    const folders = dirs.filter((d) => d.startsWith(`${base}/`)).map((d) => d.slice(base.length + 1));
-    if (!fileSet.has(file)) {
-      problem("no index.json: list each source kept in vendor/ (see references/vendor.md)", base);
+  const json = await readJson(path.join(root, ...file.split("/")));
+  if (json === undefined) {
+    problem("not valid JSON");
+    return findings;
+  }
+  const { listed, rows, names, problems } = checkVendorIndex(json);
+  for (const p of problems) problem(p);
+  if (!listed) return findings;
+  for (const row of rows) {
+    const { name } = row;
+    if (row.tier === "link") {
+      if (folders.includes(name)) problem(`${name}: tier is link, but vendor/${name}/ has files`);
       continue;
     }
-    const json = await readJson(path.join(root, ...file.split("/")));
-    if (json === undefined) {
-      problem("not valid JSON");
+    const dir = `${base}/${name}`;
+    if (!folders.includes(name)) {
+      problem(`${name}: tier is vendored, but vendor/${name}/ is missing`);
       continue;
     }
-    const { listed, rows, names, problems } = checkVendorIndex(json);
-    for (const p of problems) problem(p);
-    if (!listed) continue;
-    for (const row of rows) {
-      const { name } = row;
-      if (row.tier === "link") {
-        if (folders.includes(name)) problem(`${name}: tier is link, but vendor/${name}/ has files`);
-        continue;
-      }
-      const dir = `${base}/${name}`;
-      if (!folders.includes(name)) {
-        problem(`${name}: tier is vendored, but vendor/${name}/ is missing`);
-        continue;
-      }
-      for (const [k, key] of [
-        ["license", "License"],
-        ["commit", "Commit"],
-      ] as const) {
-        if (row[k] && sourceField(sources.get(dir) ?? "", key) !== row[k]) {
-          problem(`${name}.${k}: ${row[k]} is not in the ${k} line of its SOURCE.md`);
-        }
-      }
-      if (!row.entry || !fileSet.has(`${dir}/${row.entry}`)) {
-        problem(`${name}.entry: ${row.entry || "missing"} is not a file in ${dir}`);
-      }
-      const bodies = await Promise.all(
-        row.usedBy.map((u) =>
-          fileSet.has(`${skillDir}/${u}`)
-            ? readText(path.join(root, ...skillDir.split("/"), ...u.split("/")))
-            : undefined,
-        ),
-      );
-      for (const [i, u] of row.usedBy.entries()) {
-        const body = bodies[i];
-        if (body === undefined) problem(`${name}.usedBy: ${u} is not a file of the skill`);
-        else if (!body.includes(`vendor/${name}/`)) problem(`${name}.usedBy: ${u} does not mention vendor/${name}/`);
+    for (const [k, key] of [
+      ["license", "License"],
+      ["commit", "Commit"],
+    ] as const) {
+      if (row[k] && sourceField(sources.get(dir) ?? "", key) !== row[k]) {
+        problem(`${name}.${k}: ${row[k]} is not in the ${k} line of its SOURCE.md`);
       }
     }
-    for (const f of folders) if (!names.has(f)) problem(`vendor/${f}/ has no row in index.json`, `${base}/${f}`);
+    if (!row.entry || !fileSet.has(`${dir}/${row.entry}`)) {
+      problem(`${name}.entry: ${row.entry || "missing"} is not a file in ${dir}`);
+    }
+    const bodies = await Promise.all(
+      row.usedBy.map((u) =>
+        fileSet.has(`${GUIDE}/${u}`) ? readText(path.join(root, GUIDE, ...u.split("/"))) : undefined,
+      ),
+    );
+    for (const [i, u] of row.usedBy.entries()) {
+      const body = bodies[i];
+      if (body === undefined) problem(`${name}.usedBy: ${u} is not a file of the skill`);
+      else if (!body.includes(`vendor/${name}/`)) problem(`${name}.usedBy: ${u} does not mention vendor/${name}/`);
+    }
   }
+  for (const f of folders) if (!names.has(f)) problem(`vendor/${f}/ has no row in index.json`, `${base}/${f}`);
   return findings;
 }
 
@@ -270,36 +265,6 @@ async function scanEvals(root: string): Promise<Finding[]> {
   return problems.map((message) => ({ rule: "evals.invalid", file, message }));
 }
 
-const subdirs = async (dir: string) =>
-  (await readdir(dir, { withFileTypes: true }).catch(() => []))
-    .filter((e) => e.isDirectory())
-    .map((e) => e.name)
-    .sort((a, b) => a.localeCompare(b));
-
-/** What a pack folder has and a folder of kind never has: files of its own, or one of the pack's own folders. */
-const PACK_FOLDERS = new Set(["example", "reusable", "source", "tokens", "pages"]);
-async function looksLikePack(dir: string): Promise<boolean> {
-  const entries = await readdir(dir, { withFileTypes: true }).catch(() => []);
-  return entries.some((e) => !e.isDirectory() || PACK_FOLDERS.has(e.name));
-}
-
-/**
- * The sample packs: packs/<kind>/<pack>, or packs/<pack>. A folder with a manifest is a pack; so is one that has files or
- * a pack's own folders (a pack whose manifest is missing is reported as that pack); any other is a kind of packs.
- */
-async function samplePacks(root: string): Promise<Array<{ dir: string; file: string }>> {
-  const out: Array<{ dir: string; file: string }> = [];
-  for (const name of await subdirs(path.join(root, "packs"))) {
-    const dir = path.join(root, "packs", name);
-    if ((await stat(path.join(dir, "manifest.json")).catch(() => undefined)) || (await looksLikePack(dir))) {
-      out.push({ dir, file: `packs/${name}` });
-      continue;
-    }
-    for (const pack of await subdirs(dir)) out.push({ dir: path.join(dir, pack), file: `packs/${name}/${pack}` });
-  }
-  return out;
-}
-
 async function scanPacks(root: string): Promise<Finding[]> {
   const findings: Finding[] = [];
   for (const { dir, file } of await samplePacks(root)) {
@@ -324,8 +289,8 @@ export async function runGuard(
   listFiles: (root: string) => Promise<string[]> = gitFiles,
 ): Promise<{ ok: boolean; findings: Finding[] }> {
   const files = await listFiles(root);
-  const { cfg, findings: configFindings } = await loadConfig(root);
-  const findings = [...configFindings, ...scanPaths(files)];
+  const cfg = await loadConfig(root);
+  const findings = scanPaths(files);
   const keptAsIs = keptAsIsFolders(files);
   const sources = new Map<string, string>();
   await Promise.all(
@@ -338,7 +303,8 @@ export async function runGuard(
   );
   for (const f of files) findings.push(...(await scanFile(root, f, cfg)));
   const scans = await Promise.all([
-    scanSkills(root, files),
+    scanStyleSkills(root),
+    scanEntrySkill(root, files),
     scanKeptAsIs(files, keptAsIs, sources),
     scanVendor(root, files, keptAsIs, sources),
     scanEvals(root),

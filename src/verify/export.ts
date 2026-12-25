@@ -46,7 +46,7 @@ export function verifyExport(opts: { spec: ExportSpec; expect: ExportExpectation
   const wantsAspect = expect.aspect !== undefined && expect.aspect !== "original";
   const checks: ExportCheck[] = [
     expect.durationSec === undefined
-      ? { id: "duration", ok: true, detail: "not checked: the pack states no duration" }
+      ? { id: "duration", ok: true, detail: "not checked: the skill states no duration" }
       : {
           id: "duration",
           ok: Math.abs(spec.durationSec - expect.durationSec) <= DURATION_TOLERANCE_SEC,

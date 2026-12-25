@@ -2,7 +2,6 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { readInputs } from "../src/flows/commands.js";
-import { checkPack } from "../src/pack/check/index.js";
 import { readJson } from "../src/pack/files.js";
 import { type LoadedPack, loadPack } from "../src/pack/load.js";
 import { planProduction } from "../src/plan/plan.js";
@@ -43,12 +42,8 @@ beforeAll(async () => {
   }
 });
 
-describe("the sample pack body-pose-actions", () => {
-  it("passes pack check --public: spec 2.1, English, no private paths", async () => {
-    expect((await checkPack(dir, { public: true })).problems).toEqual([]);
-  });
-
-  it("is a script-driven pack with three optional inputs", () => {
+describe("the sample skill body-pose-actions", () => {
+  it("is a script-driven skill with three optional inputs", () => {
     expect(pack.name).toBe("body-pose-actions");
     expect(pack.build).toBeFalsy();
     expect(pack.inputs.map((i) => `${i.id}:${i.type}`)).toEqual([
@@ -90,7 +85,7 @@ describe("the sample pack body-pose-actions", () => {
     }
   });
 
-  it("keeps the palette of the bust-face-expressions pack in the tokens", async () => {
+  it("keeps the palette of the bust-face-expressions skill in the tokens", async () => {
     const tokens = await json<{ colors: { background: { value: string }; skin: { value: string } } }>(
       "tokens/tokens.json",
     );

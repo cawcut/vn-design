@@ -14,7 +14,7 @@ interface Registered {
 
 const commands = new Map<string, Registered>();
 
-/** Register a command under a one- or two-word path, e.g. "guard" or "pack check". */
+/** Register a command under a one- or two-word path, e.g. "guard" or "skill check". */
 export function registerCommand(path: string, cmd: Command, opts: { defaultFormat?: Format } = {}): void {
   commands.set(path, { cmd, defaultFormat: opts.defaultFormat ?? "json" });
 }
@@ -38,7 +38,7 @@ async function loadCommands(words: string[]): Promise<void> {
   await Promise.all(commandModules(words).map((load) => load()));
 }
 
-/** Set by the single-file bundle (scripts/bundle.mjs), which has no package.json next to it. */
+/** Set by the bundle (scripts/bundle.mjs), which has no package.json next to it. */
 declare const __VN_DESIGN_VERSION__: string | undefined;
 
 function packageVersion(): string {
@@ -67,7 +67,7 @@ function takeFormat(argv: string[]): { format: Format | null; rest: string[] } {
   return { format, rest };
 }
 
-/** Longest registered path wins: "pack check x" resolves to "pack check" before "pack". */
+/** Longest registered path wins: "skill check x" resolves to "skill check" before "skill". */
 function resolve(rest: string[]): (Registered & { args: string[] }) | null {
   for (const words of [2, 1]) {
     const path = rest.slice(0, words).join(" ");

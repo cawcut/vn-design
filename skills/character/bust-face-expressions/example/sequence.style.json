@@ -1,0 +1,1976 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "bust-face-expressions",
+  "packVersion": "0.6.0",
+  "flow": "bust-face-expressions",
+  "stage": "style",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_char",
+          "index": 2
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5185
+          },
+          {
+            "atSec": 0.5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5185,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 1.1,
+            "rotation": -3,
+            "x": 0.4914,
+            "y": 0.5191,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 1.58,
+            "rotation": 7,
+            "x": 0.5201,
+            "y": 0.5214,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 2,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5185,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 2.8,
+            "rotation": 3,
+            "x": 0.5086,
+            "y": 0.5191,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 3.44,
+            "rotation": -7,
+            "x": 0.4799,
+            "y": 0.5214,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 4,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5185,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 4.4,
+            "rotation": -3,
+            "x": 0.4914,
+            "y": 0.5191,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 4.72,
+            "rotation": 7,
+            "x": 0.5201,
+            "y": 0.5214,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5185,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 5.6,
+            "rotation": 3,
+            "x": 0.5086,
+            "y": 0.5191,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 6.08,
+            "rotation": -7,
+            "x": 0.4799,
+            "y": 0.5214,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 6.5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5185,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 6.9,
+            "rotation": -3,
+            "x": 0.4914,
+            "y": 0.5191,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 7.22,
+            "rotation": 7,
+            "x": 0.5201,
+            "y": 0.5214,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 7.5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5185,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 8.1,
+            "rotation": 3,
+            "x": 0.5086,
+            "y": 0.5191,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 8.58,
+            "rotation": -7,
+            "x": 0.4799,
+            "y": 0.5214,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 9,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5185,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 9.6,
+            "rotation": -3,
+            "x": 0.4914,
+            "y": 0.5191,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 10.08,
+            "rotation": 7,
+            "x": 0.5201,
+            "y": 0.5214,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 10.5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5185,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 10.9,
+            "rotation": 3,
+            "x": 0.5086,
+            "y": 0.5191,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 11.22,
+            "rotation": -7,
+            "x": 0.4799,
+            "y": 0.5214,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 11.5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5185,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 11.9,
+            "rotation": -3,
+            "x": 0.4914,
+            "y": 0.5191,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 12.22,
+            "rotation": 7,
+            "x": 0.5201,
+            "y": 0.5214,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 12.5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5185,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 13.5,
+            "rotation": 3,
+            "x": 0.5086,
+            "y": 0.5191,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 14.3,
+            "rotation": -7,
+            "x": 0.4799,
+            "y": 0.5214,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 14.97,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5185,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_char",
+          "index": 2
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648
+          },
+          {
+            "atSec": 0.47,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 1
+        },
+        "keyframes": [
+          {
+            "atSec": 0.5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648
+          },
+          {
+            "atSec": 1.07,
+            "rotation": -3,
+            "x": 0.4906,
+            "y": 0.5655,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 1
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 2
+        },
+        "keyframes": [
+          {
+            "atSec": 1.1,
+            "rotation": -3,
+            "x": 0.4906,
+            "y": 0.5655
+          },
+          {
+            "atSec": 1.58,
+            "rotation": 7,
+            "x": 0.5219,
+            "y": 0.5685,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 2,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 2
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_hats",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0.5,
+            "opacity": 0,
+            "rotation": -13,
+            "scale": 0.55,
+            "x": 0.501,
+            "y": 0.2962
+          },
+          {
+            "atSec": 0.75,
+            "opacity": 1,
+            "rotation": -3,
+            "scale": 1,
+            "x": 0.501,
+            "y": 0.2545,
+            "easing": "back-out"
+          },
+          {
+            "atSec": 1.1,
+            "opacity": 1,
+            "rotation": -6,
+            "scale": 1,
+            "x": 0.4854,
+            "y": 0.2552,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 1.58,
+            "opacity": 1,
+            "rotation": 4,
+            "scale": 1,
+            "x": 0.5374,
+            "y": 0.2592,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 2,
+            "opacity": 1,
+            "rotation": -3,
+            "scale": 1,
+            "x": 0.501,
+            "y": 0.2545,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_hats",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 3
+        },
+        "keyframes": [
+          {
+            "atSec": 2,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648
+          },
+          {
+            "atSec": 2.77,
+            "rotation": 3,
+            "x": 0.5094,
+            "y": 0.5655,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 3
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 4
+        },
+        "keyframes": [
+          {
+            "atSec": 2.8,
+            "rotation": 3,
+            "x": 0.5094,
+            "y": 0.5655
+          },
+          {
+            "atSec": 3.44,
+            "rotation": -7,
+            "x": 0.4781,
+            "y": 0.5685,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 4,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 4
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s08",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_hats",
+          "index": 1
+        },
+        "keyframes": [
+          {
+            "atSec": 2,
+            "opacity": 0,
+            "rotation": -13,
+            "scale": 0.55,
+            "x": 0.501,
+            "y": 0.3029
+          },
+          {
+            "atSec": 2.25,
+            "opacity": 1,
+            "rotation": -3,
+            "scale": 1,
+            "x": 0.501,
+            "y": 0.2612,
+            "easing": "back-out"
+          },
+          {
+            "atSec": 2.8,
+            "opacity": 1,
+            "rotation": 0,
+            "scale": 1,
+            "x": 0.5165,
+            "y": 0.2621,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 3.44,
+            "opacity": 1,
+            "rotation": -10,
+            "scale": 1,
+            "x": 0.4651,
+            "y": 0.2654,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 4,
+            "opacity": 1,
+            "rotation": -3,
+            "scale": 1,
+            "x": 0.501,
+            "y": 0.2612,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_hats",
+          "index": 1
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s09",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_hats",
+          "index": 2
+        },
+        "keyframes": [
+          {
+            "atSec": 2,
+            "opacity": 0,
+            "rotation": -10,
+            "scale": 0.55,
+            "x": 0.5,
+            "y": 0.7358
+          },
+          {
+            "atSec": 2.25,
+            "opacity": 1,
+            "rotation": 0,
+            "scale": 1,
+            "x": 0.5,
+            "y": 0.6941,
+            "easing": "back-out"
+          },
+          {
+            "atSec": 2.8,
+            "opacity": 1,
+            "rotation": 3,
+            "scale": 1,
+            "x": 0.5048,
+            "y": 0.6945,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 3.44,
+            "opacity": 1,
+            "rotation": -7,
+            "scale": 1,
+            "x": 0.4888,
+            "y": 0.6964,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 4,
+            "opacity": 1,
+            "rotation": 0,
+            "scale": 1,
+            "x": 0.5,
+            "y": 0.6941,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_hats",
+          "index": 2
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s10",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 5
+        },
+        "keyframes": [
+          {
+            "atSec": 4,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648
+          },
+          {
+            "atSec": 4.37,
+            "rotation": -3,
+            "x": 0.4906,
+            "y": 0.5655,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 5
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s11",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 6
+        },
+        "keyframes": [
+          {
+            "atSec": 4.4,
+            "rotation": -3,
+            "x": 0.4906,
+            "y": 0.5655
+          },
+          {
+            "atSec": 4.72,
+            "rotation": 7,
+            "x": 0.5219,
+            "y": 0.5685,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 6
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s12",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_hats",
+          "index": 3
+        },
+        "keyframes": [
+          {
+            "atSec": 4,
+            "opacity": 0,
+            "rotation": 0,
+            "scale": 0.55,
+            "x": 0.5208,
+            "y": 0.3102
+          },
+          {
+            "atSec": 4.25,
+            "opacity": 1,
+            "rotation": 10,
+            "scale": 1,
+            "x": 0.5208,
+            "y": 0.2685,
+            "easing": "back-out"
+          },
+          {
+            "atSec": 4.4,
+            "opacity": 1,
+            "rotation": 7,
+            "scale": 1,
+            "x": 0.5056,
+            "y": 0.2674,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 4.72,
+            "opacity": 1,
+            "rotation": 17,
+            "scale": 1,
+            "x": 0.5561,
+            "y": 0.2774,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 5,
+            "opacity": 1,
+            "rotation": 10,
+            "scale": 1,
+            "x": 0.5208,
+            "y": 0.2685,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_hats",
+          "index": 3
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s13",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 7
+        },
+        "keyframes": [
+          {
+            "atSec": 5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648
+          },
+          {
+            "atSec": 5.57,
+            "rotation": 3,
+            "x": 0.5094,
+            "y": 0.5655,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 7
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s14",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 8
+        },
+        "keyframes": [
+          {
+            "atSec": 5.6,
+            "rotation": 3,
+            "x": 0.5094,
+            "y": 0.5655
+          },
+          {
+            "atSec": 6.08,
+            "rotation": -7,
+            "x": 0.4781,
+            "y": 0.5685,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 6.5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 8
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s15",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_hats",
+          "index": 4
+        },
+        "keyframes": [
+          {
+            "atSec": 5,
+            "opacity": 0,
+            "rotation": -10,
+            "scale": 0.55,
+            "x": 0.5,
+            "y": 0.3223
+          },
+          {
+            "atSec": 5.25,
+            "opacity": 1,
+            "rotation": 0,
+            "scale": 1,
+            "x": 0.5,
+            "y": 0.2806,
+            "easing": "back-out"
+          },
+          {
+            "atSec": 5.6,
+            "opacity": 1,
+            "rotation": 3,
+            "scale": 1,
+            "x": 0.5149,
+            "y": 0.2814,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 6.08,
+            "opacity": 1,
+            "rotation": -7,
+            "scale": 1,
+            "x": 0.4654,
+            "y": 0.2849,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 6.5,
+            "opacity": 1,
+            "rotation": 0,
+            "scale": 1,
+            "x": 0.5,
+            "y": 0.2806,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_hats",
+          "index": 4
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s16",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 9
+        },
+        "keyframes": [
+          {
+            "atSec": 6.5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648
+          },
+          {
+            "atSec": 6.87,
+            "rotation": -3,
+            "x": 0.4906,
+            "y": 0.5655,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 9
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s17",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 10
+        },
+        "keyframes": [
+          {
+            "atSec": 6.9,
+            "rotation": -3,
+            "x": 0.4906,
+            "y": 0.5655
+          },
+          {
+            "atSec": 7.22,
+            "rotation": 7,
+            "x": 0.5219,
+            "y": 0.5685,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 7.5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 10
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s18",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_hats",
+          "index": 5
+        },
+        "keyframes": [
+          {
+            "atSec": 6.5,
+            "opacity": 0,
+            "rotation": -10,
+            "scale": 0.55,
+            "x": 0.5,
+            "y": 0.3436
+          },
+          {
+            "atSec": 6.75,
+            "opacity": 1,
+            "rotation": 0,
+            "scale": 1,
+            "x": 0.5,
+            "y": 0.3019,
+            "easing": "back-out"
+          },
+          {
+            "atSec": 6.9,
+            "opacity": 1,
+            "rotation": -3,
+            "scale": 1,
+            "x": 0.4858,
+            "y": 0.3027,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 7.22,
+            "opacity": 1,
+            "rotation": 7,
+            "scale": 1,
+            "x": 0.5332,
+            "y": 0.3061,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 7.5,
+            "opacity": 1,
+            "rotation": 0,
+            "scale": 1,
+            "x": 0.5,
+            "y": 0.3019,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_hats",
+          "index": 5
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s19",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 11
+        },
+        "keyframes": [
+          {
+            "atSec": 7.5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648
+          },
+          {
+            "atSec": 8.07,
+            "rotation": 3,
+            "x": 0.5094,
+            "y": 0.5655,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 11
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s20",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 12
+        },
+        "keyframes": [
+          {
+            "atSec": 8.1,
+            "rotation": 3,
+            "x": 0.5094,
+            "y": 0.5655
+          },
+          {
+            "atSec": 8.58,
+            "rotation": -7,
+            "x": 0.4781,
+            "y": 0.5685,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 9,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 12
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s21",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_hats",
+          "index": 6
+        },
+        "keyframes": [
+          {
+            "atSec": 7.5,
+            "opacity": 0,
+            "rotation": -10,
+            "scale": 0.55,
+            "x": 0.5,
+            "y": 0.3356
+          },
+          {
+            "atSec": 7.75,
+            "opacity": 1,
+            "rotation": 0,
+            "scale": 1,
+            "x": 0.5,
+            "y": 0.2939,
+            "easing": "back-out"
+          },
+          {
+            "atSec": 8.1,
+            "opacity": 1,
+            "rotation": 3,
+            "scale": 1,
+            "x": 0.5145,
+            "y": 0.2947,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 8.58,
+            "opacity": 1,
+            "rotation": -7,
+            "scale": 1,
+            "x": 0.4663,
+            "y": 0.2981,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 9,
+            "opacity": 1,
+            "rotation": 0,
+            "scale": 1,
+            "x": 0.5,
+            "y": 0.2939,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_hats",
+          "index": 6
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s22",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 13
+        },
+        "keyframes": [
+          {
+            "atSec": 9,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648
+          },
+          {
+            "atSec": 9.57,
+            "rotation": -3,
+            "x": 0.4906,
+            "y": 0.5655,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 13
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s23",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 14
+        },
+        "keyframes": [
+          {
+            "atSec": 9.6,
+            "rotation": -3,
+            "x": 0.4906,
+            "y": 0.5655
+          },
+          {
+            "atSec": 10.08,
+            "rotation": 7,
+            "x": 0.5219,
+            "y": 0.5685,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 10.5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 14
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s24",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_hats",
+          "index": 7
+        },
+        "keyframes": [
+          {
+            "atSec": 9,
+            "opacity": 0,
+            "rotation": -10,
+            "scale": 0.55,
+            "x": 0.5,
+            "y": 0.3302
+          },
+          {
+            "atSec": 9.25,
+            "opacity": 1,
+            "rotation": 0,
+            "scale": 1,
+            "x": 0.5,
+            "y": 0.2885,
+            "easing": "back-out"
+          },
+          {
+            "atSec": 9.6,
+            "opacity": 1,
+            "rotation": -3,
+            "scale": 1,
+            "x": 0.4854,
+            "y": 0.2893,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 10.08,
+            "opacity": 1,
+            "rotation": 7,
+            "scale": 1,
+            "x": 0.5341,
+            "y": 0.2927,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 10.5,
+            "opacity": 1,
+            "rotation": 0,
+            "scale": 1,
+            "x": 0.5,
+            "y": 0.2885,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_hats",
+          "index": 7
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s25",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 15
+        },
+        "keyframes": [
+          {
+            "atSec": 10.5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648
+          },
+          {
+            "atSec": 10.87,
+            "rotation": 3,
+            "x": 0.5094,
+            "y": 0.5655,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 15
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s26",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 16
+        },
+        "keyframes": [
+          {
+            "atSec": 10.9,
+            "rotation": 3,
+            "x": 0.5094,
+            "y": 0.5655
+          },
+          {
+            "atSec": 11.22,
+            "rotation": -7,
+            "x": 0.4781,
+            "y": 0.5685,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 11.5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 16
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s27",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_hats",
+          "index": 8
+        },
+        "keyframes": [
+          {
+            "atSec": 10.5,
+            "opacity": 0,
+            "rotation": 2,
+            "scale": 0.55,
+            "x": 0.5354,
+            "y": 0.3935
+          },
+          {
+            "atSec": 10.75,
+            "opacity": 1,
+            "rotation": 12,
+            "scale": 1,
+            "x": 0.5354,
+            "y": 0.3518,
+            "easing": "back-out"
+          },
+          {
+            "atSec": 10.9,
+            "opacity": 1,
+            "rotation": 15,
+            "scale": 1,
+            "x": 0.5481,
+            "y": 0.3558,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 11.22,
+            "opacity": 1,
+            "rotation": 5,
+            "scale": 1,
+            "x": 0.5054,
+            "y": 0.3479,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 11.5,
+            "opacity": 1,
+            "rotation": 12,
+            "scale": 1,
+            "x": 0.5354,
+            "y": 0.3518,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_hats",
+          "index": 8
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s28",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 17
+        },
+        "keyframes": [
+          {
+            "atSec": 11.5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648
+          },
+          {
+            "atSec": 11.87,
+            "rotation": -3,
+            "x": 0.4906,
+            "y": 0.5655,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 17
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s29",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 18
+        },
+        "keyframes": [
+          {
+            "atSec": 11.9,
+            "rotation": -3,
+            "x": 0.4906,
+            "y": 0.5655
+          },
+          {
+            "atSec": 12.22,
+            "rotation": 7,
+            "x": 0.5219,
+            "y": 0.5685,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 12.5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 18
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s30",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_hats",
+          "index": 9
+        },
+        "keyframes": [
+          {
+            "atSec": 11.5,
+            "opacity": 0,
+            "rotation": -22,
+            "scale": 0.55,
+            "x": 0.4651,
+            "y": 0.3935
+          },
+          {
+            "atSec": 11.75,
+            "opacity": 1,
+            "rotation": -12,
+            "scale": 1,
+            "x": 0.4651,
+            "y": 0.3518,
+            "easing": "back-out"
+          },
+          {
+            "atSec": 11.9,
+            "opacity": 1,
+            "rotation": -15,
+            "scale": 1,
+            "x": 0.4524,
+            "y": 0.3558,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 12.22,
+            "opacity": 1,
+            "rotation": -5,
+            "scale": 1,
+            "x": 0.4951,
+            "y": 0.3481,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 12.5,
+            "opacity": 1,
+            "rotation": -12,
+            "scale": 1,
+            "x": 0.4651,
+            "y": 0.3518,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_hats",
+          "index": 9
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s31",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 19
+        },
+        "keyframes": [
+          {
+            "atSec": 12.5,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648
+          },
+          {
+            "atSec": 13.47,
+            "rotation": 3,
+            "x": 0.5094,
+            "y": 0.5655,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 19
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s32",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_faces",
+          "index": 20
+        },
+        "keyframes": [
+          {
+            "atSec": 13.5,
+            "rotation": 3,
+            "x": 0.5094,
+            "y": 0.5655
+          },
+          {
+            "atSec": 14.3,
+            "rotation": -7,
+            "x": 0.4781,
+            "y": 0.5685,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 14.97,
+            "rotation": 0,
+            "x": 0.5,
+            "y": 0.5648,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_faces",
+          "index": 20
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s33",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rig_hats",
+          "index": 10
+        },
+        "keyframes": [
+          {
+            "atSec": 12.5,
+            "opacity": 0,
+            "rotation": -10,
+            "scale": 0.55,
+            "x": 0.5,
+            "y": 0.3093
+          },
+          {
+            "atSec": 12.75,
+            "opacity": 1,
+            "rotation": 0,
+            "scale": 1,
+            "x": 0.5,
+            "y": 0.2677,
+            "easing": "back-out"
+          },
+          {
+            "atSec": 13.5,
+            "opacity": 1,
+            "rotation": 3,
+            "scale": 1,
+            "x": 0.5153,
+            "y": 0.2685,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 14.3,
+            "opacity": 1,
+            "rotation": -7,
+            "scale": 1,
+            "x": 0.4645,
+            "y": 0.2721,
+            "easing": "cubic"
+          },
+          {
+            "atSec": 14.97,
+            "opacity": 1,
+            "rotation": 0,
+            "scale": 1,
+            "x": 0.5,
+            "y": 0.2677,
+            "easing": "cubic"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rig_hats",
+          "index": 10
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s34",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          7.5
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "styled",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "revision"
+  ],
+  "notes": [
+    "keyframes: a clip with keyframes refuses most of set_clip_appearance (opacity, rotation, border, blur; adjust only with overwriteKeyframes once the user chose the whole clip), the volume and mute of set_clip_audio and set_mask, and with x, y or scale keyframes also set_crop; run those first."
+  ]
+}

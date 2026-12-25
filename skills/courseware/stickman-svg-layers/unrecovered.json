@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "question": "Does the motion feel right (shake size, bounce time) in continuous playback?",
+      "how_to_confirm": "play it through in VN and let the user judge"
+    },
+    {
+      "question": "Can a 9:16 version be made by only re-laying out the coordinates?",
+      "how_to_confirm": "change the canvas to 1080×1920, redraw one scene and preview it"
+    },
+    {
+      "question": "Estimating shot times by character count is off by up to about 1 s; are the measured pauses accurate enough?",
+      "how_to_confirm": "cross-check every sentence start with a second method"
+    },
+    {
+      "question": "Does the Helen Sun voice work?",
+      "how_to_confirm": "retry with that voice, with the narration as one line without newlines"
+    }
+  ]
+}

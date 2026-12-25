@@ -150,7 +150,7 @@ function isFileChoice(v) {
   return branches !== void 0 && branches.length === 2 && branches.every((b) => isFileRef(b) || isFileChoice(b));
 }
 function itemInputProblems(at, fields, list, choice = false) {
-  const note = "(a pack names files only as $input or $asset)";
+  const note = "(a skill names files only as $input or $asset)";
   if (!Array.isArray(list)) return [`${at}: must be a list written out in the recipe ${note}`];
   return list.flatMap((item, n) => {
     if (!isObject(item) || Object.keys(item).some((key) => key.startsWith("$"))) {
@@ -228,7 +228,7 @@ function checkBlocks(pack, recipe) {
         if (!arg) out.push(`${where} ${spec.name}: unknown argument ${k}`);
         else if (arg.fromInput && !isFileRef(v) && !isFileExpr(v)) {
           out.push(
-            `${where} ${spec.name}.${k}: must be an $input or $asset reference (a pack names files only as $input or $asset)`
+            `${where} ${spec.name}.${k}: must be an $input or $asset reference (a skill names files only as $input or $asset)`
           );
         } else if (arg.itemInputs) {
           out.push(...itemInputProblems(`${where} ${spec.name}.${k}`, arg.itemInputs, v));

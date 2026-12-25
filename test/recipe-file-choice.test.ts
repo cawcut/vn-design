@@ -34,8 +34,8 @@ const recipeWith = (path: unknown) => ({
 });
 const messages = (path: unknown) => checkRecipe(pack, recipeWith(path)).map((p) => p.message);
 
-describe("a file that is the user's or the pack's own, by choice", () => {
-  it("accepts the user's logo or a pack asset as the path of a written-out overlay item", () => {
+describe("a file that is the user's or the skill's own, by choice", () => {
+  it("accepts the user's logo or a skill asset as the path of a written-out overlay item", () => {
     expect(messages({ $default: [{ $input: "logo" }, mark] })).toEqual([]);
     expect(messages({ $if: [{ $input: "logo" }, { $input: "logo" }, mark] })).toEqual([]);
   });
@@ -70,7 +70,7 @@ describe("a file by choice, when the stage is built", () => {
     return overlays?.[0]?.path ?? "";
   };
 
-  it("uses the user's file when one is given, and the pack's own when not", () => {
+  it("uses the user's file when one is given, and the skill's own when not", () => {
     expect(built({ logo: "/work/their-logo.png" })).toBe("/work/their-logo.png");
     expect(built({}).replace(/\\/g, "/")).toMatch(/reusable\/images\/mark\.png$/);
   });

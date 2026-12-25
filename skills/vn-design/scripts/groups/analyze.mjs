@@ -3,6 +3,7 @@ import {
 } from "../chunks/pack-data.mjs";
 import "../chunks/pack-load.mjs";
 import "../chunks/palette-map.mjs";
+import "../chunks/skill-root.mjs";
 import {
   parseSrt,
   transcriptStats

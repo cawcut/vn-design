@@ -49,9 +49,9 @@ const spend = (ctx: RefContext, bad: (m: string) => never) => {
 /** The most functions that may call one another. */
 export const MAX_CALLS = 16;
 
-/** Why an $asset reference is refused, the same at run time and in pack check. */
+/** Why an $asset reference is refused, the same at run time and in skill check. */
 export const assetRefError = (name: string) =>
-  `$asset ${name} is not a reusable asset of the pack (listed in assets, under reusable/)`;
+  `$asset ${name} is not a reusable asset of the skill (listed in assets, under reusable/)`;
 /** An index into a list input: a whole number, 0 or more. */
 export const isListIndex = (i: unknown): i is number => typeof i === "number" && Number.isInteger(i) && i >= 0;
 export const LIST_INDEX_ERROR = "$input index must be a whole number, 0 or more";

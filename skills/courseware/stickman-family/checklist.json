@@ -1,0 +1,48 @@
+{
+  "items": [
+    {
+      "id": "C1",
+      "text": "The whole film has one style only; the character's head shape, line width and proportions are the same throughout"
+    },
+    {
+      "id": "C2",
+      "text": "Every shot advances the main picture within 2.5 seconds, and every behaviour the narration names is acted out"
+    },
+    {
+      "id": "C3",
+      "text": "The five-part structure is clear: a hook, a broken assumption, a reveal, a truth, an ending with a prompt to interact"
+    },
+    {
+      "id": "C4",
+      "text": "Picture, sound and copy are all present within the first 3 seconds"
+    },
+    {
+      "id": "C5",
+      "text": "Captions are one line by default (B5 excepted), long sentences are split into semantic phrases and no entry wraps (split_captions.py --check passes, confirmed on extracted frames); position matches the chosen style and does not cover the subject; VN's own long captions are hidden and the voice is still there"
+    },
+    {
+      "id": "C6",
+      "text": "SVG shots were split into layers while being drawn: every element that moves or may need to move is its own layer and the still ones are in the base; rotating elements turn about their own centre; only elements move, with no entrance, exit or transition of the whole picture"
+    },
+    {
+      "id": "C7",
+      "text": "Narration is at original speed, with no stretched speech and no surplus pauses"
+    },
+    {
+      "id": "C8",
+      "text": "Loudness is −16 ±1 LUFS and true peak is no higher than −1 dBTP"
+    },
+    {
+      "id": "C9",
+      "text": "Landscape and portrait are each composed natively, with no cropped half bodies or severed limbs"
+    },
+    {
+      "id": "C10",
+      "text": "The end closes actively (interaction prompt or end card), not with a fade-out"
+    },
+    {
+      "id": "C11",
+      "text": "No watermark, and no account name or series name of a reference creator"
+    }
+  ]
+}

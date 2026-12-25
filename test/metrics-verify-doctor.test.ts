@@ -104,12 +104,62 @@ describe("runDoctor", () => {
     );
     expect(r.checks.map((c) => [c.id, c.status])).toEqual([
       ["node", "ok"],
-      ["packs_root", "warn"],
       ["skills", "warn"],
       ["vnd", "info"],
       ["vn", "info"],
     ]);
     expect(r.ok).toBe(true);
+  });
+
+  const skillIn = async (
+    home: string,
+    agent: ".claude" | ".agents",
+    name: string,
+    text = "This skill needs `vn-design`.",
+  ) => {
+    const dir = path.join(home, agent, "skills", name);
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, "SKILL.md"), text);
+  };
+  const doctor = async (home: string) =>
+    (
+      await runDoctor(
+        { path: "produce", nodeVersion: "22.3.0" },
+        memoryIo({ home, platform: "win32", env: { PATH: "" } }),
+      )
+    ).checks;
+
+  it("says how to install the skills when there is none", async () => {
+    const checks = await doctor(await tmp());
+    expect(checks.find((c) => c.id === "skills")).toMatchObject({ status: "warn" });
+    expect(checks.find((c) => c.id === "skills")?.detail).toContain("vn-design install");
+  });
+
+  it.each([
+    [".agents", "vn-design"],
+    [".claude", "vn-talk-lime"],
+  ] as const)("finds a skill installed under %s", async (agent, name) => {
+    const home = await tmp();
+    await skillIn(home, agent, name);
+    expect((await doctor(home)).find((c) => c.id === "skills")).toMatchObject({ status: "ok" });
+  });
+
+  it("does not count a vn- skill that does not need vn-design", async () => {
+    const home = await tmp();
+    await skillIn(home, ".claude", "vn-skill-for-windows", "Process local video files.");
+    expect((await doctor(home)).find((c) => c.id === "skills")).toMatchObject({ status: "warn" });
+  });
+
+  it("asks to replace an older vn-design skill, and says nothing about the entry skill", async () => {
+    const home = await tmp();
+    await skillIn(home, ".claude", "vn-design");
+    expect((await doctor(home)).find((c) => c.id === "old_skill")).toBeUndefined();
+    // the older skill carried its instructions in itself; the entry skill is one file
+    await mkdir(path.join(home, ".claude", "skills", "vn-design", "references"), { recursive: true });
+    const old = (await doctor(home)).find((c) => c.id === "old_skill");
+    expect(old).toMatchObject({ status: "warn" });
+    expect(old?.detail).toContain("vn-design install");
+    expect(old?.detail).toContain(path.join(home, ".claude", "skills", "vn-design"));
   });
 
   it("vnd on PATH: ours is ok, another program is a warning, none is only information", async () => {
@@ -159,7 +209,6 @@ describe("runDoctor", () => {
 
   it("old Node fails, make path warns about ffmpeg", async () => {
     const home = await tmp();
-    await mkdir(path.join(home, "Videos", "StylePacks"), { recursive: true });
     await mkdir(path.join(home, ".claude", "skills", "vn-design"), { recursive: true });
     await writeFile(path.join(home, ".claude", "skills", "vn-design", "SKILL.md"), "x");
     const r = await runDoctor(
@@ -169,7 +218,6 @@ describe("runDoctor", () => {
     expect(r.ok).toBe(false);
     expect(Object.fromEntries(r.checks.map((c) => [c.id, c.status]))).toEqual({
       node: "fail",
-      packs_root: "ok",
       skills: "ok",
       vnd: "info",
       ffmpeg: "warn",
@@ -184,7 +232,7 @@ describe("runDoctor", () => {
 describe("verifyExport when VN chooses the canvas and the resolution", () => {
   const spec = { durationSec: 12, width: 1080, height: 1920, fps: 30, hasAudio: true };
 
-  it("does not check what the pack leaves to VN", () => {
+  it("does not check what the skill leaves to VN", () => {
     for (const expect_ of [
       { durationSec: 12, checklistIds: [] },
       { durationSec: 12, aspect: "original", checklistIds: [] },
@@ -196,7 +244,7 @@ describe("verifyExport when VN chooses the canvas and the resolution", () => {
     }
   });
 
-  it("still checks what the pack states", () => {
+  it("still checks what the skill states", () => {
     const r = verifyExport({ spec, expect: { durationSec: 12, resolution: 720, checklistIds: [] } });
     expect(r.checks.filter((c) => !c.ok).map((c) => c.id)).toEqual(["resolution"]);
   });

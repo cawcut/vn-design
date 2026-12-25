@@ -14,8 +14,8 @@ async function files() {
   return { audio };
 }
 
-describe("the explainer test pack", () => {
-  it("is a valid pack", async () => {
+describe("the explainer test skill", () => {
+  it("is a valid skill", async () => {
     const r = await checkPack(await makeExplainPack(), { public: false });
     expect(r.problems).toEqual([]);
   });

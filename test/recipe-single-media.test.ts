@@ -34,11 +34,11 @@ describe("media_clips with a single file input", () => {
     );
   });
 
-  it("a literal path is still refused by pack check", () => {
+  it("a literal path is still refused by skill check", () => {
     expect(
       checkRecipe(pack, recipe([{ block: "media_clips", as: "s", paths: "C:/x.png" }])).map((p) => p.message),
     ).toEqual([
-      "build.stages.setup[0] media_clips.paths: must be an $input or $asset reference (a pack names files only as $input or $asset)",
+      "build.stages.setup[0] media_clips.paths: must be an $input or $asset reference (a skill names files only as $input or $asset)",
     ]);
   });
 });

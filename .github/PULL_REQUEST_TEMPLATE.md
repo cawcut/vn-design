@@ -10,12 +10,12 @@ Fixes #
 
 <!-- Run the checks in CONTRIBUTING.md > Local setup. Paste any failure you could not fix. -->
 
-- [ ] Checks pass (`npm run bundle` too, if `src/` changed)
+- [ ] Checks pass
 - VN version and coding agent, if the change touches VN:
 
-## Packs, skill text and media
+## Skills, skill text and media
 
-<!-- Pack or skill change: a few preview frames, or a short clip of a project built from it.
+<!-- Skill or skill change: a few preview frames, or a short clip of a project built from it.
      Media, fonts, code or a skill from someone else: its source and licence.
      Bug fix: the test that failed before the change (path). -->
 

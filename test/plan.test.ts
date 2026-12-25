@@ -140,7 +140,7 @@ describe("planProduction", () => {
     expect(plan.uploadSteps).toEqual(["setup: detect_beats uploads the user's music (only if VN has no beats for it)"]);
   });
 
-  it("own music is listed as an upload even when the pack has a library track: the user's song wins", async () => {
+  it("own music is listed as an upload even when the skill has a library track: the user's song wins", async () => {
     const { pack, image } = await withImage({ presets: presets({ music: "music_1" }) });
     const song = path.join(path.dirname(image), "song.mp3");
     await writeFile(song, "mp3");

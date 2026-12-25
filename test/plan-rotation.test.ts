@@ -28,7 +28,7 @@ const wholePhoto = {
 };
 
 describe("plan: rotation advice", () => {
-  it("is left out when the pack never crops the photo", async () => {
+  it("is left out when the skill never crops the photo", async () => {
     const dir = await makePack({
       manifest: {
         inputs: [{ id: "photo", role: "photo", type: "image", count: 1, constraints: { minPixels: 720 } }],

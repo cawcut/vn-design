@@ -4,6 +4,7 @@ import {
   registryPath,
   resolvePalette
 } from "../chunks/palette-map.mjs";
+import "../chunks/skill-root.mjs";
 import {
   folderArg
 } from "../chunks/cli-files.mjs";
@@ -40,7 +41,7 @@ var paletteList = async (args) => {
   return { exit: 0, result: { palettes: all }, text };
 };
 var paletteShow = async (args, io) => {
-  const { values, positionals } = parseCommandArgs(args, { pack: { type: "string" } }, 1);
+  const { values, positionals } = parseCommandArgs(args, { skill: { type: "string" } }, 1);
   const spec = positionals[0];
   if (spec === void 0) throw new UsageError("give a palette: a preset id, its number, or custom:<bg>:<accent>");
   const palette = resolvePalette(spec);
@@ -49,12 +50,12 @@ var paletteShow = async (args, io) => {
     ...Object.entries(palette.slots).map(([k, v]) => `  ${k.padEnd(16)}${v}`),
     ...palette.warnings.map((w) => `warning: ${w}`)
   ];
-  if (typeof values.pack !== "string") return { exit: 0, result: palette, text: lines.join("\n") };
-  const dir = await folderArg(io, values.pack);
+  if (typeof values.skill !== "string") return { exit: 0, result: palette, text: lines.join("\n") };
+  const dir = await folderArg(io, values.skill);
   const tokens = await readJson(`${dir}/tokens/tokens.json`);
   const r = await paletteFor(dir, spec, isObject(tokens) ? tokens : {});
-  lines.push("", `for pack ${dir}:`);
-  if (r.use.engineArg !== void 0) lines.push(`  give the pack's own script: ${r.use.engineArg}`);
+  lines.push("", `for skill ${dir}:`);
+  if (r.use.engineArg !== void 0) lines.push(`  give the skill's own script: ${r.use.engineArg}`);
   for (const [role, leaf] of Object.entries(isObject(r.theme.colors) ? r.theme.colors : {})) {
     lines.push(`  ${role.padEnd(24)}${isObject(leaf) ? String(leaf.value) : ""}`);
   }
@@ -69,7 +70,7 @@ var paletteTable = async (args) => {
     "|---|---|---|---|---|",
     ...rows.map((p) => `| ${p.no} | ${p.name} | ${p.bg} | ${p.accent} | ${p.mode === "dark" ? "dark" : "light"} |`),
     "",
-    `Answer with a number (e.g. 12), an id (plum-lavender), custom:<bg>:<accent> (custom:101211:D1FA65), or "keep" for the pack's own colours.`
+    `Answer with a number (e.g. 12), an id (plum-lavender), custom:<bg>:<accent> (custom:101211:D1FA65), or "keep" for the skill's own colours.`
   ].join("\n");
   return { exit: 0, result: { palettes: rows }, text };
 };

@@ -8,12 +8,13 @@ import {
 } from "../chunks/flows.mjs";
 import "../chunks/sequence-facts.mjs";
 import "../chunks/recipe-output.mjs";
-import "../chunks/svg-files.mjs";
 import "../chunks/sequence-invariants.mjs";
+import "../chunks/svg-files.mjs";
 import "../chunks/svg-audit.mjs";
 import "../chunks/util-spans.mjs";
 import "../chunks/pack-load.mjs";
 import "../chunks/palette-map.mjs";
+import "../chunks/skill-root.mjs";
 import "../chunks/svg-root.mjs";
 import "../chunks/text-faces.mjs";
 import "../chunks/flows-geometry.mjs";

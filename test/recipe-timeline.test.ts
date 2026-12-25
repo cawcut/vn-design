@@ -177,7 +177,7 @@ describe("text_edit", () => {
   });
 });
 
-describe("pack check", () => {
+describe("skill check", () => {
   it("accepts a recipe that uses them in order", () => {
     const r = {
       name: "demo",

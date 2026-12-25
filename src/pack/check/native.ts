@@ -4,7 +4,7 @@ import { isDir } from "../files.js";
 import type { Problem } from "../types.js";
 
 /**
- * The SVG files a pack ships (reusable/), audited with the rules of svg audit; pack check decides what blocks. The whole
+ * The SVG files a pack ships (reusable/), audited with the rules of svg audit; skill check decides what blocks. The whole
  * folder is audited, not only the files the manifest lists: an unlisted SVG still ships with the pack.
  */
 export async function checkReusableSvgs(packDir: string): Promise<{ problems: Problem[]; warnings: Problem[] }> {

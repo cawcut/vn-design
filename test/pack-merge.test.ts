@@ -63,7 +63,7 @@ describe("mergeAssets", () => {
     await expect(mergeAssets(dir, [{ shows: "x" }])).rejects.toBeInstanceOf(UsageError);
   });
 
-  it("rejects a pack without a usable manifest", async () => {
+  it("rejects a skill without a usable manifest", async () => {
     const dir = await makePack({ files: { "manifest.json": null } });
     await expect(mergeAssets(dir, [{ path: "a.jpg" }])).rejects.toBeInstanceOf(UsageError);
   });

@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "question": "stickmanly.com was not visited; its structure (from the user's screenshots: 147 characters, 2032 poses) and licence are unconfirmed",
+      "how_to_confirm": "open the site and read its terms of use; the structure is recorded in characters/, as reference only"
+    },
+    {
+      "question": "The portrait samples are only acceptance clips of about 10 seconds for B1-B4 and B6-B8, so there is less portrait rhythm data than landscape",
+      "how_to_confirm": "measure more portrait samples"
+    },
+    {
+      "question": "The scene-detection threshold 0.3 counts changes that build up inside the picture as 0 cuts, so the build-up rhythm of B1, B3 and B5 is not quantified",
+      "how_to_confirm": "use a lower threshold or check frame by frame"
+    },
+    {
+      "question": "The A8 sample file is named graphic-novel, but the repository documents call A8 the Studio Ghibli style",
+      "how_to_confirm": "go by the documents; ask the repository author"
+    },
+    {
+      "question": "The VN feasibility entries are mostly untested (see feasibility.json)",
+      "how_to_confirm": "do a cold-start run: new session, different topic, from start to export, and record the steps that get stuck"
+    },
+    {
+      "question": "The TTS voices of the repository samples differ from the VN / CawCut preset voices, and no listening comparison was made",
+      "how_to_confirm": "audition 2-3 preset voices and compare"
+    }
+  ]
+}

@@ -1,12 +1,18 @@
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { samplePacks } from "../../src/guard/sample-packs.js";
 
 type Json = Record<string, unknown>;
 
-/** The folder of a sample pack of this repository: packs/<category>/<name>. */
+/** The folder of a sample pack of this repository: skills/<category>/<name>. */
 export function samplePackDir(category: string, name: string): string {
-  return path.resolve(import.meta.dirname, "..", "..", "packs", category, name);
+  return path.resolve(import.meta.dirname, "..", "..", "skills", category, name);
+}
+
+/** The folder of every sample skill of this repository, as guard finds them. */
+export async function sampleSkillDirs(): Promise<string[]> {
+  return (await samplePacks(path.resolve(import.meta.dirname, "..", ".."))).map((pack) => pack.dir);
 }
 
 export function baseManifest(): Json {
@@ -16,7 +22,7 @@ export function baseManifest(): Json {
     spec_version: "2.1",
     kind: ["video-style"],
     created: "2026-11-27",
-    summary: "A minimal valid pack used by tests.",
+    summary: "A minimal valid skill used by tests.",
     docs: { style_card: "style-card.md", prompts: "prompts.md" },
     source: "source/source.json",
     vn: {

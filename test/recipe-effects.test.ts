@@ -168,7 +168,7 @@ describe("credits", () => {
     expect(spendsCredits("add_text", {})).toBe(false);
   });
 
-  it("a recipe with these blocks passes pack check", () => {
+  it("a recipe with these blocks passes skill check", () => {
     const withShots = {
       ...pack,
       inputs: [{ id: "photos", role: "photo", type: "image", count: 3 }],

@@ -66,11 +66,11 @@ describe("colour themes", () => {
     expect(plain.out.join("")).toContain("#FFCC00");
   });
 
-  it("names the themes the pack has when the one asked for is missing", async () => {
+  it("names the themes the skill has when the one asked for is missing", async () => {
     await expect(loadPack(await themedPack(), undefined, "forest")).rejects.toThrow(/no theme forest/);
   });
 
-  it("pack check refuses a theme with an unknown role or a colour that is not #RRGGBB", async () => {
+  it("skill check refuses a theme with an unknown role or a colour that is not #RRGGBB", async () => {
     const bad = JSON.stringify({ colors: { brand: { value: "#000000" }, accent: { value: "blue" } } });
     const r = await checkPack(await themedPack({ "tokens/themes/bad.json": bad }), { public: false });
     expect(r.problems.filter((p) => p.rule === "tokens.theme").map((p) => p.message)).toEqual([

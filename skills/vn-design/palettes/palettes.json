@@ -1,7 +1,7 @@
 {
   "schema": "vn-design.palettes/1",
   "version": 1,
-  "note": "Preset colour palettes for every style pack. Each has a background and an accent; the other colours are derived. `overrides` (optional) hand-picks a derived slot, for example secondary, when the formula looks wrong. `no` is only for display: ids are stable.",
+  "note": "Preset colour palettes for every skill. Each has a background and an accent; the other colours are derived. `overrides` (optional) hand-picks a derived slot, for example secondary, when the formula looks wrong. `no` is only for display: ids are stable.",
   "palettes": [
     {
       "no": "01",

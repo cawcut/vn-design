@@ -28,7 +28,7 @@ async function scriptPack() {
   });
 }
 
-describe("plan for a pack that its own engine builds (no build recipe)", () => {
+describe("plan for a skill that its own engine builds (no build recipe)", () => {
   it("is a plan, not a failure: it says vn-design does not plan the VN calls", async () => {
     const pack = await loadPack(await scriptPack());
     const plan = await planProduction({ pack, inputs: { topic_script: "hello", voice: "sage" } });
@@ -43,13 +43,13 @@ describe("plan for a pack that its own engine builds (no build recipe)", () => {
     expect(text).not.toContain("incomplete");
   });
 
-  it("lists what the pack declares for credits and uploads, as declared and not planned", async () => {
+  it("lists what the skill declares for credits and uploads, as declared and not planned", async () => {
     const pack = await loadPack(await scriptPack());
     const plan = await planProduction({ pack, inputs: { topic_script: "hello", voice: "sage" } });
     expect(plan.declared.credits).toEqual(["generate_tts: 0.008 credits per character"]);
     expect(plan.declared.uploads).toEqual(["generate_tts sends the narration text to VN's cloud"]);
     expect(plan.quoteSteps).toEqual([]);
-    expect(planText(plan)).toContain("credits declared by the pack");
+    expect(planText(plan)).toContain("credits declared by the skill");
     expect(planText(plan)).toContain("generate_tts: 0.008 credits per character");
   });
 
@@ -63,7 +63,7 @@ describe("plan for a pack that its own engine builds (no build recipe)", () => {
     expect(planText(plan)).toContain("\ninputs not used in this run: voice\n");
   });
 
-  it("a recipe pack does not accept that an input its flow needs is not used", async () => {
+  it("a recipe skill does not accept that an input its flow needs is not used", async () => {
     const dir = await makePack({
       manifest: { build: { name: "x", params: {}, stages: {} } },
     });
@@ -83,7 +83,7 @@ describe("plan for a pack that its own engine builds (no build recipe)", () => {
   });
 });
 
-describe("the brief of a pack that its own engine builds", () => {
+describe("the brief of a skill that its own engine builds", () => {
   it("says there is no recipe and how to say an input is not used", async () => {
     const brief = packBrief(await loadPack(await scriptPack()));
     expect(brief).toContain("## Build");
@@ -118,7 +118,7 @@ describe("review findings for the script-driven plan", () => {
     expect(plan.declared.credits).toEqual(['{"tool":"generate_tts","credits":1.5}']);
   });
 
-  it("a build block of the wrong shape is a problem, not a script-driven pack", async () => {
+  it("a build block of the wrong shape is a problem, not a script-driven skill", async () => {
     const dir = await makePack({ manifest: { build: { name: "x" } } });
     const pack = await loadPack(dir);
     const plan = await planProduction({ pack, inputs: { title: "t" } });
@@ -127,13 +127,13 @@ describe("review findings for the script-driven plan", () => {
     expect(plan.inputProblems.join("\n")).toContain("invalid build block");
   });
 
-  it("says what null did not do: an id that is not an input, and a recipe pack", async () => {
+  it("says what null did not do: an id that is not an input, and a recipe skill", async () => {
     const pack = await loadPack(await scriptPack());
     const bogus = await planProduction({ pack, inputs: { topic_script: "hello" }, unused: ["voice", "bogus"] });
-    expect(bogus.warnings.join("\n")).toContain("bogus: not an input of this pack");
+    expect(bogus.warnings.join("\n")).toContain("bogus: not an input of this skill");
     const recipe = await loadPack(await makePack({ manifest: { build: { name: "x", params: {}, stages: {} } } }));
     const plan = await planProduction({ pack: recipe, inputs: {}, unused: ["title"] });
-    expect(plan.warnings.join("\n")).toContain("title: null is only for a pack that its own engine builds");
+    expect(plan.warnings.join("\n")).toContain("title: null is only for a skill that its own engine builds");
   });
 
   it("shows the media checks of the inputs in the text too", async () => {
@@ -149,7 +149,7 @@ describe("review findings for the script-driven plan", () => {
     expect(planText(plan)).toContain("check before starting:\n- narration: run inspect_media and check minSec 5");
   });
 
-  it("one go-ahead rule for uploads, the same words as for a recipe pack", async () => {
+  it("one go-ahead rule for uploads, the same words as for a recipe skill", async () => {
     const pack = await loadPack(await scriptPack());
     const text = planText(await planProduction({ pack, inputs: { topic_script: "hello" }, unused: ["voice"] }));
     expect(text).toContain("approving this plan approves these; credit steps are still priced one by one");

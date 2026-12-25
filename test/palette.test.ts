@@ -139,7 +139,7 @@ describe("--palette", () => {
     expect(io.out.join("")).toContain("#39243F");
   });
 
-  it("refuses --theme together with --palette, and a pack without a theme map", async () => {
+  it("refuses --theme together with --palette, and a skill without a theme map", async () => {
     const dir = await palettePack();
     const io = memoryIo();
     await writeFile(`${dir}/inputs.json`, JSON.stringify({ title: "T" }));
@@ -150,7 +150,7 @@ describe("--palette", () => {
     await expect(loadPack(bare, undefined, "palette:plum-lavender")).rejects.toThrow(/no tokens\/theme-map.json/);
   });
 
-  it("hands a pack that draws with its own script the colours as an argument and keeps its tokens", async () => {
+  it("hands a skill that draws with its own script the colours as an argument and keeps its tokens", async () => {
     const dir = await palettePack({
       schema: "vn-design.theme-map/1",
       mode: "engine",
@@ -171,7 +171,7 @@ describe("--palette", () => {
   });
 });
 
-describe("pack check and the palette commands", () => {
+describe("skill check and the palette commands", () => {
   it("accepts a good map and names unmapped roles", async () => {
     const ok = await checkPack(await palettePack(), { public: false });
     expect(ok.problems.filter((p) => p.rule === "tokens.palette")).toEqual([]);
@@ -181,7 +181,7 @@ describe("pack check and the palette commands", () => {
     );
   });
 
-  it("warns where the pack's contrast pairs fall short with a preset", async () => {
+  it("warns where the skill's contrast pairs fall short with a preset", async () => {
     const r = await checkPack(await palettePack({ ...map, contrast: [{ fg: "accent", bg: "ground", min: 12 }] }), {
       public: false,
     });

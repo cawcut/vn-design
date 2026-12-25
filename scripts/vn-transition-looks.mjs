@@ -38,7 +38,7 @@ for (const file of positionals) {
     else missed.push(`${t.type} ${t.storedSec} s`);
   }
 }
-// the numbers are kept as 16-bit integers in thousandths, as base64: a text list of them made a fifth of the bundled command line
+// the numbers are kept as 16-bit integers in thousandths, as base64: a text list of them made a fifth of the built command line
 const length = entries[0][1].length;
 const words = new Int16Array(entries.length * length);
 entries.forEach(([, fp], i) => fp.forEach((v, k) => { words[i * length + k] = Math.round(v * 1000); }));
