@@ -1,0 +1,19 @@
+{
+  "match": "Only matching phone screenshots. Check all four corners at full scale.",
+  "frame": {
+    "x": 0.213,
+    "y": 0.125,
+    "width": 0.574,
+    "height": 0.702
+  },
+  "mask": {
+    "shape": "rectangle",
+    "width": 0.991,
+    "height": 0.99,
+    "x": 0.5,
+    "y": 0.5,
+    "cornerRadius": 35,
+    "feather": 0,
+    "rotation": 0
+  }
+}

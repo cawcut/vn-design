@@ -1,7 +1,7 @@
 {
   "format": "vn-design.sequence/1",
   "pack": "diagrams-steps",
-  "packVersion": "0.1.0",
+  "packVersion": "0.1.1",
   "flow": "clip-sampler",
   "stage": "export",
   "steps": [

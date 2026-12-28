@@ -1,0 +1,212 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "Talking head with its own sound",
+      "status": "supported",
+      "vn": {
+        "tool": "add_clips",
+        "args": "one continuous main track"
+      },
+      "alternative": "",
+      "ref": "0-76.83s",
+      "deviation": "",
+      "variant": "personal-lessons"
+    },
+    {
+      "id": "E2",
+      "name": "Evidence shots",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "overlays by time"
+      },
+      "alternative": "",
+      "ref": "0-76.83s",
+      "deviation": "",
+      "variant": "personal-lessons"
+    },
+    {
+      "id": "E3",
+      "name": "Spoken captions",
+      "status": "supported",
+      "vn": {
+        "tool": "import_srt",
+        "args": "short lines, centred"
+      },
+      "alternative": "",
+      "ref": "0-76.83s",
+      "deviation": "",
+      "variant": "personal-lessons"
+    },
+    {
+      "id": "E4",
+      "name": "Stress and motion text",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "timed titles; moving type approximated by static weights"
+      },
+      "alternative": "timed titles; moving type approximated by static weights",
+      "ref": "0-76.83s",
+      "deviation": "The result is stressed by repeating colour cards; digits are not counted up one by one.",
+      "variant": "personal-lessons"
+    },
+    {
+      "id": "E5",
+      "name": "Talking head with its own sound",
+      "status": "supported",
+      "vn": {
+        "tool": "add_clips",
+        "args": "one continuous main track"
+      },
+      "alternative": "",
+      "ref": "0-52.75s",
+      "deviation": "",
+      "variant": "authority-breakdown"
+    },
+    {
+      "id": "E6",
+      "name": "Evidence shots",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "overlays by time"
+      },
+      "alternative": "",
+      "ref": "0-52.75s",
+      "deviation": "",
+      "variant": "authority-breakdown"
+    },
+    {
+      "id": "E7",
+      "name": "Spoken captions",
+      "status": "supported",
+      "vn": {
+        "tool": "import_srt",
+        "args": "short lines, centred"
+      },
+      "alternative": "",
+      "ref": "0-52.75s",
+      "deviation": "",
+      "variant": "authority-breakdown"
+    },
+    {
+      "id": "E8",
+      "name": "Stress and motion text",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "timed titles; moving type approximated by static weights"
+      },
+      "alternative": "timed titles; moving type approximated by static weights",
+      "ref": "0-52.75s",
+      "deviation": "Old items fade by a lighter colour; there is no defocus, flying banknotes or perspective rotation.",
+      "variant": "authority-breakdown"
+    },
+    {
+      "id": "E9",
+      "name": "Talking head with its own sound",
+      "status": "supported",
+      "vn": {
+        "tool": "add_clips",
+        "args": "one continuous main track"
+      },
+      "alternative": "",
+      "ref": "0-50.92s",
+      "deviation": "",
+      "variant": "lead-magnet"
+    },
+    {
+      "id": "E10",
+      "name": "Evidence shots",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "overlays by time"
+      },
+      "alternative": "",
+      "ref": "0-50.92s",
+      "deviation": "",
+      "variant": "lead-magnet"
+    },
+    {
+      "id": "E11",
+      "name": "Spoken captions",
+      "status": "supported",
+      "vn": {
+        "tool": "import_srt",
+        "args": "short lines, centred"
+      },
+      "alternative": "",
+      "ref": "0-50.92s",
+      "deviation": "",
+      "variant": "lead-magnet"
+    },
+    {
+      "id": "E12",
+      "name": "Stress and motion text",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "timed titles; moving type approximated by static weights"
+      },
+      "alternative": "timed titles; moving type approximated by static weights",
+      "ref": "0-50.92s",
+      "deviation": "Light leaks and hand gestures come from the footage; no handwriting font is matched.",
+      "variant": "lead-magnet"
+    },
+    {
+      "id": "E13",
+      "name": "Talking head with its own sound",
+      "status": "supported",
+      "vn": {
+        "tool": "add_clips",
+        "args": "one continuous main track"
+      },
+      "alternative": "",
+      "ref": "0-43.0s",
+      "deviation": "",
+      "variant": "magic-demo"
+    },
+    {
+      "id": "E14",
+      "name": "Evidence shots",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "overlays by time"
+      },
+      "alternative": "",
+      "ref": "0-43.0s",
+      "deviation": "",
+      "variant": "magic-demo"
+    },
+    {
+      "id": "E15",
+      "name": "Spoken captions",
+      "status": "supported",
+      "vn": {
+        "tool": "import_srt",
+        "args": "short lines, centred"
+      },
+      "alternative": "",
+      "ref": "0-43.0s",
+      "deviation": "",
+      "variant": "magic-demo"
+    },
+    {
+      "id": "E16",
+      "name": "Stress and motion text",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "timed titles; moving type approximated by static weights"
+      },
+      "alternative": "timed titles; moving type approximated by static weights",
+      "ref": "0-43.0s",
+      "deviation": "The skill only arranges phone recordings and real results that you supply; it calls no generation model. Mocks, synthetic demo narration and storyboard cards are references, not measured results. Check the AI Edit entry, the Magic Edit name and batch operations before publishing.",
+      "variant": "magic-demo"
+    }
+  ]
+}

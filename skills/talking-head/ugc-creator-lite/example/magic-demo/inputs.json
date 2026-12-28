@@ -1,0 +1,42 @@
+{
+  "host": "host.mp4",
+  "speech": "speech.srt",
+  "demo_proof": [
+    "proof-01.mp4",
+    "proof-02.mp4",
+    "proof-03.mp4",
+    "proof-04.mp4",
+    "proof-05.mp4",
+    "proof-06.mp4",
+    "proof-07.mp4",
+    "proof-08.mp4",
+    "proof-09.mp4",
+    "proof-10.mp4",
+    "proof-11.mp4",
+    "proof-12.mp4",
+    "proof-13.mp4",
+    "proof-14.mp4",
+    "proof-15.mp4",
+    "proof-16.mp4",
+    "proof-17.mp4",
+    "proof-18.mp4",
+    "proof-19.mp4"
+  ],
+  "demo_labels": [
+    "Title 1",
+    "Title 2",
+    "Title 3",
+    "Title 4",
+    "Title 5",
+    "Title 6",
+    "Title 7",
+    "Title 8",
+    "Title 9",
+    "Title 10",
+    "Title 11",
+    "Title 12",
+    "Title 13",
+    "Title 14",
+    "Title 15"
+  ]
+}

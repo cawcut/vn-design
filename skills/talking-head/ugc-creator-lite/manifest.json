@@ -1,0 +1,191 @@
+{
+  "pack": "ugc-creator-lite",
+  "version": "0.3.1",
+  "spec_version": "2.1",
+  "kind": [
+    "video-style"
+  ],
+  "created": "2026-12-28",
+  "summary": "Four styles of talking-head UGC: personal lessons, authority breakdown, creator lead magnet and AI feature demo, arranged from your own talking video and inserts into an editable 9:16 video in VN.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": {
+      "windows": "0.6.4.282",
+      "macos": "1.7.0 (917)"
+    },
+    "verified_on": null,
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "host",
+      "type": "video",
+      "role": "the edited talking-head video with its own sound; for magic-demo the main track laid to the full narration",
+      "count": 1,
+      "constraints": {
+        "aspect": "9:16"
+      }
+    },
+    {
+      "id": "speech",
+      "type": "subtitles",
+      "role": "captions split by the sentences of the new voice-over",
+      "count": 1,
+      "constraints": {
+        "formats": [
+          "srt"
+        ]
+      }
+    },
+    {
+      "id": "lessons_proof",
+      "type": "video",
+      "role": "silent 9:16 inserts in order: early record, old version, the scene, feedback, the change, the start, a test, the obstacle, the adjustment, today",
+      "count": 10,
+      "constraints": {
+        "aspect": "9:16",
+        "minCount": 10,
+        "maxCount": 10
+      },
+      "variants": [
+        "personal-lessons"
+      ]
+    },
+    {
+      "id": "lessons_labels",
+      "type": "text",
+      "role": "titles, numbers or stress words that replace the slots in order (see the style card)",
+      "count": 7,
+      "constraints": {
+        "minCount": 7,
+        "maxCount": 7,
+        "maxChars": 12
+      },
+      "variants": [
+        "personal-lessons"
+      ]
+    },
+    {
+      "id": "authority_proof",
+      "type": "video",
+      "role": "silent 9:16 inserts in order: the person filming, a case, the need on site, where it is used, the shoot, the delivered result",
+      "count": 6,
+      "constraints": {
+        "aspect": "9:16",
+        "minCount": 6,
+        "maxCount": 6
+      },
+      "variants": [
+        "authority-breakdown"
+      ]
+    },
+    {
+      "id": "authority_labels",
+      "type": "text",
+      "role": "titles, numbers or stress words that replace the slots in order (see the style card)",
+      "count": 14,
+      "constraints": {
+        "minCount": 14,
+        "maxCount": 14,
+        "maxChars": 12
+      },
+      "variants": [
+        "authority-breakdown"
+      ]
+    },
+    {
+      "id": "leadmagnet_proof",
+      "type": "video",
+      "role": "silent 9:16 inserts in order: wide shot by the window, an object, hands, side light, another background, another angle, a comparison object, the finished piece",
+      "count": 8,
+      "constraints": {
+        "aspect": "9:16",
+        "minCount": 8,
+        "maxCount": 8
+      },
+      "variants": [
+        "lead-magnet"
+      ]
+    },
+    {
+      "id": "leadmagnet_labels",
+      "type": "text",
+      "role": "titles, numbers or stress words that replace the slots in order (see the style card)",
+      "count": 13,
+      "constraints": {
+        "minCount": 13,
+        "maxCount": 13,
+        "maxChars": 12
+      },
+      "variants": [
+        "lead-magnet"
+      ]
+    },
+    {
+      "id": "demo_proof",
+      "type": "video",
+      "role": "silent 9:16 inserts pre-cut by the proof numbers of production.json: B-roll from one take with no dialogue and no other talking mouth, interface clips with their mask checked. In order: variant · angle, variant · location, variant · motion, ui · select, ui · add, ui · angle-ui, variant · angle, ui · light-ui, variant · light, ui · motion-ui, variant · motion, ui · location-ui, variant · location, ui · batch, master · wave, variant · angle, variant · light, variant · motion, variant · location",
+      "count": 19,
+      "constraints": {
+        "aspect": "9:16",
+        "minCount": 19,
+        "maxCount": 19
+      },
+      "variants": [
+        "magic-demo"
+      ]
+    },
+    {
+      "id": "demo_labels",
+      "type": "text",
+      "role": "titles, numbers or stress words that replace the slots in order (see the style card)",
+      "count": 15,
+      "constraints": {
+        "minCount": 15,
+        "maxCount": 15,
+        "maxChars": 40
+      },
+      "variants": [
+        "magic-demo"
+      ]
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "for_generation_legend": "true = recommended CawCut generation reference (only when cawcut.enabled); false = analysis and acceptance check only",
+  "assets": [],
+  "variants": [
+    {
+      "id": "personal-lessons",
+      "use": "Open with the gap between the effort and the result, then turn one mistake into three lessons. Takes 10 inserts and 7 titles.",
+      "build": "builds/personal-lessons.json"
+    },
+    {
+      "id": "authority-breakdown",
+      "use": "Open on a common mistake in the field and draw a way of deciding out of concrete cases. Takes 6 inserts and 14 titles.",
+      "build": "builds/authority-breakdown.json"
+    },
+    {
+      "id": "lead-magnet",
+      "use": "Answer the viewer's worry, show a way out and end on one action. Takes 8 inserts and 13 titles.",
+      "build": "builds/lead-magnet.json"
+    },
+    {
+      "id": "magic-demo",
+      "use": "One take leads to several shot changes: raise the question first, then reveal the method with phone steps and a same-source comparison. Takes 19 inserts and 15 titles.",
+      "build": "builds/magic-demo.json"
+    }
+  ]
+}

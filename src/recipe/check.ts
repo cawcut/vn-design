@@ -474,14 +474,43 @@ interface DryRunBase {
   examples: Partial<Record<Stage, Partial<Facts>>>;
 }
 
-function dryRun(pack: LoadedPack, recipe: BuildRecipe, mode: Mode, base: DryRunBase): string[] {
-  const { inputs, filledPacks } = base;
-  let facts = placeholderFacts({
+/** The facts a dry run of a stage starts from, before any stage has made an item. */
+function startFacts(pack: LoadedPack, mode: Mode): Facts {
+  return placeholderFacts({
     slicing: isSlicingPack(pack),
     explainer: isExplainerPack(pack),
     video: isVideoStylePack(pack),
     mode,
   });
+}
+
+/**
+ * A recipe must build with none of the optional inputs: an input it cannot do without is not optional. The run keeps
+ * facts of its own (the words of a stage differ without the inputs), with every preset chosen.
+ */
+function bareRunProblems(pack: LoadedPack, recipe: BuildRecipe, mode: Mode, base: DryRunBase): string[] {
+  const chosen = base.filledPacks[0] ?? pack;
+  let facts = startFacts(pack, mode);
+  for (const stage of STAGES as readonly Stage[]) {
+    if (!recipe.stages[stage]) continue;
+    try {
+      facts = { ...base.examples[stage], ...facts };
+      const { steps } = evaluateStage({ pack: chosen, recipe, inputs: base.defaultInputs, facts, mode }, stage);
+      facts = simulateFacts(steps, facts);
+    } catch (e) {
+      if (!(e instanceof UsageError)) throw e;
+      const why = e.message;
+      return [
+        `build.stages.${stage}: fails without the optional inputs (make the input required, give it variants, or skip it with $default): ${why}`,
+      ];
+    }
+  }
+  return [];
+}
+
+function dryRun(pack: LoadedPack, recipe: BuildRecipe, mode: Mode, base: DryRunBase): string[] {
+  const { inputs, filledPacks } = base;
+  let facts = startFacts(pack, mode);
   // The rules remember what earlier stages did to the items (used-up ids, locks, keyframes).
   const state = newSequenceState();
   const out: string[] = [];
@@ -503,7 +532,7 @@ function dryRun(pack: LoadedPack, recipe: BuildRecipe, mode: Mode, base: DryRunB
           if (/runs past the/.test(n) && !placeholder && !out.includes(m)) out.push(m);
         }
       } catch {
-        // another check's problem
+        // bareRunProblems reports it
       }
       const before = cloneState(state);
       out.push(...sequenceProblems(stage, steps, facts, state));
@@ -563,14 +592,17 @@ function versionProblems(pack: LoadedPack, recipe: BuildRecipe): Problem[] {
   });
 }
 
-/** Problems with a pack's build block: its shape, its blocks and references, then a dry run of every stage. */
-export function checkRecipe(pack: LoadedPack, raw: unknown): Problem[] {
+/**
+ * A pack's build block checked: its shape, its blocks and references, then a dry run of every stage. The warnings name
+ * optional inputs the recipe cannot do without; they are looked for only when there is no problem.
+ */
+export function inspectRecipe(pack: LoadedPack, raw: unknown): { problems: Problem[]; warnings: Problem[] } {
   const shape = checkShape(raw);
-  if (shape.length) return shape.map(problem);
+  if (shape.length) return { problems: shape.map(problem), warnings: [] };
   const recipe = raw as BuildRecipe;
   const statics = [...checkBlocks(pack, recipe), ...svgColourProblems(pack, recipe)];
   const all = (found: string[]) => [...versionProblems(pack, recipe), ...found.map(problem)];
-  if (statics.length) return all(statics);
+  if (statics.length) return { problems: all(statics), warnings: [] };
   // Dry-run in both modes, so a block that only runs in one is checked too; a recipe without modes gives the same
   // problems twice, which the set keeps once.
   const examples = Object.fromEntries(STAGES.map((st) => [st, exampleFacts(pack, st)]));
@@ -580,5 +612,13 @@ export function checkRecipe(pack: LoadedPack, raw: unknown): Problem[] {
     filledPacks: placeholderPacks(pack),
     examples,
   };
-  return all([...new Set(MODES.flatMap((m) => dryRun(pack, recipe, m, base)))]);
+  const problems = all([...new Set(MODES.flatMap((m) => dryRun(pack, recipe, m, base)))]);
+  if (problems.length || !pack.inputs.some((i) => i.optional)) return { problems, warnings: [] };
+  const bare = [...new Set(MODES.flatMap((m) => bareRunProblems(pack, recipe, m, base)))];
+  return { problems, warnings: bare.map((message) => ({ rule: "build.optional", message })) };
+}
+
+/** Problems with a pack's build block. */
+export function checkRecipe(pack: LoadedPack, raw: unknown): Problem[] {
+  return inspectRecipe(pack, raw).problems;
 }

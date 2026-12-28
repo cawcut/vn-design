@@ -35,4 +35,4 @@ Rebuilt from the `vignelli` example of [HyperFrames](https://github.com/heygen-c
 
 ## Status
 
-Version 0.4.0, following the example's source. In a run on Windows (VN 0.7.0.287) with a 28 s lecture clip, every call of the rough and style stages was accepted. `verification.json` records that run (2026-12-02, VN 0.7.0.287) as partial: it was exported at 1080 and verify-export passed, while the checklist and the played motion were not checked; sizes are converted from the example's pixels (see `unrecovered.json`).
+Version 0.4.1, following the example's source. In a run on Windows (VN 0.7.0.287) with a 28 s lecture clip, every call of the rough and style stages was accepted. `verification.json` records that run (2026-12-02, VN 0.7.0.287) as partial: it was exported at 1080 and verify-export passed, while the checklist and the played motion were not checked; sizes are converted from the example's pixels (see `unrecovered.json`).

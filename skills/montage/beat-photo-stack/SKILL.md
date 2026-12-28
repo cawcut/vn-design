@@ -2,7 +2,7 @@
 name: vn-beat-photo-stack
 description: "About 9.5 s landscape short: one moving blurred background, a rotated photo card landing on every beat and stacking up, fixed 2x2 white corner text with brackets around the pile. Use for a video in the beat-photo-stack style."
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

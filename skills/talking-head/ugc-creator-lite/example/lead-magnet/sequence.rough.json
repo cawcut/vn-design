@@ -1,0 +1,179 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "ugc-creator-lite",
+  "packVersion": "0.3.1",
+  "flow": "lead-magnet",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "path": "<skill>/example/lead-magnet/host.mp4",
+            "durationSec": 50.92
+          }
+        ],
+        "scaleMode": "fill"
+      },
+      "saveAs": "rough11",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<skill>/example/lead-magnet/proof-01.mp4",
+            "atSec": 10.68,
+            "durationSec": 0.95,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fill"
+          },
+          {
+            "path": "<skill>/example/lead-magnet/proof-02.mp4",
+            "atSec": 11.63,
+            "durationSec": 0.95,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fill"
+          },
+          {
+            "path": "<skill>/example/lead-magnet/proof-03.mp4",
+            "atSec": 12.58,
+            "durationSec": 0.95,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fill"
+          },
+          {
+            "path": "<skill>/example/lead-magnet/proof-04.mp4",
+            "atSec": 13.53,
+            "durationSec": 0.95,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fill"
+          },
+          {
+            "path": "<skill>/example/lead-magnet/proof-05.mp4",
+            "atSec": 14.48,
+            "durationSec": 0.95,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fill"
+          },
+          {
+            "path": "<skill>/example/lead-magnet/proof-06.mp4",
+            "atSec": 15.43,
+            "durationSec": 0.95,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fill"
+          },
+          {
+            "path": "<skill>/example/lead-magnet/proof-07.mp4",
+            "atSec": 16.38,
+            "durationSec": 0.95,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fill"
+          },
+          {
+            "path": "<skill>/example/lead-magnet/proof-08.mp4",
+            "atSec": 17.33,
+            "durationSec": 0.95,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fill"
+          }
+        ]
+      },
+      "saveAs": "rough12",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1.52,
+          5.42,
+          9.24,
+          14.48,
+          22.98,
+          33.74,
+          43.8,
+          49.36
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "revision"
+  ],
+  "notes": [
+    "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other."
+  ]
+}

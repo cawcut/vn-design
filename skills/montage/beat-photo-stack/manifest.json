@@ -1,6 +1,6 @@
 {
   "pack": "beat-photo-stack",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "spec_version": "2.1",
   "kind": [
     "video-style"
@@ -49,7 +49,7 @@
     }
   ],
   "cawcut": {
-    "enabled": false,
+    "enabled": true,
     "references": []
   },
   "rights_legend": {

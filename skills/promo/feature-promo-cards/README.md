@@ -30,4 +30,4 @@ The recipe is the `build` block of [manifest.json](manifest.json) (or one file i
 
 ## Status
 
-- Version 0.1.0, created 2026-12-22, in analysis.
+- Version 0.1.1, created 2026-12-22, in analysis.

@@ -34,6 +34,6 @@ Tell the agent: "Make a cover with cover-Higgsfield, layout {A to F}, headline {
 
 ## Status
 
-- Version 0.4.0. Spec 2.1, kind `cover`.
+- Version 0.4.1. Spec 2.1, kind `cover`.
 - Not done: a finished cover from a user photo or a CawCut image, a cold-start run, the exported still. `verification.json` records one partial run (four layouts of one photo, preview and a 200 px check, VN only).
 - Open questions are in [unrecovered.json](unrecovered.json).

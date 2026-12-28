@@ -2,7 +2,7 @@
 name: vn-swiss-stat-callouts
 description: "A talking-head video in the Vignelli look: the speaker full screen, with stat callouts that slide in (a white panel with a red bar, a full-screen charcoal takeover with a red column, a side note). Use for a video in the swiss-stat-callouts style."
 metadata:
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

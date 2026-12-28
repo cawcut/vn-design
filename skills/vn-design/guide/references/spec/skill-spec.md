@@ -169,7 +169,10 @@ the step calls (for example `set_transition`).
 
 `inputs` lists what the user must replace to make a new work. Each input has an
 `id`, a `role` and a `type`, and may have `count`, `constraints` and
-`optional: true` (inputs are required unless marked optional). An input whose
+`optional: true` (inputs are required unless marked optional). In a skill with
+variants an input may name the styles that use it, `"variants": ["<id>"]`: the other
+styles do not see it (an input that names none is for all of them). Use it, not
+`optional`, for an input that one style needs. An input whose
 `count` is above 1 (or a text such as `"12 or more"`) takes a list of values.
 Allowed constraint keys: `maxChars`, `minChars`, `minPixels`, `minSec`, `maxSec`
 (positive numbers), `minCount`, `maxCount` (positive integers, for list inputs),
@@ -205,10 +208,13 @@ were found in, so a later run can check that the ids are still valid. An `id` of
 CawCut is an optional, closed-source AI service that needs sign-in and credits.
 A skill works fully without it.
 
-- `cawcut.enabled` is `true` or `false`. When `false`, no asset may have
-  `for_generation: true`, and skills never mention CawCut.
-- When `true`, 1 to 3 assets are marked `for_generation`: clean frames (no
-  captions, cards or stickers) or the user's own media.
+- `cawcut.enabled` is `true` or `false`; `skill init` writes `true` (`--no-cawcut`
+  writes `false`). When `false`, no asset may have `for_generation: true`, and the
+  skill never mentions CawCut.
+- When `true`, an asset may be marked `for_generation` (clean frames with no
+  captions, cards or stickers, or the user's own media). How many, and what CawCut
+  accepts, follow CawCut's own requirements (`cawcut.md`); `skill check` does not
+  count them.
 - `cawcut.references` names published apps or templates by `published_name` and
   `url` only. Account-private ids (workflow ids, `cawcut_asset_id`, signed URLs)
   go in a local `local.json`, which is never committed or published.
@@ -243,7 +249,7 @@ Skills that ship sample inputs keep, in `example/`, the facts and the sequences
 ### 4.7 Variants: several styles in one skill
 
 A skill may offer several styles instead of one: each style is a **variant** with its
-own recipe, and the skill's inputs, tokens, presets and assets are shared. Instead of
+own recipe, and the skill's inputs, tokens, presets and assets are shared; an input may name its styles (section 4.2). Instead of
 a `build` block the manifest has `variants`:
 
 ```json
@@ -478,7 +484,6 @@ marked *public*. Each problem or warning is reported with its rule id and a mess
 | `asset.rights_unset` | `rights` is not `reference-only` or `reusable` |
 | `asset.reference_only_in_reusable` | a `reference-only` asset sits in `reusable/` |
 | `asset.module_unknown` | `module` is not a known kind or `core` |
-| `generation.count` | CawCut is enabled and not 1-3 assets are `for_generation` |
 | `generation.disabled` | CawCut is disabled and some asset is `for_generation` |
 | `kind.invalid` | `kind` is not a non-empty list |
 | `kind.unknown` | `kind` contains an unknown kind |
@@ -491,6 +496,7 @@ marked *public*. Each problem or warning is reported with its rule id and a mess
 | `inputs.not_list` | `inputs` is not a list |
 | `inputs.item` | an input lacks `id`, `role` or `type` |
 | `inputs.type` | warning: an input's `type` is not one the spec knows (it is read as text) |
+| `inputs.variants` | an input's `variants` is not a non-empty list of ids of `manifest.variants` |
 | `inputs.constraints` | a constraint key is unknown or its value is invalid, or a minimum exceeds its maximum |
 | `cawcut.enabled` | `cawcut.enabled` is not a boolean |
 | `cawcut.references` | `cawcut.references` is not a list |
@@ -511,6 +517,7 @@ marked *public*. Each problem or warning is reported with its rule id and a mess
 | `coverage.gaps` | warning: more than half of the reference's units are `missing` in `coverage.json` |
 | `svg.audit` | an SVG in `reusable/` breaks the VN-first rule of `svg audit` (a warning, a problem with `--public`) |
 | `build.invalid` | the recipe has the wrong shape, an unknown block or argument, a reference that points nowhere, or fails a dry run |
+| `build.optional` | warning: the recipe builds with every input but fails without the optional ones |
 | `rules.invalid` | `rules.json` is invalid (at most 30 items, ids like `R1`, text up to 200 characters) |
 | `public.reference_only` | *public*: the skill contains a `reference-only` asset |
 | `public.manifest_private_ids` | *public*: the manifest has `cawcut_workflows` or `cawcut_apps` |

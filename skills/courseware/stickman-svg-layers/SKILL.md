@@ -2,7 +2,7 @@
 name: vn-stickman-svg-layers
 description: "SVG-layered A1 stickman explainer driven by a JSON storyboard: engine/ draws tight-canvas element layers, single-line captions and an ordered VN MCP plan. Use for a video in the stickman-svg-layers style."
 metadata:
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

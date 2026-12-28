@@ -1,6 +1,6 @@
 {
   "pack": "stickman-director-styles",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "spec_version": "2.1",
   "kind": [
     "courseware"
@@ -58,7 +58,7 @@
     }
   ],
   "cawcut": {
-    "enabled": false,
+    "enabled": true,
     "references": []
   },
   "rights_legend": {

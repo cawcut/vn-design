@@ -1,0 +1,371 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "ugc-creator-lite",
+  "packVersion": "0.3.1",
+  "flow": "personal-lessons",
+  "stage": "style",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#F2EFF4",
+            "atSec": 4.84,
+            "durationSec": 0.656,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            }
+          },
+          {
+            "color": "#FEA717",
+            "atSec": 5.496,
+            "durationSec": 0.656,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            }
+          },
+          {
+            "color": "#E52935",
+            "atSec": 6.152,
+            "durationSec": 0.656,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            }
+          },
+          {
+            "color": "#08050A",
+            "atSec": 6.808,
+            "durationSec": 0.656,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            }
+          },
+          {
+            "color": "#3E000C",
+            "atSec": 8.12,
+            "durationSec": 2.268,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            }
+          }
+        ]
+      },
+      "saveAs": "style1",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 1",
+        "atSec": 1.2584,
+        "durationSec": 2.904,
+        "color": "#E52935",
+        "x": 0.5,
+        "y": 0.48,
+        "fontSize": 40
+      },
+      "saveAs": "style2",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 2",
+        "atSec": 4.84,
+        "durationSec": 0.656,
+        "color": "#08050A",
+        "x": 0.5,
+        "y": 0.5,
+        "fontSize": 32
+      },
+      "saveAs": "style3",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 2",
+        "atSec": 5.496,
+        "durationSec": 0.656,
+        "color": "#08050A",
+        "x": 0.5,
+        "y": 0.5,
+        "fontSize": 32
+      },
+      "saveAs": "style4",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 2",
+        "atSec": 6.152,
+        "durationSec": 0.656,
+        "color": "#F2EFF4",
+        "x": 0.5,
+        "y": 0.5,
+        "fontSize": 32
+      },
+      "saveAs": "style5",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 2",
+        "atSec": 6.808,
+        "durationSec": 0.656,
+        "color": "#F2EFF4",
+        "x": 0.5,
+        "y": 0.5,
+        "fontSize": 32
+      },
+      "saveAs": "style6",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 3",
+        "atSec": 8.12,
+        "durationSec": 2.268,
+        "color": "#F2EFF4",
+        "x": 0.5,
+        "y": 0.39,
+        "fontSize": 35
+      },
+      "saveAs": "style7",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s08",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 4",
+        "atSec": 8.876,
+        "durationSec": 1.512,
+        "color": "#F2EFF4",
+        "x": 0.5,
+        "y": 0.5,
+        "fontSize": 30
+      },
+      "saveAs": "style8",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s09",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 5",
+        "atSec": 12.32,
+        "durationSec": 2.9792,
+        "color": "#F2EFF4",
+        "x": 0.5,
+        "y": 0.32,
+        "fontSize": 26
+      },
+      "saveAs": "style9",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s10",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 6",
+        "atSec": 28,
+        "durationSec": 3.3288,
+        "color": "#F2EFF4",
+        "x": 0.5,
+        "y": 0.32,
+        "fontSize": 26
+      },
+      "saveAs": "style10",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s11",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 7",
+        "atSec": 45.52,
+        "durationSec": 3.0476,
+        "color": "#F2EFF4",
+        "x": 0.5,
+        "y": 0.32,
+        "fontSize": 26
+      },
+      "saveAs": "style11",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s12",
+      "tool": "import_srt",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "srtPaths": [
+          "<skill>/example/personal-lessons/speech.srt"
+        ],
+        "color": "#FFFFFF",
+        "x": 0.5,
+        "y": 0.61,
+        "fontSize": 17,
+        "strokeColor": "#111111",
+        "strokeWidth": 1
+      },
+      "saveAs": "style12",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s13",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          2.42,
+          6.48,
+          10.22,
+          20.16,
+          36.76,
+          53.54,
+          66.72,
+          74.36
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "styled",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "revision"
+  ],
+  "notes": [
+    "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other.",
+    "No title font preset: VN's default font is used."
+  ]
+}

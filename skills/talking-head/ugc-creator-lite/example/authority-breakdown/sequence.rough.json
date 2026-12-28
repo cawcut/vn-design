@@ -1,0 +1,155 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "ugc-creator-lite",
+  "packVersion": "0.3.1",
+  "flow": "authority-breakdown",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "path": "<skill>/example/authority-breakdown/host.mp4",
+            "durationSec": 52.76
+          }
+        ],
+        "scaleMode": "fill"
+      },
+      "saveAs": "rough11",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<skill>/example/authority-breakdown/proof-01.mp4",
+            "atSec": 3.72,
+            "durationSec": 1.6,
+            "frame": {
+              "x": 0.1,
+              "y": 0.1,
+              "width": 0.8,
+              "height": 0.8
+            },
+            "fit": "fill"
+          },
+          {
+            "path": "<skill>/example/authority-breakdown/proof-02.mp4",
+            "atSec": 7.02,
+            "durationSec": 1.7,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fill"
+          },
+          {
+            "path": "<skill>/example/authority-breakdown/proof-03.mp4",
+            "atSec": 17.1858,
+            "durationSec": 2.0102,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fill"
+          },
+          {
+            "path": "<skill>/example/authority-breakdown/proof-04.mp4",
+            "atSec": 19.196,
+            "durationSec": 2.0102,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fill"
+          },
+          {
+            "path": "<skill>/example/authority-breakdown/proof-05.mp4",
+            "atSec": 25.97,
+            "durationSec": 2.07,
+            "frame": {
+              "x": 0.1,
+              "y": 0.1,
+              "width": 0.8,
+              "height": 0.8
+            },
+            "fit": "fill"
+          },
+          {
+            "path": "<skill>/example/authority-breakdown/proof-06.mp4",
+            "atSec": 28.04,
+            "durationSec": 2.07,
+            "frame": {
+              "x": 0.1,
+              "y": 0.1,
+              "width": 0.8,
+              "height": 0.8
+            },
+            "fit": "fill"
+          }
+        ]
+      },
+      "saveAs": "rough12",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1.86,
+          6.22,
+          12.21,
+          20.07,
+          28.94,
+          38.2,
+          45.7,
+          50.6
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "revision"
+  ],
+  "notes": [
+    "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other."
+  ]
+}

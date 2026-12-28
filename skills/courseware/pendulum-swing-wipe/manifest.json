@@ -1,6 +1,6 @@
 {
   "pack": "pendulum-swing-wipe",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "spec_version": "2.1",
   "kind": [
     "video-style"
@@ -109,7 +109,7 @@
     }
   ],
   "cawcut": {
-    "enabled": false,
+    "enabled": true,
     "references": []
   },
   "assets": [

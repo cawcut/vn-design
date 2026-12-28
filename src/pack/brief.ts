@@ -51,7 +51,8 @@ export function packBrief(pack: LoadedPack): string {
   out.push("", "## Inputs");
   for (const i of pack.inputs) {
     const c = i.constraints && Object.keys(i.constraints).length ? ` ${JSON.stringify(i.constraints)}` : "";
-    out.push(`- ${i.id} (${i.type}${i.optional ? ", optional" : ""}): ${i.role}${c}`);
+    const only = !pack.variant && Array.isArray(i.variants) ? `[${i.variants.join(", ")}] ` : "";
+    out.push(`- ${i.id} (${i.type}${i.optional ? ", optional" : ""}): ${only}${i.role}${c}`);
   }
 
   out.push("", "## How VN makes it");

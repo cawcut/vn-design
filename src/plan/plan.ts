@@ -1,6 +1,7 @@
 import path from "node:path";
 import { UsageError } from "../cli/errors.js";
 import { buildSequence } from "../flows/index.js";
+import { readExample } from "../flows/snapshot.js";
 import { exists } from "../pack/files.js";
 import {
   type Inputs,
@@ -69,6 +70,8 @@ export interface Plan {
    */
   projects: { min: number; max: number; perClip: boolean; limitHint: string | null };
   inputProblems: string[];
+  /** The inputs not given: what each is for, its limits and an example, so that the user can be asked for them in one go. */
+  notGiven: NotGiven[];
   agentChecks: string[];
   warnings: string[];
   /** The pack has no build recipe: its own engine decides the VN calls, so vn-design plans none of them. */
@@ -79,6 +82,61 @@ export interface Plan {
   unusedInputs: string[];
   /** What this pack will make the agent do in VN; shown to the user before starting. */
   permissions: { tools: string[]; uploads: boolean; credits: boolean; plugins: string[]; complete: boolean };
+}
+
+export interface NotGiven {
+  id: string;
+  role: string;
+  optional: boolean;
+  limits: string;
+  /** The first value of this input in the skill's example inputs, if it has one. */
+  example: string | null;
+}
+
+/** A limit in words: `9:16, 10 files, at most 12 characters`. */
+function limitsOf(input: PackInput): string {
+  const c = constraintsOf(input);
+  const noun = isFileInput(input) ? "files" : "values";
+  const out: string[] = [input.type];
+  if (typeof c.aspect === "string") out.push(c.aspect);
+  if (c.minCount !== undefined || c.maxCount !== undefined) {
+    const range =
+      c.minCount === c.maxCount ? String(c.minCount) : `${c.minCount ?? 1} to ${c.maxCount ?? "any number"}`;
+    out.push(`${range} ${noun}`);
+  } else if (isListInput(input)) {
+    // no count constraint: the input's own count is all the skill says
+    out.push(`${noun}: ${input.count}`);
+  }
+  if (c.minChars !== undefined) out.push(`at least ${c.minChars} characters`);
+  if (c.maxChars !== undefined) out.push(`at most ${c.maxChars} characters`);
+  if (Array.isArray(c.maxCharsEach)) out.push(`at most ${c.maxCharsEach.join("/")} characters, entry by entry`);
+  if (c.minSec !== undefined) out.push(`at least ${c.minSec} s`);
+  if (c.maxSec !== undefined) out.push(`at most ${c.maxSec} s`);
+  if (c.minPixels !== undefined) out.push(`at least ${c.minPixels} px`);
+  if (Array.isArray(c.formats)) out.push(c.formats.join("/"));
+  return out.join(", ");
+}
+
+/** Whether an input has no value: not in inputs.json, empty text or an empty list. */
+const isNotGiven = (v: InputValue | undefined): boolean =>
+  v === undefined || v === "" || (Array.isArray(v) && v.length === 0);
+
+/** The inputs not given, with an example from the skill's example inputs. */
+async function notGivenOf(pack: LoadedPack, inputs: Inputs, unused: string[]): Promise<NotGiven[]> {
+  const missing = pack.inputs.filter((i) => !unused.includes(i.id) && isNotGiven(inputs[i.id]));
+  if (missing.length === 0) return [];
+  const example = await readExample(pack, "inputs.json");
+  return missing.map((i) => {
+    const raw = isObject(example) ? example[i.id] : undefined;
+    const first = Array.isArray(raw) ? raw[0] : raw;
+    return {
+      id: i.id,
+      role: i.role,
+      optional: i.optional === true,
+      limits: limitsOf(i),
+      example: typeof first === "string" ? first.replace(/\s+/g, " ") : null,
+    };
+  });
 }
 
 function constraintsOf(input: PackInput): Json {
@@ -118,7 +176,7 @@ async function checkInput(
   const checks: string[] = [];
   const c = constraintsOf(input);
   const optional = input.optional === true;
-  if (raw === undefined || raw === "" || (Array.isArray(raw) && raw.length === 0)) {
+  if (raw === undefined || isNotGiven(raw)) {
     if (!optional) problems.push(`${input.id}: required`);
     return { problems, checks };
   }
@@ -324,6 +382,7 @@ export async function planProduction(opts: {
     clips: slicing && mode === "single-project" ? clipCount : null,
     projects,
     inputProblems,
+    notGiven: await notGivenOf(pack, inputs, unusedInputs),
     agentChecks,
     warnings,
     permissions: {
@@ -398,8 +457,21 @@ function scriptDrivenText(p: Plan): string {
   if (p.unusedInputs.length) lines.push(`inputs not used in this run: ${p.unusedInputs.join(", ")}`);
   if (p.agentChecks.length) lines.push("check before starting:", ...p.agentChecks.map((c) => `- ${c}`));
   if (p.inputProblems.length) lines.push("input problems:", ...p.inputProblems.map((c) => `- ${c}`));
+  lines.push(...notGivenLines(p.notGiven));
   lines.push(...p.warnings.map((w) => `warning: ${w}`));
   return lines.join("\n");
+}
+
+/** What to ask the user for: what is needed, then what they may add. */
+function notGivenLines(list: NotGiven[]): string[] {
+  const line = (n: NotGiven) =>
+    `- ${n.id} (${n.limits}): ${n.role}${n.example === null ? "" : ` (example: ${n.example})`}`;
+  const needed = list.filter((n) => !n.optional);
+  const optional = list.filter((n) => n.optional);
+  return [
+    ...(needed.length ? ["need from the user:", ...needed.map(line)] : []),
+    ...(optional.length ? ["not given (optional):", ...optional.map(line)] : []),
+  ];
 }
 
 /** Text rendering of a plan for people. */
@@ -428,6 +500,7 @@ export function planText(p: Plan): string {
   ];
   if (p.agentChecks.length) lines.push("check before starting:", ...p.agentChecks.map((c) => `- ${c}`));
   if (p.inputProblems.length) lines.push("input problems:", ...p.inputProblems.map((c) => `- ${c}`));
+  lines.push(...notGivenLines(p.notGiven));
   lines.push(...p.warnings.map((w) => `warning: ${w}`));
   return lines.join("\n");
 }

@@ -228,6 +228,7 @@ export {
   validateFacts,
   buildSequence,
   PACK_PLACEHOLDER,
+  readExample,
   exampleSequences,
   snapshotProblems,
   writeSnapshots

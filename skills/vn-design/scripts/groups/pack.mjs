@@ -195,7 +195,11 @@ async function addVariant(packDir, raw) {
   for (const a of b.assets ?? []) assets = replaceBy(assets, a, "path");
   manifest2.assets = assets;
   let inputs = Array.isArray(manifest2.inputs) ? manifest2.inputs.filter(isObject) : [];
-  for (const i of b.inputs ?? []) inputs = replaceBy(inputs, i, "id");
+  for (const i of b.inputs ?? []) {
+    const styles = inputs.find((e) => e.id === i.id)?.variants;
+    const keep = i.variants === void 0 && Array.isArray(styles);
+    inputs = replaceBy(inputs, keep ? { ...i, variants: [.../* @__PURE__ */ new Set([...styles, id])] } : i, "id");
+  }
   manifest2.inputs = inputs;
   writes.push({ file: "manifest.json", text: asJson(manifest2) });
   if (b.tokens) {
@@ -288,7 +292,8 @@ function packBrief(pack) {
   out.push("", "## Inputs");
   for (const i of pack.inputs) {
     const c = i.constraints && Object.keys(i.constraints).length ? ` ${JSON.stringify(i.constraints)}` : "";
-    out.push(`- ${i.id} (${i.type}${i.optional ? ", optional" : ""}): ${i.role}${c}`);
+    const only = !pack.variant && Array.isArray(i.variants) ? `[${i.variants.join(", ")}] ` : "";
+    out.push(`- ${i.id} (${i.type}${i.optional ? ", optional" : ""}): ${only}${i.role}${c}`);
   }
   out.push("", "## How VN makes it");
   for (const e of pack.feasibility) {
@@ -929,7 +934,7 @@ function manifest(name, kinds, cawcut, date) {
       "reference-only": "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public skill",
       reusable: "ours; safe to use in output and to ship"
     },
-    for_generation_legend: "true = recommended CawCut generation reference (1-3 per node, only when cawcut.enabled); false = analysis and acceptance check only",
+    for_generation_legend: "true = recommended CawCut generation reference (only when cawcut.enabled); false = analysis and acceptance check only",
     assets: []
   };
 }
@@ -1041,7 +1046,9 @@ var packInit = async (args, io) => {
     args,
     {
       kind: { type: "string", multiple: true },
+      // --cawcut is the default now; it is still accepted
       cawcut: { type: "boolean", default: false },
+      "no-cawcut": { type: "boolean", default: false },
       source: { type: "string" },
       language: { type: "string", default: "" },
       "no-copy": { type: "boolean", default: false }
@@ -1052,7 +1059,7 @@ var packInit = async (args, io) => {
     {
       name: positionals[0],
       kinds: values.kind ?? [],
-      cawcut: values.cawcut === true,
+      cawcut: values["no-cawcut"] !== true,
       source: values.source,
       language: values.language,
       noCopy: values["no-copy"] === true

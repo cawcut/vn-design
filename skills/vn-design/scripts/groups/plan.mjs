@@ -10,7 +10,8 @@ import {
   readInputsFile
 } from "../chunks/flows.mjs";
 import {
-  buildSequence
+  buildSequence,
+  readExample
 } from "../chunks/sequence-facts.mjs";
 import {
   PLACEHOLDER_PAGES,
@@ -76,6 +77,43 @@ var MEDIA_CHECKS = ["aspect", "minPixels", "minSec", "maxSec"];
 var PRODUCTION_STAGES = ["setup", "rough", "style", "export"];
 var CONDITIONAL_BEAT_STEPS = 2;
 var CAPABILITY_WARNING = "VN capability check skipped: no capability list for this VN version is bundled; run doctor and compare with get_workspace.";
+function limitsOf(input) {
+  const c = constraintsOf(input);
+  const noun = isFileInput(input) ? "files" : "values";
+  const out = [input.type];
+  if (typeof c.aspect === "string") out.push(c.aspect);
+  if (c.minCount !== void 0 || c.maxCount !== void 0) {
+    const range = c.minCount === c.maxCount ? String(c.minCount) : `${c.minCount ?? 1} to ${c.maxCount ?? "any number"}`;
+    out.push(`${range} ${noun}`);
+  } else if (isListInput(input)) {
+    out.push(`${noun}: ${input.count}`);
+  }
+  if (c.minChars !== void 0) out.push(`at least ${c.minChars} characters`);
+  if (c.maxChars !== void 0) out.push(`at most ${c.maxChars} characters`);
+  if (Array.isArray(c.maxCharsEach)) out.push(`at most ${c.maxCharsEach.join("/")} characters, entry by entry`);
+  if (c.minSec !== void 0) out.push(`at least ${c.minSec} s`);
+  if (c.maxSec !== void 0) out.push(`at most ${c.maxSec} s`);
+  if (c.minPixels !== void 0) out.push(`at least ${c.minPixels} px`);
+  if (Array.isArray(c.formats)) out.push(c.formats.join("/"));
+  return out.join(", ");
+}
+var isNotGiven = (v) => v === void 0 || v === "" || Array.isArray(v) && v.length === 0;
+async function notGivenOf(pack, inputs, unused) {
+  const missing = pack.inputs.filter((i) => !unused.includes(i.id) && isNotGiven(inputs[i.id]));
+  if (missing.length === 0) return [];
+  const example = await readExample(pack, "inputs.json");
+  return missing.map((i) => {
+    const raw = isObject(example) ? example[i.id] : void 0;
+    const first = Array.isArray(raw) ? raw[0] : raw;
+    return {
+      id: i.id,
+      role: i.role,
+      optional: i.optional === true,
+      limits: limitsOf(i),
+      example: typeof first === "string" ? first.replace(/\s+/g, " ") : null
+    };
+  });
+}
 function constraintsOf(input) {
   return isObject(input.constraints) ? input.constraints : {};
 }
@@ -99,7 +137,7 @@ async function checkInput(input, raw, crops) {
   const checks = [];
   const c = constraintsOf(input);
   const optional = input.optional === true;
-  if (raw === void 0 || raw === "" || Array.isArray(raw) && raw.length === 0) {
+  if (raw === void 0 || isNotGiven(raw)) {
     if (!optional) problems.push(`${input.id}: required`);
     return { problems, checks };
   }
@@ -270,6 +308,7 @@ async function planProduction(opts) {
     clips: slicing && mode === "single-project" ? clipCount : null,
     projects,
     inputProblems,
+    notGiven: await notGivenOf(pack, inputs, unusedInputs),
     agentChecks,
     warnings,
     permissions: {
@@ -319,8 +358,18 @@ function scriptDrivenText(p) {
   if (p.unusedInputs.length) lines.push(`inputs not used in this run: ${p.unusedInputs.join(", ")}`);
   if (p.agentChecks.length) lines.push("check before starting:", ...p.agentChecks.map((c) => `- ${c}`));
   if (p.inputProblems.length) lines.push("input problems:", ...p.inputProblems.map((c) => `- ${c}`));
+  lines.push(...notGivenLines(p.notGiven));
   lines.push(...p.warnings.map((w) => `warning: ${w}`));
   return lines.join("\n");
+}
+function notGivenLines(list) {
+  const line = (n) => `- ${n.id} (${n.limits}): ${n.role}${n.example === null ? "" : ` (example: ${n.example})`}`;
+  const needed = list.filter((n) => !n.optional);
+  const optional = list.filter((n) => n.optional);
+  return [
+    ...needed.length ? ["need from the user:", ...needed.map(line)] : [],
+    ...optional.length ? ["not given (optional):", ...optional.map(line)] : []
+  ];
 }
 function planText(p) {
   if (p.scriptDriven) return scriptDrivenText(p);
@@ -339,6 +388,7 @@ function planText(p) {
   ];
   if (p.agentChecks.length) lines.push("check before starting:", ...p.agentChecks.map((c) => `- ${c}`));
   if (p.inputProblems.length) lines.push("input problems:", ...p.inputProblems.map((c) => `- ${c}`));
+  lines.push(...notGivenLines(p.notGiven));
   lines.push(...p.warnings.map((w) => `warning: ${w}`));
   return lines.join("\n");
 }
@@ -360,12 +410,11 @@ var plan = async (args, io) => {
     },
     1
   );
-  if (typeof values.inputs !== "string") throw new UsageError("--inputs <file> is required");
   const mode = parseMode(values.mode);
   const clips = numberFlag(values, "clips", { positive: true, integer: true });
   if (clips !== void 0 && mode !== "single-project") throw new UsageError("--clips is for --mode single-project");
   const pack = await packAt(positionals[0], io, { variant: values.variant, theme: themeArg(values) });
-  const { inputs, unused } = await readInputsFile(path2.resolve(io.cwd, values.inputs), pack);
+  const { inputs, unused } = typeof values.inputs === "string" ? await readInputsFile(path2.resolve(io.cwd, values.inputs), pack) : { inputs: {}, unused: [] };
   const facts = typeof values.facts === "string" ? await readFacts(path2.resolve(io.cwd, values.facts)) : void 0;
   const vnText = typeof values["vn-version"] === "string" ? values["vn-version"] : void 0;
   const platform = typeof values.platform === "string" ? values.platform : void 0;

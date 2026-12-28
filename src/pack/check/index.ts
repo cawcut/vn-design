@@ -1,5 +1,5 @@
 import path from "node:path";
-import { checkRecipe } from "../../recipe/check.js";
+import { inspectRecipe } from "../../recipe/check.js";
 import { emptyTopFolders, listFiles } from "../files.js";
 import { loadPack } from "../load.js";
 import { readManifest, specVersion } from "../manifest.js";
@@ -38,8 +38,15 @@ export async function checkPack(packDir: string, opts: { public: boolean }): Pro
   problems.push(...(await checkStructure(packDir, manifest, assets)));
   const data = await checkDataFiles(packDir, manifest);
   problems.push(...data.problems);
-  if (manifest.build !== undefined) problems.push(...checkRecipe(await loadPack(packDir), manifest.build));
-  problems.push(...(await checkVariants(packDir, manifest)));
+  // an optional input a recipe cannot do without is told (a warning), not refused
+  if (manifest.build !== undefined) {
+    const found = inspectRecipe(await loadPack(packDir), manifest.build);
+    problems.push(...found.problems);
+    warnings.push(...found.warnings);
+  }
+  const variants = await checkVariants(packDir, manifest);
+  problems.push(...variants.problems);
+  warnings.push(...variants.warnings);
   warnings.push(...data.warnings, ...checkInputTypes(manifest));
   const svgs = await checkReusableSvgs(packDir);
   warnings.push(...svgs.warnings);

@@ -25,12 +25,15 @@ const plan: Command = async (args, io) => {
     },
     1,
   );
-  if (typeof values.inputs !== "string") throw new UsageError("--inputs <file> is required");
   const mode = parseMode(values.mode);
   const clips = numberFlag(values, "clips", { positive: true, integer: true });
   if (clips !== undefined && mode !== "single-project") throw new UsageError("--clips is for --mode single-project");
   const pack = await packAt(positionals[0] as string, io, { variant: values.variant, theme: themeArg(values) });
-  const { inputs, unused } = await readInputsFile(path.resolve(io.cwd, values.inputs), pack);
+  // without --inputs nothing is given yet: the plan says what to ask the user for
+  const { inputs, unused } =
+    typeof values.inputs === "string"
+      ? await readInputsFile(path.resolve(io.cwd, values.inputs), pack)
+      : { inputs: {}, unused: [] };
   const facts = typeof values.facts === "string" ? await readFacts(path.resolve(io.cwd, values.facts)) : undefined;
   const vnText = typeof values["vn-version"] === "string" ? values["vn-version"] : undefined;
   const platform = typeof values.platform === "string" ? values.platform : undefined;

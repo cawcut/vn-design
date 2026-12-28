@@ -280,3 +280,13 @@ describe("plan command", () => {
     );
   });
 });
+
+describe("what to ask the user for", () => {
+  it("says how many a list input takes, from its count when no constraint does, and the length limits", async () => {
+    const lines = { id: "lines", role: "the lines", type: "text", count: 4, constraints: { maxCharsEach: [8, 9] } };
+    const dir = await makeGridPack({ presets: presets(), inputs: [...gridInputs, lines] });
+    const text = planText(await planProduction({ pack: await loadPack(dir), inputs: {} }));
+    expect(text).toContain("need from the user:");
+    expect(text).toContain("- lines (text, values: 4, at most 8/9 characters, entry by entry): the lines");
+  });
+});

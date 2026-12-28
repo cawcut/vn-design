@@ -2,7 +2,7 @@
 name: vn-pendulum-swing-wipe
 description: "A pendulum swings from above the frame and its string wipes one phrase away and the next one in, every 1.2 seconds, on a still colour card. Use for a video in the pendulum-swing-wipe style."
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

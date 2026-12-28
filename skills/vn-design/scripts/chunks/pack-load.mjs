@@ -65,6 +65,10 @@ function normalizeAssetPath(p) {
 
 // src/pack/load.ts
 import path2 from "node:path";
+function inputsFor(inputs, variant) {
+  if (variant === void 0) return inputs;
+  return inputs.filter((i) => !Array.isArray(i.variants) || i.variants.includes(variant));
+}
 function isListInput(input) {
   return typeof input.count === "string" || typeof input.count === "number" && input.count > 1;
 }
@@ -147,7 +151,7 @@ async function loadPack(dir, variant, theme) {
     version: String(manifest.version ?? "0"),
     summary: typeof manifest.summary === "string" ? manifest.summary : "",
     kinds: kindsOf(manifest),
-    inputs: list(manifest.inputs),
+    inputs: inputsFor(list(manifest.inputs), variant),
     vn: isObject(manifest.vn) ? manifest.vn : {},
     cawcut: isObject(manifest.cawcut) && manifest.cawcut.enabled === true,
     tokens,
@@ -204,9 +208,11 @@ export {
   kindsOf,
   usesCawcut,
   normalizeAssetPath,
+  inputsFor,
   isListInput,
   isMediaInput,
   isFileInput,
+  variantsOf,
   docsOf,
   themedTokens,
   loadPack,
