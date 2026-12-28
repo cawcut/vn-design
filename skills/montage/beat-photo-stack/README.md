@@ -42,7 +42,7 @@ Then build in VN following section 6 of the main document. **Note: `add_overlay`
 
 ## Status (honest version)
 
-- Version 1.1.0.
+- Version 1.1.1.
 - Only 1 sample; only the first 3.3 seconds were analysed frame by frame (30 fps): the card interval is exactly 0.2 s, and the rest is inferred on the same grid.
 - Built and exported in VN with up to 43 different photos, the cards locked to the music's real beat points: 30 measured cards (the first 3.3 s and 6.0-9.3 s) landed at most 0.063 s from plan, and layout and text positions matched the sample.
 - **No listening check by a human**; only one track was tested (136.4 BPM); the first `detect_beats` run, other BPMs, portrait orientation, a static background and the maximum text length are **unverified**.

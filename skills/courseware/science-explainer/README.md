@@ -48,4 +48,4 @@ sentence would take to say. It stands in for a recording so the example has a na
 
 ## Status
 
-Version 0.2.0. One run on Windows with VN 0.7.0.287 is recorded in `verification.json` as partial: the example went through setup, rough, style and export with the placeholder narration, with and without pictures on the pages, and the exported file passed `verify-export`. VN's voice was run once (6.05 credits) and its export also passed `verify-export`; the user has not looked at the acceptance items. macOS is not checked.
+Version 0.2.1. One run on Windows with VN 0.7.0.287 is recorded in `verification.json` as partial: the example went through setup, rough, style and export with the placeholder narration, with and without pictures on the pages, and the exported file passed `verify-export`. VN's voice was run once (6.05 credits) and its export also passed `verify-export`; the user has not looked at the acceptance items. macOS is not checked.

@@ -35,4 +35,4 @@ The layout, sizes and colours were read from the `frame-bold-signal` template of
 
 ## Status
 
-Version 0.1.0, built from the template's source. One run on Windows with VN 0.5.2.230 is recorded in `verification.json` as partial. Known gaps against the template: the card has no glow, the entrances only fade and reveal, and the label and the title start with the card. macOS is not checked.
+Version 0.1.1, built from the template's source. One run on Windows with VN 0.5.2.230 is recorded in `verification.json` as partial. Known gaps against the template: the card has no glow, the entrances only fade and reveal, and the label and the title start with the card. macOS is not checked.

@@ -37,4 +37,4 @@ call sequences `vn-design build` generates for them. The video is only a test pa
 
 ## Status
 
-Version 0.2.0. One run on Windows with VN 0.7.0.287 is recorded in `verification.json` as partial: three clip projects and one single-project build of a 15-minute Chinese lecture went through setup, rough and style, and the preview frames were looked at. The single project was exported once and cut into three files with `trim_media` (each within 0.03 s of its clip); the user has not looked at the acceptance items. macOS is not checked.
+Version 0.2.1. One run on Windows with VN 0.7.0.287 is recorded in `verification.json` as partial: three clip projects and one single-project build of a 15-minute Chinese lecture went through setup, rough and style, and the preview frames were looked at. The single project was exported once and cut into three files with `trim_media` (each within 0.03 s of its clip); the user has not looked at the acceptance items. macOS is not checked.

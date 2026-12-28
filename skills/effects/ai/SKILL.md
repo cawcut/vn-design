@@ -2,7 +2,7 @@
 name: vn-effects-ai
 description: "Seven AI interface scenes made of VN text and shapes, named after the components of the AI category of an open-source Remotion library (claude-chat, chat-gpt, v0, claude-code, opencode, agent-run). Use to add ai effects to a video in VN."
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

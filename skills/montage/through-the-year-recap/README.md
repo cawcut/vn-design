@@ -72,7 +72,7 @@ Windows or macOS, VN (MCP tools connected), bash (Git Bash on Windows) for the s
 
 ## Status (honest version)
 
-- Version 2.2.0.
+- Version 2.2.1.
 - **Colour-block and photo builds (VN 1.8.0 MCP on macOS, 2026-12-11)**: the whole video was also built with VN colour blocks for every picture (60+ `add_clips` colour clips), then again with 29 photos (each used two or three times, with different crops). Both were exported and passed `tools/check_export.sh` (black ending, covered intro edges, no jump at 4.7-5.3 s). What did not go well: the 98 BPM track used was cut every 0.3 s and did not lock to the beat (20 of 74 cuts within 50 ms of an onset), and the exported loudness was -15.2 LUFS with the peak at -0.6 dBFS. On this VN `set_keyframes` refused a y below 0, so the second half of the first zoom needs a third matte pre-zoomed 3x (see the pitfalls in `style-card.md`). No human listening check.
 - Only 1 sample; 3 complete builds (41 landscape stock clips, 316 portrait family videos, 137 child growth photos), and a 4th run on the stock footage that followed the skill as written (export checked, one export). The exports were checked with the scripts above.
 - **No human listening check** of the narration and mix; 9:16 is **unverified**; the zoom limit (about 8.4x) is an inference.

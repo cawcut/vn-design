@@ -2,7 +2,7 @@
 name: vn-through-the-year-recap
 description: "About 36 s landscape year-in-review mini-vlog: year knockout roll-in opening, zoom through the digits, title card with narration, 59 fast cuts on the beat, fade to black. Use for a video in the through-the-year-recap style."
 metadata:
-  version: "2.2.0"
+  version: "2.2.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

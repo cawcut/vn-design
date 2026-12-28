@@ -1,6 +1,6 @@
 {
   "pack": "typed-cursor-cards",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "spec_version": "2.1",
   "kind": [
     "courseware"
@@ -45,7 +45,7 @@
     }
   ],
   "cawcut": {
-    "enabled": false,
+    "enabled": true,
     "references": []
   },
   "rights_legend": {

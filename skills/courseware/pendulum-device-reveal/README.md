@@ -32,4 +32,4 @@ This skill is **script-driven**: the timeline comes from the narration, not from
 
 ## Status
 
-Version 0.4.0. The engine needs Node.js 18 or later and runs the same on macOS and Windows (no shell, no other dependency; paths are built with `node:path`). Three full runs in VN (macOS) are recorded in `verification.json` (result partial: Windows, the end card and text wipe edges for very different headline widths are not checked).
+Version 0.4.1. The engine needs Node.js 18 or later and runs the same on macOS and Windows (no shell, no other dependency; paths are built with `node:path`). Three full runs in VN (macOS) are recorded in `verification.json` (result partial: Windows, the end card and text wipe edges for very different headline widths are not checked).

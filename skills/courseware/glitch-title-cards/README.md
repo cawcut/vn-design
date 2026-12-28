@@ -35,4 +35,4 @@ The layout, sizes and colours were read from the `frame-glitch-title` template o
 
 ## Status
 
-Version 0.1.0, built from the template's source. One Windows run with VN 0.5.2.230 is recorded in [verification.json](verification.json) as partial; macOS is not checked. Known gaps against the template: the glitch does not split the colours further while it runs, the small texts are not monospaced, and the line under the title is not struck through.
+Version 0.1.1, built from the template's source. One Windows run with VN 0.5.2.230 is recorded in [verification.json](verification.json) as partial; macOS is not checked. Known gaps against the template: the glitch does not split the colours further while it runs, the small texts are not monospaced, and the line under the title is not struck through.

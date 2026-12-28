@@ -2,7 +2,7 @@
 name: vn-stickman-family
 description: "Stickman faceless narrated short: 16 visual styles (A model engine, B code engine) sharing one narrative, caption, sound and rhythm skeleton. Use for a video in the stickman-family style."
 metadata:
-  version: "0.19.0"
+  version: "0.19.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

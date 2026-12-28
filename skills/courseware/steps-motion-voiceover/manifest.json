@@ -1,6 +1,6 @@
 {
   "pack": "steps-motion-voiceover",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "spec_version": "2.1",
   "kind": [
     "video-style"
@@ -47,14 +47,14 @@
     }
   ],
   "cawcut": {
-    "enabled": false,
+    "enabled": true,
     "references": []
   },
   "rights_legend": {
     "reference-only": "from a third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
     "reusable": "ours; safe to use in output and to ship"
   },
-  "for_generation_legend": "true = recommended generation reference (1-3 per node, only when cawcut.enabled); false = analysis and acceptance check only",
+  "for_generation_legend": "true = recommended generation reference (only when cawcut.enabled); false = analysis and acceptance check only",
   "assets": [
     {
       "path": "04-captions/caption-spec.json",

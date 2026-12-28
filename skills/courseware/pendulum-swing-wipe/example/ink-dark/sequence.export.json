@@ -1,7 +1,7 @@
 {
   "format": "vn-design.sequence/1",
   "pack": "pendulum-swing-wipe",
-  "packVersion": "0.2.0",
+  "packVersion": "0.2.1",
   "flow": "ink-dark",
   "stage": "export",
   "steps": [

@@ -2,7 +2,7 @@
 name: vn-pendulum-spotlight-steps
 description: "Vertical explainer with no footage: an orange pendulum ball uncovers bold hook lines with a comet tail, a black wipe and a soft-edged spotlight reveal the claim. Use for a video in the pendulum-spotlight-steps style."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

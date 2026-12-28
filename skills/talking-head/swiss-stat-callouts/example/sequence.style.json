@@ -1,7 +1,7 @@
 {
   "format": "vn-design.sequence/1",
   "pack": "swiss-stat-callouts",
-  "packVersion": "0.4.0",
+  "packVersion": "0.4.1",
   "flow": "stat-callouts",
   "stage": "style",
   "steps": [

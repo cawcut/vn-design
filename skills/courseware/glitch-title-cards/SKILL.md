@@ -2,7 +2,7 @@
 name: vn-glitch-title-cards
 description: "A short video of title cards in a glitch look: a large title split in a pale, a cyan and a magenta copy on a dark backdrop with a faint grid and scanlines, small status texts around it. Use for a video in the glitch-title-cards style."
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

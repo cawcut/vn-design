@@ -2,7 +2,7 @@
 name: vn-splitscreen-relay-montage
 description: "Beat-synced split-screen montage on black: slanted strips, bands, columns, grid, photo flash, film-strip marquee, zoom-blur ending. Use for a video in the splitscreen-relay-montage style."
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

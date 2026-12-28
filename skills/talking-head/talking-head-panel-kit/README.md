@@ -24,4 +24,4 @@ Needs VN for Windows 0.7.0.298 or later, or VN for macOS 1.8.0 or later (SVG ite
 
 ## Status
 
-Version 1.0.0. The recipe passes `vn-design skill check --public` and one partial run on VN for macOS 1.9.0 (see `verification.json`). Windows is not tested yet.
+Version 1.0.1. The recipe passes `vn-design skill check --public` and one partial run on VN for macOS 1.9.0 (see `verification.json`). Windows is not tested yet.

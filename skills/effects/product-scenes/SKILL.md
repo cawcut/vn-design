@@ -2,7 +2,7 @@
 name: vn-effects-product-scenes
 description: "Short product scenes built from VN items and animated SVG: an app window, a phone or a dashboard that shows one thing happening. Use to add product-scenes effects to a video in VN."
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

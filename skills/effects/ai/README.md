@@ -44,4 +44,4 @@ The recipe of each scene is one file in `builds/`, made of vn-design's blocks.
 
 ## Status
 
-- Version 0.1.0, created 2026-12-18.
+- Version 0.1.1, created 2026-12-18.
