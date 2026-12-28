@@ -141,7 +141,9 @@ every input it declares.
   macOS 1.8.0 or later, so those skills say `{ "windows": "0.7.0.298", "macos": "1.8.0" }`; the other skills say
   `0.6.4.282` and `1.7.0 (917)`. `skill init` fills in the object form for the other skills. A version is numbers joined by
   dots; the build that macOS writes in brackets counts as the last part (`1.7.0 (917)` is `1.7.0.917`), and `plan --vn-version`
-  compares VN's own version with it and warns when VN is older than the skill's minimum.
+  compares VN's own version with it and warns when VN is older than the skill's minimum. A skill that calls
+  `add_3d_build`, or ships a clip rendered from a scene its author may render again, needs VN for Windows 0.7.2.319
+  and macOS 1.9.0 or later.
 - `verified_on`: `null` until a run is recorded; then the VN version of the last entry
   of `runs` in `verification.json`, whatever its `result` (read the `result` and the
   `not_checked` list before relying on it). It is kept by hand: `skill check` does not
@@ -435,9 +437,10 @@ CawCut, only when the skill enables it → other AI tools.
 
 A skill **describes**; it never **directs**.
 
-- vn-design itself never runs files from a skill. A skill may carry its own
-  programs (a script-driven skill); `skill check` does not look at them, so treat
-  them like any downloaded program and run them only from a source you trust.
+- A skill may carry code: its own programs (a script-driven skill), and 3D scene
+  scripts its recipe has VN render (`3d_builds`, `recipes.md`). `skill check` does
+  not look inside them, so treat them like any downloaded program and run them only
+  from a source you trust.
 - The VN calls an agent makes come from sequences that `vn-design build`
   generates from the recipe, using a fixed set of VN tools. A recipe cannot add
   other tools, such as ones that delete projects.

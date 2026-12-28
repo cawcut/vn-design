@@ -2,7 +2,6 @@
 name: vn-talk-nametag-kit
 description: "Talking-head name cards (lower thirds) in 14 styles: reads where the subject is, puts the card in the left-bottom zone (or left-top / left-middle), sizes it for 16:9 or 9:16, times it. Use for a video in the talk-nametag-kit style."
 metadata:
-  internal: true
   version: "0.3.0"
 ---
 

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { checkSkill } from "../src/guard/skills.js";
 import type { LoadedPack } from "../src/pack/load.js";
 import { checkRecipe } from "../src/recipe/check.js";
 import { evaluateStage } from "../src/recipe/engine.js";
@@ -210,18 +209,6 @@ describe("shared crop and colour checks", () => {
       "magnifier.border: not for style-1 and style-2",
     );
     expect(() => run({ block: "magnifier", as: "m", at: 0, shape: "round", border_width: 2 })).not.toThrow();
-  });
-});
-
-describe("skill tool lists", () => {
-  const skill = (tools: string, body: string) =>
-    `---\nname: demo\ndescription: "x"\nvn:\n  kinds: [video-style]\n  tools: [${tools}]\n  may_spend_credits: false\n  may_upload_media: false\n  needs: [node]\n---\n\n${body}\n`;
-
-  it("a tool named in the text must be listed", () => {
-    expect(checkSkill("demo", skill("get_items", "Use `update_overlay` to move it."))).toContain(
-      "vn.tools: update_overlay is used in the text but not listed",
-    );
-    expect(checkSkill("demo", skill("get_items, update_overlay", "Use `update_overlay` to move it."))).toEqual([]);
   });
 });
 

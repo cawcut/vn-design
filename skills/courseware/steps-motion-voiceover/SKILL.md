@@ -2,7 +2,6 @@
 name: vn-steps-motion-voiceover
 description: "Step-by-step motion-graphics tutorial with voiceover, no presenter: warm paper background, serif titles with a terracotta italic word, UI mock-ups, 1-3 word captions, no music, comment-keyword CTA. Use for a video in the steps-motion-voiceover style."
 metadata:
-  internal: true
   version: "0.1.0"
 ---
 

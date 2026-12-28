@@ -17,6 +17,7 @@ import {
   isVideoStylePack,
   pathsForMode,
   placeholderFacts,
+  recipeBlockCalls,
   sequenceProblems,
   simulateFacts
 } from "./recipe-output.mjs";
@@ -31,6 +32,9 @@ import {
   isListInput,
   isMediaInput
 } from "./pack-load.mjs";
+import {
+  hasVersions
+} from "./pack-version.mjs";
 import {
   isObject
 } from "./pack-types.mjs";
@@ -431,12 +435,22 @@ function dryRun(pack, recipe, mode, base) {
   }
   return out;
 }
+function versionProblems(pack, recipe) {
+  const names = new Set(recipeBlockCalls(recipe).map((c) => c.block));
+  return [...names].flatMap((name) => {
+    const min = blockSpec(name)?.minVersion;
+    if (!min || hasVersions(pack.vn.min_version, min)) return [];
+    const message = `the recipe uses ${name}: vn.min_version needs at least Windows ${min.windows} and macOS ${min.macos}`;
+    return [{ rule: "vn.min_version", message }];
+  });
+}
 function checkRecipe(pack, raw) {
   const shape = checkShape(raw);
   if (shape.length) return shape.map(problem);
   const recipe = raw;
   const statics = [...checkBlocks(pack, recipe), ...svgColourProblems(pack, recipe)];
-  if (statics.length) return statics.map(problem);
+  const all = (found) => [...versionProblems(pack, recipe), ...found.map(problem)];
+  if (statics.length) return all(statics);
   const examples = Object.fromEntries(STAGES.map((st) => [st, exampleFacts(pack, st)]));
   const base = {
     inputs: placeholderInputs(pack),
@@ -444,7 +458,7 @@ function checkRecipe(pack, raw) {
     filledPacks: placeholderPacks(pack),
     examples
   };
-  return [...new Set(MODES.flatMap((m) => dryRun(pack, recipe, m, base)))].map(problem);
+  return all([...new Set(MODES.flatMap((m) => dryRun(pack, recipe, m, base)))]);
 }
 
 export {

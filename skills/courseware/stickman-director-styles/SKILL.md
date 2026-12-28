@@ -2,7 +2,6 @@
 name: vn-stickman-director-styles
 description: "Stickman explainer videos in one of eight styles chosen for the whole video, after the directing-stickman-videos skill: minimal, colorful, retro-tv, classic-light, classic-dark, whiteboard. Use for a video in the stickman-director-styles style."
 metadata:
-  internal: true
   version: "0.2.0"
 ---
 

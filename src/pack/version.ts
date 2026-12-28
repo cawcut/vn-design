@@ -1,7 +1,7 @@
 import { UsageError } from "../cli/errors.js";
 import { includes, isObject, nonEmpty, VN_PLATFORMS } from "./types.js";
 
-type VnPlatform = (typeof VN_PLATFORMS)[number];
+export type VnPlatform = (typeof VN_PLATFORMS)[number];
 
 /** The VN a production runs on: its version and the platform it runs on. */
 export interface VnRuntime {
@@ -13,6 +13,9 @@ const PLATFORM_LABEL: Record<VnPlatform, string> = { windows: "Windows", macos: 
 
 /** The oldest VN a new pack is meant for, on each platform (the pack's owner may raise it). */
 export const DEFAULT_MIN_VERSION: Record<VnPlatform, string> = { windows: "0.6.4.282", macos: "1.7.0 (917)" };
+
+/** The oldest VN that renders 3D scenes (add_3d_build). */
+export const MIN_3D_VERSION: Record<VnPlatform, string> = { windows: "0.7.2.319", macos: "1.9.0" };
 
 /** The build number VN for macOS writes in brackets ("1.7.0 (289)") is the last part of the version, like "1.7.0.289" on Windows. */
 const normalize = (v: string) => v.trim().replace(/^(\d+(?:\.\d+)*)\s*\((\d+)\)$/, "$1.$2");
@@ -41,6 +44,14 @@ export function readWorkspaceLine(text: string): { version?: string; platform?: 
   const version = raw === undefined ? undefined : normalize(raw);
   const platform = /\bon (windows|macos)\b/i.exec(text)?.[1]?.toLowerCase();
   return { ...(version ? { version } : {}), ...(platform ? { platform: platform as VnPlatform } : {}) };
+}
+
+/** Whether `min_version` names, for every platform, a version at least as new as `required`. */
+export function hasVersions(min: unknown, required: Record<VnPlatform, string>): boolean {
+  return VN_PLATFORMS.every((p) => {
+    const v = minVersionFor(min, p);
+    return v !== undefined && isVersion(v) && compareVersions(v, required[p]) >= 0;
+  });
 }
 
 /** The --platform flag: windows or macos, or undefined when it is not given. */

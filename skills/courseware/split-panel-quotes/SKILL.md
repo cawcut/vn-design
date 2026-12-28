@@ -2,7 +2,6 @@
 name: vn-split-panel-quotes
 description: "A short video of quote cards on two panels, white above and blue below, with a large quote across the seam (black on the white, white on the blue). Use for a video in the split-panel-quotes style."
 metadata:
-  internal: true
   version: "0.1.0"
 ---
 

@@ -40,17 +40,15 @@ run `npm run bundle` and commit the result; `npm test` fails while the two diffe
 
 - Put it in `skills/<category>/<name>/` and make it pass `vn-design skill check --public`.
 - Write its `SKILL.md` with `vn-design skill md skills/<category>/<name>`; `npm run guard` fails when it is missing or
-  out of date. It also hides the style from the `skills` tool until it is named (`metadata.internal`), so that
-  installing the repository gives the `vn-design` skill only.
+  out of date.
 - Every media file names its origin and its licence. Add only media you have the right to redistribute; describing a look
   needs no licence, shipping a file does.
 - Show it working: a few preview frames, or a short clip of a project built from it, in the pull request.
 
 ## Changing the guide
 
-- `skills/vn-design/guide/GUIDE.md` routes the agent to one reference file per mode. A new reference must be linked from `GUIDE.md`, and
-  every VN tool a reference names must be listed in `vn.tools` in the frontmatter; `npm run guard` checks both, and the
-  tool list of `skills/vn-design/SKILL.md`.
+- `skills/vn-design/guide/GUIDE.md` routes the agent to one reference file per mode. A new reference must be linked from `GUIDE.md`;
+  `npm run guard` checks it.
 - Write for the agent: what to do, in order, with the tool names and the stops for the user. Say plainly what VN cannot
   do; never describe an effect VN does not have.
 - Try the change with a real agent and VN, and say in the pull request which VN version and which agent you used.

@@ -1,6 +1,7 @@
 import type { StepList } from "../flows/steps.js";
 import type { Inputs, LoadedPack } from "../pack/load.js";
 import type { Json } from "../pack/types.js";
+import type { VnPlatform } from "../pack/version.js";
 import type { Facts, Mode, Stage } from "../sequence/types.js";
 
 /** One building block in a recipe: its name, the name its result is stored under, and its arguments. */
@@ -48,7 +49,7 @@ export interface StageRecipe {
   blocks: RecipeEntry[];
 }
 
-/** The manifest's build block: a pack's recipe. Pure data, interpreted by vn-design's blocks. */
+/** The manifest's build block: a pack's recipe. Data, interpreted by vn-design's blocks (3d_builds names a script). */
 export interface BuildRecipe {
   name: string;
   params: Json;
@@ -112,5 +113,7 @@ export interface BlockSpec {
   kind: "compute" | "output";
   args: Record<string, ArgSpec>;
   needsAs?: boolean;
+  /** The oldest VN, per platform, of a block that needs a newer one than others: a skill using it must name it. */
+  minVersion?: Record<VnPlatform, string>;
   run(args: Record<string, unknown>, ctx: BlockContext): unknown;
 }

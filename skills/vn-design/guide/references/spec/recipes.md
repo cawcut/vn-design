@@ -2,9 +2,9 @@
 
 A recipe is the `build` block of a skill's `manifest.json`. It tells
 `vn-design build` how to generate the VN calls for each stage of a production.
-A recipe is plain data: it chooses vn-design's built-in **blocks** and fills in
-their arguments. It contains no code, and vn-design never runs anything from a
-skill.
+A recipe is data: it chooses vn-design's built-in **blocks** and fills in their
+arguments. The one kind of code it can use is a 3D scene script of the skill's
+own, which VN runs to render the scene (block `3d_builds`, "3D scenes" below).
 
 ## Format
 
@@ -139,7 +139,7 @@ unique within a stage, and never `project`. Every file argument must be an `$inp
 reference: `media_clips.paths`, `music.own_path`, `overlay_cells.path`, `captions_srt.srt_paths`,
 `replace_cells.path`, `split_exported.output_dir`, `overlays.paths`, `page_clips.media`,
 `narration_audio.own_path`, `cover.path`, `background.image_path`, `transitions.end_picture`,
-`sound_effect.own_path` and each `media_path` of `stickers`: a skill names the user's files through its inputs and its own files only as listed reusable assets, never by a path. Durations are at least 0.05 s, the shortest item VN
+`sound_effect.own_path`, `3d_builds.script` and `3d_builds.assets`, and each `media_path` of `stickers`: a skill names the user's files through its inputs and its own files only as listed reusable assets, never by a path. Durations are at least 0.05 s, the shortest item VN
 accepts.
 
 | Block | Arguments | VN calls |
@@ -194,6 +194,7 @@ accepts.
 | `rounded_frame` | `mode` (`shadow` or `corners`), `frame` (`{ x, y, width, height }`: the rectangle of the picture, as its overlay has it), `at`, `duration`, `canvas` (`{ width, height }` in pixels, default 1920 x 1080: what the radius and the shadow are measured in), `radius` (px, default 8), `color` (corners: the colour of the page behind the picture), `shadow` (`{ dy, blur, opacity, color }` like CSS `box-shadow: 0 dy blur`, default 20, 40, 0.3, `#000000`) | `add_svg` and `update_overlay frame` (`add_svg` takes the frame in VN 0.5.2.230; the extra `update_overlay` keeps older VN builds right): a moving picture looks like a rounded card with a drop shadow. `shadow` is a white rounded rectangle with a drop shadow in a canvas with a margin of dy + blur px; `corners` is the area outside a rounded rectangle of the picture's size, in `color`. Add the shadow before the picture and the corners after it (a later overlay is drawn on top), then give each the keyframes of the picture with `follow_callouts`, passing the same `frame` as `box_frame` (and for the shadow the same `shadow` as `box_shadow`) |
 | `overlay_edit` | `ref`, `index`, `at`, `frame`, `fit`, `crop` (`fit` needs `frame`), `svg_colors` (`[{ original, color }]`, at most 64, recolours an svg; not with `crop` or `fit` `fill`), `layer` (0 is the lowest), or `mosaic` (`{ style, shape, strength }`) or `magnifier` (`{ shape, zoom, border }`) on their own | `update_overlay` on an overlay (a main-track clip or a text is flagged `seq.update_overlay_target`); an overlay with keyframes refuses a frame; length is `trim_clip`, look is `clip_look`; `skill check` finds an `original` that is a colour of none of the svg files the recipe names (VN would refuse it) |
 | `overlay_items` | `items`: a list of overlays (at most 500), each with `path` (an `$asset` or `$input`, or picked by an expression) or `color`, `at`, `duration`, and optionally `frame`, `fit`, `crop`, `opacity`, `rotation` | `add_overlay`, in calls of 30. The list may be built with `$map`; every file it comes to must be an `$asset` of the skill or an `$input` the user gave. VN puts the overlays of one call on rows without looking at the others of that call, so overlays that must stack in a set order (a face above a head) go in separate `overlay_items`, one after the other; a `path` may be a choice between files, `{ "$default": [{ "$input": "logo" }, { "$asset": "reusable/mark.svg" }] }` or `$if`, whose branches are each an `$input` or an `$asset` (a literal path in a branch is refused) |
+| `3d_builds` | `script` (an `$asset` `.js` file of the skill), `params` (values the script reads as `PARAMS`), `assets` (files the script loads as `assets/<file name>`), `track` (`overlay`, the default, or `main`), `at` (overlay: where it starts), `insert_at` (main: the clip it goes before), `duration` (0.1-3600), `fps`, `width` and `height` (even, together), `background`, and for an overlay `frame`, `opacity`, `rotation` | `add_3d_build`; see "3D scenes" below |
 | `cutout_image` | `ref`, `count`, `enabled`, `method` (`quick`, local and free, or `ai`), `invert`, `stroke` (as `cutout_video`); `method`, `invert` and `stroke` are not used with `enabled` false | `set_cutout_image`; `method` `ai` spends credits and sends the photo to VN's server: the step is flagged `quote` and `upload`, runs as a job |
 | `auto_captions` | `engine` (`whisper_turbo` by default, `whisper_medium`, `whisper_base`, `whisper_tiny`, or `cloud`), `language` (`auto` or a code), `replace_existing`, `caption_style` (one of VN's caption styles; `null` skips it), `language` takes a code such as `en` or `zh-Hans`, `items` (the videos, `{ ref, index }` list; all videos when left out), the text look fields of `captions_srt` (a stroke width needs a stroke colour, a shadow blur a shadow colour, unless a `caption_style` is given: VN's style may bring them), and for `cloud` only `translate_language` and `keep_original` (needs `translate_language`) | `generate_captions_in_project`: captions saved under `as` when given; the whisper engines are local and free (the first use downloads a model, about 1.5 GB for `whisper_turbo`); `cloud` spends credits and uploads the audio: the step is flagged `quote` and `upload`; runs as a job; a project that has captions refuses it unless `replace_existing` is true |
 | `preview` | `times`, `checkpoint` (`rough_cut`, `styled`, `pre_export`) | `preview_frames` at 480 px |
@@ -206,6 +207,23 @@ accepts.
 | `glitch_keyframes` | `ref` (the saved texts, one for each page), `pages` (as `page_titles`), `optional`, `x` and `y` (the place of each text at rest, its middle, fractions of the picture), `shakes` (a list of `{ dx, dy }`: how far the text is from its place at each shake), `at` (when each burst starts, seconds from the start of the page), `step_sec` (the time between two shakes, at least 0.06, default 0.06) | `set_keyframes` on the text of each page, in the style stage: at rest, a keyframe for each shake and at rest again, for every burst; a burst must end before its page ends and two bursts must leave a gap; at most 50 keyframes a page |
 | `narration_audio` | `own_path` (the user's recording, a file input), `tts_text`, `voice_id`, `duration` (the recording's length, `facts.narration.durationSec`), `at`, `volume`, `speed`, `optional` (true: with no recording and no text nothing is added and a note says so, for cards timed in seconds); give `own_path` or `tts_text` unless `optional` | with a recording: `add_audio` (kind `music`, because VN has no narration kind; free, nothing uploaded); without one: `generate_tts` as `voice_over` does (**spends credits and sends the text to VN's server**, quoted first); one `generate_tts` per project, in any stage (`seq.tts_twice`) |
 | `split_exported` | `clips` (a list of `{ id, startSec, endSec }`, as `facts.clips`), `output_dir` (an `$input` or `$asset` reference; the pieces go beside the exported file when left out) | one `trim_media` per clip, after the export: local and free, a job; the piece of a clip starts where the clip starts on the joined timeline and is as long as the clip; its `inputPath` is `{ "$fact": "export.outputPath" }`, which the agent fills in from the export step's result |
+
+## 3D scenes
+
+`3d_builds` renders a three.js scene of the skill's own with VN's `add_3d_build`; VN's `get_guide` topic `3d-builds` says
+how such a script is written. vn-design puts `const PARAMS = <JSON of params>;` before the script, so one script serves
+every user's words, colours and sizes:
+
+```json
+{ "block": "3d_builds", "as": "box", "script": { "$asset": "reusable/turntable.js" },
+  "params": { "color": { "$token": "colors.accent.value" } },
+  "assets": [{ "$input": "logo" }], "at": 0, "duration": 6 }
+```
+
+A file in `assets` is served to the script under its own name, and a user's file has a name no script can know:
+`PARAMS.files` lists the names in the order of `assets` (`assets/${PARAMS.files[0]}`). `build --out` writes each script
+beside the sequence and gives VN its path; without `--out` the step carries the text. `plan` names every script, and
+`skill check` needs a `vn.min_version` new enough for 3D (`skill-spec.md`, `vn.min_version`).
 
 ## Text styles
 

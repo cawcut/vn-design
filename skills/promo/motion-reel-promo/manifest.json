@@ -14,7 +14,7 @@
   "source": "source/source.json",
   "vn": {
     "min_version": {
-      "windows": "0.7.2.313",
+      "windows": "0.7.2.319",
       "macos": "1.9.0"
     },
     "verified_on": "0.7.0.300",

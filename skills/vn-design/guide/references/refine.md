@@ -37,6 +37,31 @@ stickers; a text with keyframes gets the colours at every keyframe (`set_keyfram
 takes one `set_clip_appearance` `color` call (VN keeps its keyframes). Show the user what it changes, run the calls, then `get_project_changes`. What it lists as
 skipped (an item without an id, a library sticker whose own colours VN does not list) say to the user.
 
+## Filler words and long pauses
+
+For "cut the ums", "remove the pauses" or "tighten the talking". VN finds filler words ("uh", "um"),
+repeated words and pauses of 0.8 s or more in its cloud recognition, then cuts them: it needs VN Pro
+and credits, and uploads the audio. A video that is in no project yet: check sign-in and VN Pro (step 2)
+before you make its project with `create_project`, then go to step 3.
+
+1. `get_fillers`. If it lists some (they were found before), go to step 4: nothing to pay or upload again.
+2. Sign-in, VN Pro and the price follow `vn-constraints.md`, "Cost, privacy and Pro". Local captions,
+   an SRT and TTS have no filler data: if the user does not want Pro or the cost, say VN cannot find
+   the fillers for them, and do not guess cuts in its place.
+3. `generate_captions_in_project` with `engine: "cloud"` and `identifyFillers: true`, priced first; say
+   that the audio is uploaded. A project that has captions refuses (`captions_exist`): ask whether to
+   replace them, their hand edits included, and only then pass `replaceExisting: true`. The new
+   captions stay in the project.
+4. Say how many VN found and ask whether to delete them. After a yes, `remove_fillers` with no ids.
+   Do not list them unless the user wants to choose: then read `fillersPath` (or `get_fillers`) and
+   pass `fillerIds` (only those) or `exceptIds` (all but those).
+5. It is one undo step. Tell the length before and after (`durationSec`), then read the project and
+   preview: titles, overlays and music must still sit where they belong. Ask the user to play a few
+   cuts in VN, since a preview has no sound.
+
+Say what it does not do: shorter breaths stay, and a clip with a speed curve, a reversed clip or a
+sped-up recording cannot be cut this way (`unsupported_clip`, nothing changes).
+
 ## Small edits
 
 Use VN's tools directly, one change per call, with `expectedRevision` on tools

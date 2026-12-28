@@ -16,12 +16,12 @@ import { type VnRuntime, vnVersionWarning } from "../pack/version.js";
 import type { PaletteUse } from "../palette/pack.js";
 import { exampleFacts, placeholderCount, placeholderInputs } from "../recipe/check.js";
 import {
-  blockCallsOf,
   isExplainerPack,
   isSlicingPack,
   isVideoStylePack,
   PLACEHOLDER_PAGES,
   placeholderFacts,
+  recipeBlockCalls,
   simulateFacts,
 } from "../recipe/engine.js";
 import type { Facts, Mode, Stage } from "../sequence/types.js";
@@ -57,6 +57,8 @@ export interface Plan {
   checkpoints: string[];
   quoteSteps: string[];
   uploadSteps: string[];
+  /** Steps that have VN run a script of the skill's: "<stage>: <asset>". */
+  scriptSteps: string[];
   /** per-clip (a project for each clip, the default) or single-project (every clip in one project, cut after one export). */
   mode: Mode;
   /** In single-project mode: how many clips the plan assumed. */
@@ -87,8 +89,7 @@ function constraintsOf(input: PackInput): Json {
 const CROPPING_BLOCKS = new Set(["grid_cells", "overlay_cells", "replace_cells"]);
 
 function cropsPhotos(pack: LoadedPack): boolean {
-  const stages = Object.values(pack.build?.stages ?? {});
-  return stages.some((s) => blockCallsOf(s.blocks).some((b) => CROPPING_BLOCKS.has(b.block)));
+  return recipeBlockCalls(pack.build).some((b) => CROPPING_BLOCKS.has(b.block));
 }
 
 /**
@@ -244,6 +245,7 @@ export async function planProduction(opts: {
   const stages: StagePlan[] = [];
   const quoteSteps: string[] = [];
   const uploadSteps: string[] = [];
+  const scriptSteps: string[] = [];
   // Steps that use a VN Pro feature: a free account is refused (pro_required).
   const proUses = new Set<string>();
   let readsBeats = false;
@@ -273,6 +275,7 @@ export async function planProduction(opts: {
           if (s.tool === "analyze_music") readsBeats = true;
           if (s.quote) quoteSteps.push(`${stage}: ${s.tool}`);
           if (s.upload) uploadSteps.push(`${stage}: ${s.tool}`);
+          if (s.scriptAsset) scriptSteps.push(`${stage}: ${s.scriptAsset}`);
           if (s.tool === "set_mask" && s.args.shape === "custom")
             proUses.add(`${stage}: set_mask with the custom shape`);
         }
@@ -315,6 +318,7 @@ export async function planProduction(opts: {
     checkpoints,
     quoteSteps,
     uploadSteps,
+    scriptSteps,
     // A script-driven pack plans nothing: the pack's own flow creates its project.
     mode,
     clips: slicing && mode === "single-project" ? clipCount : null,
@@ -417,6 +421,9 @@ export function planText(p: Plan): string {
     p.uploadSteps.length
       ? `uploads (approving this plan approves these; credit steps are still priced one by one): ${p.uploadSteps.join("; ")}`
       : "uploads: none",
+    ...(p.scriptSteps.length
+      ? [`scripts of the skill that VN runs to render 3D (its author's code): ${p.scriptSteps.join("; ")}`]
+      : []),
     `VN tools: ${p.permissions.tools.join(", ") || "none"}${p.permissions.complete ? "" : " (incomplete: fix the input problems and plan again)"}`,
   ];
   if (p.agentChecks.length) lines.push("check before starting:", ...p.agentChecks.map((c) => `- ${c}`));

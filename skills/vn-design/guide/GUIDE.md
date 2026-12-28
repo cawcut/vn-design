@@ -2,8 +2,8 @@
 
 vn-design makes **editable VN projects** with you as the designer: from an idea you decide the look and build the
 project from VN's own items (colour clips, texts, shapes, captions, animations, keyframes, transitions and effects), with
-an animated SVG only for what VN cannot make; from a **skill** (a saved,
-reusable look) you follow its recipe. You make every VN MCP call yourself, one step at a time; the `vn-design` command
+a 3D scene only for what is truly three-dimensional and an animated SVG only for what else VN cannot make;
+from a **skill** (a saved, reusable look) you follow its recipe. You make every VN MCP call yourself, one step at a time; the `vn-design` command
 line only computes plans and call sequences from local files. The user watches and edits the same project in VN Desktop
 while you work. The project is the result; a saved style is optional.
 
@@ -64,9 +64,9 @@ plan yourself, see `references/create.md`), and show the user the number of VN c
 what costs credits and what uploads their media. Pass `--vn-version "<first line of get_workspace>"` so that the plan
 warns when VN is older than the skill's `vn.min_version`; tell the user about that warning.
 
-**When to wait for a yes:** only when the plan declares credits or uploads of the user's media, needs VN Pro the user lacks, or a
-choice that changes the result is still open. When the user has chosen everything the plan is made of (the look, the colours, the
-content) and it declares no credits and no uploads, show the plan as information and start at once: do not ask "start?" again.
+**When to wait for a yes:** only when the plan declares credits or uploads of the user's media, needs VN Pro the user lacks,
+runs a 3D scene script of a downloaded skill, or a choice that changes the result is still open. When the user has chosen everything the plan is made of (the look, the colours, the
+content) and none of the cases above applies, show the plan as information and start at once: do not ask "start?" again.
 A yes to a plan that lists uploads covers all of them, so do not ask about those again while you run; credits are still quoted
 per call. Put every open choice (which components, which colours, the topic) into one round of questions, not several.
 
@@ -78,13 +78,14 @@ it at the next stop.
 
 Pick one, read its file in full, and follow it. Read `references/vn-constraints.md`
 first in every mode, and `references/vn-native.md` in every mode that puts something on screen: VN's own items first,
-an SVG only with a reason (`references/vn-svg.md` before you draw one).
+an SVG only with a reason (`references/vn-svg.md` before you draw one), a 3D scene only for what is truly
+three-dimensional (`references/vn-3d-builds.md` before you write one).
 
 | The user wants | Read | Cost and uploads |
 |---|---|---|
 | A new video from an idea, a topic or a script, with no ready-made skill: you design the look and build the scenes | `references/create.md` (also read `references/vn-native.md`) | May spend credits (a voice: quoted per call) or upload text (a voice); the plan you write lists them, and the go-ahead on it covers the uploads it lists |
 | A new video from a skill and their own media | `references/produce.md` | May spend credits or upload media (voice, AI transitions, AI cutout, cloud captions, beats of their own music): `plan` lists them; credits are quoted per call, and the go-ahead on the plan covers the uploads it lists. A script-driven skill: its scripts need the user's yes (`references/produce.md`) |
-| To change a project that exists: swap the photo, retime, restyle, re-export | `references/refine.md` | Free by default; never spend credits without asking |
+| To change a project that exists: swap the photo, retime, restyle, cut filler words and long pauses, re-export | `references/refine.md` | Free by default; never spend credits without asking. Filler words need VN Pro and a cloud transcript (credits, uploads audio): quoted first |
 | Short clips cut from a long video (a panel, an interview, a lecture), each its own project | `references/slice.md` | A cloud transcript spends credits and uploads audio: quoted first; VN copies the long video into every project, so it needs disk space |
 | An explainer video: an outline or a script, a narration (their recording, or VN's voice), pages with titles and captions | `references/explain.md` | Their own recording is free; VN's voice spends credits and sends the text to VN's server (quoted first, one per project); a cloud transcript spends credits and uploads audio |
 | The same video as a reference video, made in VN one to one (a remake, not a style to reuse) | `references/recreate.md` (also read `references/vn-native.md`) | Free by default; a transition VN has no preset for can use VN's AI transition, which spends credits (quoted first). Needs ffmpeg for its measurements (`vn-design doctor --path make`) |

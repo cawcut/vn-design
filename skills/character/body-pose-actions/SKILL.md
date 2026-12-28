@@ -2,7 +2,6 @@
 name: vn-body-pose-actions
 description: "Flat full-body figure (same palette as H-bust-face-expressions) driven by joint-angle tables: 45 actions (walk, runway catwalk from side/front/back, run, jump, sit, stand, ...). Use for a video in the body-pose-actions style."
 metadata:
-  internal: true
   version: "1.14.0"
 ---
 

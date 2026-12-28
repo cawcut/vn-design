@@ -13,7 +13,11 @@ import { resolveRefs, validate } from "./helpers/schema.js";
  */
 type Json = Record<string, unknown>;
 const tools = JSON.parse(readFileSync("test/fixtures/vn/tools-windows-0.5.2.230.json", "utf8")) as Json | Json[];
-const toolList = (Array.isArray(tools) ? tools : ((tools as Json).tools as Json[])) as Json[];
+const toolList = [
+  ...((Array.isArray(tools) ? tools : (tools as Json).tools) as Json[]),
+  // VN's 3D tool is newer than that list
+  ...(JSON.parse(readFileSync("test/fixtures/vn/tools-windows-0.7.2.319-3d.json", "utf8")) as Json[]),
+];
 const schemaOf = (name: string) => {
   const t = toolList.find((x) => x.name === name);
   return (t?.inputSchema ?? t?.input_schema) as Record<string, unknown> | undefined;
@@ -22,7 +26,8 @@ const schemaOf = (name: string) => {
 const pack = {
   name: "demo",
   version: "0.1",
-  dir: ".",
+  dir: "test/fixtures/3d-builds",
+  assets: ["reusable/box.js"],
   inputs: [
     { id: "photos", role: "photos", type: "image", count: 40 },
     { id: "photo", role: "photo", type: "image" },
@@ -243,6 +248,19 @@ const SAMPLES: Record<string, Json> = {
     duration: 10,
     radius: 8,
     shadow: { dy: 20, blur: 40, opacity: 0.3, color: "#000000" },
+  },
+  "3d_builds": {
+    as: "box",
+    script: { $asset: "reusable/box.js" },
+    params: { color: "#2563EB" },
+    at: 0,
+    duration: 4,
+    fps: 30,
+    width: 1080,
+    height: 1080,
+    frame: { x: 0, y: 0, width: 0.5625, height: 1 },
+    opacity: 1,
+    rotation: 0,
   },
   voice_over: { as: "vo", text: "Hello there", voice_id: "voice-1", at: 0, speed: 1 },
   voice_change: { items: [{ ref: "shots", index: 0 }], voice_id: "voice-2" },

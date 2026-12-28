@@ -2,7 +2,6 @@
 name: vn-effects-captions
 description: "Word-timed caption effects that VN does not have as a caption animation of its own, built from VN items over the user's SRT captions: a bar under the word being spoken. Use to add captions effects to a video in VN."
 metadata:
-  internal: true
   version: "0.1.0"
 ---
 

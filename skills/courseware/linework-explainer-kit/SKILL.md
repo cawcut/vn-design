@@ -2,7 +2,6 @@
 name: vn-linework-explainer-kit
 description: "Linework Explainer Kit for VN: warm paper with a faint grid, expressive hand-drawn stick figures. Use for a video in the linework-explainer-kit style."
 metadata:
-  internal: true
   version: "1.1.1"
 ---
 

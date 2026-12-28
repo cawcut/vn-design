@@ -2,7 +2,6 @@
 name: vn-talk-highlight-clipper
 description: "Chapter-first long-to-short clipping: turns a long local interview, podcast or interview-style live stream into editable vertical VN draft projects with captions and optional titles. Use to cut short clips from a long video in the talk-highlight-clipper way."
 metadata:
-  internal: true
   version: "0.8.1"
 ---
 

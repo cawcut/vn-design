@@ -1,16 +1,15 @@
-import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseCommandArgs } from "../cli/args.js";
 import { UsageError } from "../cli/errors.js";
 import { folderArg } from "../cli/files.js";
 import type { Io } from "../cli/io.js";
 import { type Command, registerCommand } from "../cli/main.js";
-import { readText, stripBom } from "../pack/files.js";
+import { readText, stripBom, writeFileEnsured } from "../pack/files.js";
 import { type Inputs, isFileInput, type LoadedPack, loadPack } from "../pack/load.js";
 import { isObject } from "../pack/types.js";
 import { themeArg } from "../palette/pack.js";
 import { validateFacts } from "../sequence/facts.js";
-import { type Facts, parseMode, type Sequence, STAGES, type Stage } from "../sequence/types.js";
+import { type Facts, parseMode, type Sequence, STAGES, type Stage, type Step } from "../sequence/types.js";
 import { buildSequence } from "./index.js";
 import { buildShowreel, type Showreel } from "./showreel.js";
 import { snapshotProblems, writeSnapshots } from "./snapshot.js";
@@ -99,6 +98,22 @@ export function sequenceText(seq: Sequence): string {
   return lines.join("\n");
 }
 
+/**
+ * Write the sequence to `out`, making its folder. Each scene script goes into a file beside it, and its step gives VN
+ * that file's path: the agent passes a path on instead of typing the whole script into the call.
+ */
+async function writeSequence(seq: { steps: Step[] }, out: string): Promise<void> {
+  const stem = out.replace(/\.json$/i, "");
+  for (const s of seq.steps) {
+    const { script, ...args } = s.args;
+    if (s.scriptAsset === undefined || typeof script !== "string") continue;
+    const file = `${stem}.${s.id}.js`;
+    await writeFileEnsured(file, script);
+    s.args = { ...args, path: file };
+  }
+  await writeFileEnsured(out, `${JSON.stringify(seq, null, 2)}\n`);
+}
+
 const build: Command = async (args, io) => {
   const { values, positionals } = parseCommandArgs(
     args,
@@ -126,7 +141,7 @@ const build: Command = async (args, io) => {
   const seq = buildSequence({ pack, inputs, facts, stage, mode });
   if (typeof values.out !== "string") return { exit: 0, result: seq, text: sequenceText(seq) };
   const out = path.resolve(io.cwd, values.out);
-  await writeFile(out, `${JSON.stringify(seq, null, 2)}\n`);
+  await writeSequence(seq, out);
   const summary = { out, stage, steps: seq.steps.length, needsFacts: seq.needsFacts, notes: seq.notes };
   return { exit: 0, result: summary, text: `wrote ${out}\n${sequenceText(seq)}` };
 };
@@ -186,7 +201,7 @@ const showreel: Command = async (args, io) => {
   });
   if (typeof values.out !== "string") return { exit: 0, result: reel, text: showreelText(reel) };
   const out = path.resolve(io.cwd, values.out);
-  await writeFile(out, `${JSON.stringify(reel, null, 2)}\n`);
+  await writeSequence(reel, out);
   return {
     exit: 0,
     result: { out, scenes: reel.scenes, totalSec: reel.totalSec, steps: reel.steps.length },

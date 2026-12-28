@@ -1,5 +1,4 @@
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import "../src/commands.js";
@@ -113,34 +112,6 @@ describe("a skill with steps of its own", () => {
     const docs = { prompts: "prompts.md", flow: "workflow/production-workflow.md" };
     expect(await steps({ manifest: { docs }, files: workflow })).toBe("workflow/production-workflow.md");
     expect(await steps({ files: { "prompts.md": null } })).toBeUndefined();
-  });
-});
-
-describe("a skill of this repository", () => {
-  it("is hidden from the skills tool until it is named", () => {
-    const skill = { name: "n", kinds: ["video-style"], summary: "One thing." };
-    const hidden = renderStyleSkill({ ...skill, internal: true }) ?? "";
-    expect(parseFrontmatter(hidden)?.metadata).toBeDefined();
-    expect(hidden).toContain("\nmetadata:\n  internal: true\n---\n");
-    expect(renderStyleSkill(skill)).not.toContain("internal");
-  });
-
-  it("is told apart by the entry skill beside its category; anyone else's style stays visible", async () => {
-    const repo = await mkdtemp(path.join(os.tmpdir(), "vn-design-repo-"));
-    const written = async (entry: boolean) => {
-      const root = path.join(repo, entry ? "ours" : "theirs", "skills");
-      const pack = path.join(root, "grid", "demo");
-      await cp(await makePack(), pack, { recursive: true });
-      if (entry) {
-        await mkdir(path.join(root, "vn-design"), { recursive: true });
-        await writeFile(path.join(root, "vn-design", "SKILL.md"), "x");
-      }
-      expect(await main(["skill", "md", pack], memoryIo())).toBe(0);
-      return readFile(path.join(pack, "SKILL.md"), "utf8");
-    };
-    expect(await written(true)).toContain("internal: true");
-    expect(await written(false)).not.toContain("internal");
-    await rm(repo, { recursive: true, force: true });
   });
 });
 

@@ -24,8 +24,8 @@ changed by rewriting the SVG.
    a word or a line of text: words are VN texts. A counter is one short VN text per value (or a text animation such as
    `shuffle-letters`), and typed letters are the `typewriter-cursor` text animation. A text inside an SVG is the last
    resort, with the reason `per-frame`, only when no VN text animation can do it.
-4. Before you build, write an element list: one row for each element, with the VN way or `svg <code>` and why. In a remake
-   it is `ELEMENTS.md` in the work folder; in a new video, part of the plan you show the user.
+4. Before you build, write an element list: one row for each element, with the VN way, `svg <code>` or `3d`, and why.
+   In a remake it is `ELEMENTS.md` in the work folder; in a new video, part of the plan you show the user.
 5. Check the SVG files with `vn-design svg audit <file or folder>` before you add them; fix every problem it reports.
 6. Watch the number of overlay layers. When the element list adds many picture-in-picture layers at the same time (many
    static pieces such as corner marks, grid lines, ticks, fixed frames or panel outlines that never move and that the
@@ -54,6 +54,14 @@ changed by rewriting the SVG.
 | Speed ramps, reverse, freeze | `set_clip_speed`, `reverse_clip`, `freeze_frame` | Video clips |
 | Cut-out people or objects | `set_cutout_video`, `set_cutout_image` | AI cut-out of a photo spends credits |
 | Music, sound effects, voice | `add_audio` (own file, library `musicId`, `soundEffectId`), `generate_tts` | VN's voice spends credits |
+
+## 3D: only for what is truly three-dimensional
+
+VN renders a three.js scene you write into a video (`add_3d_build`, VN for Windows 0.7.2.319 or macOS 1.9.0 or later).
+Use it for a product or logo turning, objects with depth and shadows, a camera moving through a simple set, an
+exploded view, or a rough camera-move or staging reference. A flat graphic stays a VN item or an SVG, as the rule above
+says. On an older VN, say so and offer a flat version; make it only on the user's yes. Before you plan or write a scene,
+read `vn-3d-builds.md`: what a scene cannot render, and how to keep the layer editable.
 
 ## Typical SVG elements
 

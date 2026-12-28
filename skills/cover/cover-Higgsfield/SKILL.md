@@ -2,7 +2,6 @@
 name: vn-cover-higgsfield
 description: "Higgsfield-style 16:9 YouTube covers: huge 1-3 word headline over an expressive host or cinematic still, brand accent acid lime #D2FD02 (on ~60% of covers; other covers use partner colours). Use to make a video cover in the cover-Higgsfield style."
 metadata:
-  internal: true
   version: "0.4.0"
 ---
 

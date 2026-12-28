@@ -14,11 +14,11 @@ import {
 } from "../chunks/sequence-facts.mjs";
 import {
   PLACEHOLDER_PAGES,
-  blockCallsOf,
   isExplainerPack,
   isSlicingPack,
   isVideoStylePack,
   placeholderFacts,
+  recipeBlockCalls,
   simulateFacts
 } from "../chunks/recipe-output.mjs";
 import {
@@ -81,8 +81,7 @@ function constraintsOf(input) {
 }
 var CROPPING_BLOCKS = /* @__PURE__ */ new Set(["grid_cells", "overlay_cells", "replace_cells"]);
 function cropsPhotos(pack) {
-  const stages = Object.values(pack.build?.stages ?? {});
-  return stages.some((s) => blockCallsOf(s.blocks).some((b) => CROPPING_BLOCKS.has(b.block)));
+  return recipeBlockCalls(pack.build).some((b) => CROPPING_BLOCKS.has(b.block));
 }
 function pathShapeProblem(p) {
   const slashes = p.replace(/\//g, "\\");
@@ -196,6 +195,7 @@ async function planProduction(opts) {
   const stages = [];
   const quoteSteps = [];
   const uploadSteps = [];
+  const scriptSteps = [];
   const proUses = /* @__PURE__ */ new Set();
   let readsBeats = false;
   const vn = isObject(pack.vn) ? pack.vn : {};
@@ -223,6 +223,7 @@ async function planProduction(opts) {
           if (s.tool === "analyze_music") readsBeats = true;
           if (s.quote) quoteSteps.push(`${stage}: ${s.tool}`);
           if (s.upload) uploadSteps.push(`${stage}: ${s.tool}`);
+          if (s.scriptAsset) scriptSteps.push(`${stage}: ${s.scriptAsset}`);
           if (s.tool === "set_mask" && s.args.shape === "custom")
             proUses.add(`${stage}: set_mask with the custom shape`);
         }
@@ -263,6 +264,7 @@ async function planProduction(opts) {
     checkpoints,
     quoteSteps,
     uploadSteps,
+    scriptSteps,
     // A script-driven pack plans nothing: the pack's own flow creates its project.
     mode,
     clips: slicing && mode === "single-project" ? clipCount : null,
@@ -332,6 +334,7 @@ function planText(p) {
     ...p.stages.map((s) => `- ${s.stage}: ${s.steps} steps${s.checkpoint ? `, then stop at ${s.checkpoint}` : ""}`),
     `credits: ${p.quoteSteps.length ? p.quoteSteps.join("; ") : "none"}`,
     p.uploadSteps.length ? `uploads (approving this plan approves these; credit steps are still priced one by one): ${p.uploadSteps.join("; ")}` : "uploads: none",
+    ...p.scriptSteps.length ? [`scripts of the skill that VN runs to render 3D (its author's code): ${p.scriptSteps.join("; ")}`] : [],
     `VN tools: ${p.permissions.tools.join(", ") || "none"}${p.permissions.complete ? "" : " (incomplete: fix the input problems and plan again)"}`
   ];
   if (p.agentChecks.length) lines.push("check before starting:", ...p.agentChecks.map((c) => `- ${c}`));

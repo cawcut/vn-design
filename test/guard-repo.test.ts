@@ -363,7 +363,6 @@ describe("runGuard", () => {
     "description: Demo.",
     "vn:",
     "  kinds: [video-style]",
-    "  tools: [get_project]",
     "  may_spend_credits: false",
     "  may_upload_media: false",
     "  needs: [node]",
@@ -375,21 +374,6 @@ describe("runGuard", () => {
     const r = await runGuard(await repo({ "skills/vn-design/SKILL.md": "# no frontmatter\n" }), memoryIo());
     expect(r.findings).toEqual([
       { rule: "skill.frontmatter", file: "skills/vn-design/SKILL.md", message: "SKILL.md has no frontmatter block" },
-    ]);
-  });
-
-  it("checks the tools the guide and its reference files use against the entry skill", async () => {
-    const r = await runGuard(
-      await repo({
-        "skills/vn-design/SKILL.md": entrySkill,
-        "skills/vn-design/guide/GUIDE.md": "See references/a.md. Call `add_text`.\n",
-        "skills/vn-design/guide/references/a.md": "Call `set_animation`.\n",
-      }),
-      memoryIo(),
-    );
-    expect(r.findings.map((f) => [f.file, f.message])).toEqual([
-      ["skills/vn-design/SKILL.md", "vn.tools: add_text is used in GUIDE.md but not listed"],
-      ["skills/vn-design/SKILL.md", "vn.tools: set_animation is used in references/a.md but not listed"],
     ]);
   });
 

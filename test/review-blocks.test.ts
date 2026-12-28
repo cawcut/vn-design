@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { checkSkill } from "../src/guard/skills.js";
 import type { LoadedPack } from "../src/pack/load.js";
 import { checkRecipe } from "../src/recipe/check.js";
 import { evaluateStage } from "../src/recipe/engine.js";
@@ -147,24 +146,5 @@ describe("title_text without content", () => {
     expect(() => run({ block: "title_text", as: "t", at: 0, duration: 2, template_id: null })).toThrow(
       "title_text.content: required unless template_id or text_style_id is given",
     );
-  });
-});
-
-describe("skill frontmatter lists", () => {
-  it("refuses a tool listed twice", () => {
-    const text = [
-      "---",
-      "name: demo",
-      "description: Make a thing.",
-      "vn:",
-      "  kinds: [video-style]",
-      "  tools: [get_job, update_text, update_text]",
-      "  may_spend_credits: false",
-      "  may_upload_media: false",
-      "  needs: [node]",
-      "---",
-      "# x",
-    ].join("\n");
-    expect(checkSkill("demo", text)).toContain("vn.tools: update_text is listed twice");
   });
 });

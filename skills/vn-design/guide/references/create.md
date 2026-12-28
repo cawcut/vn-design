@@ -2,8 +2,9 @@
 
 For a user who gives an idea, a topic, a script or a mood, and **no ready-made skill**: you design the look yourself and build the
 project in VN from its own items: colour clips, texts, shapes, captions, animations, keyframes, transitions and effects.
-An animated SVG is only for an element VN cannot make (`vn-native.md`). Read `vn-constraints.md` and `vn-native.md` first. If an installed style (`GUIDE.md`, "Finding styles") already fits the idea, say so
-and offer it (`produce.md`);
+An animated SVG is only for an element VN cannot make, a 3D scene only for what is truly three-dimensional
+(`vn-native.md`). Read `vn-constraints.md` and `vn-native.md` first. If an installed style (`GUIDE.md`, "Finding
+styles") already fits the idea, say so and offer it (`produce.md`);
 use this file when the user wants something of their own, or no ready-made skill fits.
 
 The result is one editable VN project. A saved style is optional (step 6).
@@ -80,7 +81,7 @@ In this order, one call per step, reading the result of each before the next:
    the voice, these clips can go into step 1 instead, as `create_project`'s `clips` (the same entries as `add_clips`).
 4. The scenes, element by element: `add_text`, `add_sticker`, `add_overlay` with `color` for panels and bars, then
    `set_animation` and `set_keyframes`; an SVG element (`add_overlay` with its file, or `add_svg`) only where the list
-   gives a reason.
+   gives a reason; a 3D scene (`add_3d_build`) only where the list says `3d`.
 5. Captions: `import_srt` (or the voiced captions, given the look with `update_text`). A second language goes in as
    one bilingual SRT (or VN's cloud translation keeping the original), not a second caption track.
 6. Transitions, effects, music, if the brief has any.

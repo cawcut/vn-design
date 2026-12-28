@@ -2,7 +2,6 @@
 name: vn-bust-face-expressions
 description: "A flat, front-facing bust of a character on a plain dark-blue background, camera still. Use for a video in the bust-face-expressions style."
 metadata:
-  internal: true
   version: "0.6.0"
 ---
 

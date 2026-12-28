@@ -2,7 +2,6 @@
 name: vn-pendulum-device-reveal
 description: "A logo on a rope swings across a desktop browser window and a phone mock-up; the rope line wipes each colour page and its headline into the next, cued by the narration. Use for a video in the pendulum-device-reveal style."
 metadata:
-  internal: true
   version: "0.4.0"
 ---
 

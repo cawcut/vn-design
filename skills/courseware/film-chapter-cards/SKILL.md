@@ -2,7 +2,6 @@
 name: vn-film-chapter-cards
 description: "A short video of title cards in a cinematic film look: a wide 2.35:1 frame with a warm grainy light-leak backdrop, thin scratches, small typewriter captions along the top and the foot. Use for a video in the film-chapter-cards style."
 metadata:
-  internal: true
   version: "0.4.0"
 ---
 
