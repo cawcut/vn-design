@@ -552,7 +552,6 @@ export {
   CALLOUT_KINDS,
   parseMode,
   isRefArg,
-  SUPPORTED_TOOLS,
   PREVIEW_MAX_SIZE,
   MAX_OVERLAYS_PER_CALL,
   cloneState,

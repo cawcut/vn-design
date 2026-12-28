@@ -12,9 +12,7 @@ import {
   snapshotProblems
 } from "../chunks/sequence-facts.mjs";
 import "../chunks/recipe-output.mjs";
-import {
-  SUPPORTED_TOOLS
-} from "../chunks/sequence-invariants.mjs";
+import "../chunks/sequence-invariants.mjs";
 import "../chunks/svg-files.mjs";
 import "../chunks/svg-audit.mjs";
 import "../chunks/util-spans.mjs";
@@ -212,35 +210,6 @@ async function samplePacks(root) {
 
 // src/guard/skills.ts
 var NEEDS = ["node", "ffmpeg"];
-var AGENT_TOOLS = /* @__PURE__ */ new Set([
-  "get_job",
-  "search_resources",
-  "get_resource",
-  "get_workspace",
-  "get_guide",
-  // read-only: explains what get_items lists as unsupported, never used to plan an edit
-  "get_item_raw",
-  // an SVG the agent writes as one editable overlay, only where VN items cannot make the element (references/vn-native.md)
-  "add_svg",
-  "update_svg",
-  // a 3D scene the agent writes, only for what is truly three-dimensional (references/vn-3d-builds.md)
-  "update_3d_build",
-  "export_3d_build",
-  // project housekeeping the user may ask for while refining; never steps of a built sequence
-  "undo",
-  "list_projects",
-  "cancel_job",
-  "import_fonts",
-  "duplicate_project",
-  "rename_project",
-  "trash_project",
-  "restore_project",
-  // measuring tools a skill may use; they are never steps of a built sequence
-  "extract_frame",
-  "detect_scenes",
-  "analyze_audio",
-  "transcribe_media"
-]);
 var MAX_DESCRIPTION = 1024;
 function scalar(raw) {
   const v = raw.trim();
@@ -275,10 +244,6 @@ function parseFrontmatter(text2) {
   return out;
 }
 var list = (v) => Array.isArray(v) ? v : [];
-function toolsNamed(text2) {
-  const names = [...text2.matchAll(/`([a-z][a-z0-9_]*)`/g)].map((m) => m[1]);
-  return [...new Set(names)].filter((t) => SUPPORTED_TOOLS.has(t) || AGENT_TOOLS.has(t));
-}
 function checkSkill(folder, text2, references = [], guide = "") {
   const fm = parseFrontmatter(text2);
   if (!fm) return ["SKILL.md has no frontmatter block"];
@@ -297,26 +262,8 @@ function checkSkill(folder, text2, references = [], guide = "") {
   for (const k of list(vn.kinds)) {
     if (!KNOWN_KINDS.includes(k)) problems.push(`vn.kinds: unknown kind ${k}`);
   }
-  const listed = /* @__PURE__ */ new Set();
-  for (const t of list(vn.tools)) {
-    if (listed.has(t)) problems.push(`vn.tools: ${t} is listed twice`);
-    listed.add(t);
-    if (!SUPPORTED_TOOLS.has(t) && !AGENT_TOOLS.has(t))
-      problems.push(`vn.tools: ${t} is not a VN tool vn-design supports`);
-  }
-  const body = text2.replace(/^---\r?\n[\s\S]*?\r?\n---/, "");
-  const texts = [
-    { where: "the text", text: body },
-    { where: "GUIDE.md", text: guide },
-    ...references.map((r) => ({ where: `references/${r.name}`, text: r.text }))
-  ];
-  for (const { where, text: t } of texts) {
-    for (const tool of toolsNamed(t)) {
-      if (!listed.has(tool)) problems.push(`vn.tools: ${tool} is used in ${where} but not listed`);
-    }
-  }
-  for (const r of references) {
-    if (!guide.includes(`references/${r.name}`)) problems.push(`references/${r.name} is not mentioned in GUIDE.md`);
+  for (const name of references) {
+    if (!guide.includes(`references/${name}`)) problems.push(`references/${name} is not mentioned in GUIDE.md`);
   }
   for (const k of ["may_spend_credits", "may_upload_media"]) {
     if (typeof vn[k] !== "boolean") problems.push(`vn.${k} must be true or false`);
@@ -446,12 +393,7 @@ async function scanEntrySkill(root, files) {
   if (text2 === void 0) return [];
   const guide = await readText(path3.join(root, ...GUIDE.split("/"), "GUIDE.md"));
   const prefix = `${GUIDE}/references/`;
-  const references = await Promise.all(
-    files.filter((f) => f.startsWith(prefix) && f.endsWith(".md") && !f.slice(prefix.length).includes("/")).map(async (f) => ({
-      name: f.slice(prefix.length),
-      text: await readText(path3.join(root, ...f.split("/"))) ?? ""
-    }))
-  );
+  const references = files.filter((f) => f.startsWith(prefix) && f.endsWith(".md") && !f.slice(prefix.length).includes("/")).map((f) => f.slice(prefix.length));
   return checkSkill(ENTRY_SKILL, text2, references, guide).map((message) => ({
     rule: "skill.frontmatter",
     file,

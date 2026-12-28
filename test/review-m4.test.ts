@@ -184,7 +184,6 @@ describe("skill frontmatter is valid YAML", () => {
       `description: ${description}`,
       "vn:",
       "  kinds: [video-style]",
-      "  tools: [get_job]",
       "  may_spend_credits: false",
       "  may_upload_media: false",
       "  needs: [node]",

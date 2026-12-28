@@ -47,9 +47,8 @@ run `npm run bundle` and commit the result; `npm test` fails while the two diffe
 
 ## Changing the guide
 
-- `skills/vn-design/guide/GUIDE.md` routes the agent to one reference file per mode. A new reference must be linked from `GUIDE.md`, and
-  every VN tool a reference names must be listed in `vn.tools` in the frontmatter; `npm run guard` checks both, and the
-  tool list of `skills/vn-design/SKILL.md`.
+- `skills/vn-design/guide/GUIDE.md` routes the agent to one reference file per mode. A new reference must be linked from `GUIDE.md`;
+  `npm run guard` checks it.
 - Write for the agent: what to do, in order, with the tool names and the stops for the user. Say plainly what VN cannot
   do; never describe an effect VN does not have.
 - Try the change with a real agent and VN, and say in the pull request which VN version and which agent you used.
