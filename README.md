@@ -317,8 +317,9 @@ What it measures stays in a work folder, never in a skill: see [the FAQ](#faq).
 ## Permissions
 
 VN-Design runs only on your computer: the command line reads and writes local files, and the agent makes every VN MCP
-call. It never runs files from a skill. One command goes to the network: `vn-design install` fetches skills from
-GitHub with the `skills` tool (`DISABLE_TELEMETRY=1` turns off that tool's usage reporting), run through `npx`.
+call. A skill can carry code, such as a 3D scene script that VN renders; `plan` names each scene script. One command goes to
+the network: `vn-design install` fetches skills from GitHub with the `skills` tool (`DISABLE_TELEMETRY=1` turns off
+that tool's usage reporting), run through `npx`.
 
 The command line is the script `scripts/vn-design.mjs` of the `vn-design` skill. In Claude Code, you can let the agent
 run it without asking each time by allowing `node <path to the skill>/scripts/vn-design.mjs *`. That includes `install`,

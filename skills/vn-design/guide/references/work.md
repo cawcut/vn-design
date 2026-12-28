@@ -71,6 +71,7 @@ should look at and the limits you know of ("VN cannot do X, so Y").
 |---|---|
 | What costs credits, what is uploaded, what VN refuses | `vn-constraints.md` |
 | Which VN item makes an element, and when an SVG is allowed | `vn-native.md`, then `vn-svg.md` |
+| When a 3D scene is right, and how to make one | `vn-native.md` ("3D"), then `vn-3d-builds.md` |
 | Which transition, animation or effect matches what I see in a reference | `recreate.md` section 4 |
 | How to measure a reference video (cuts, motion, colour, sound) | `recreate.md`, and `formats/analysis-files.md` for the output |
 | How to plan and build a video from an idea | `create.md` |

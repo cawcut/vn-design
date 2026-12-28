@@ -59,22 +59,9 @@ changed by rewriting the SVG.
 
 VN renders a three.js scene you write into a video (`add_3d_build`, VN for Windows 0.7.2.319 or macOS 1.9.0 or later).
 Use it for a product or logo turning, objects with depth and shadows, a camera moving through a simple set, an
-exploded view, or a rough camera-move or staging reference. Read VN's `get_guide` topic `3d-builds` before you write
-the scene (`3d-builds-reference` for such a reference).
-
-- A flat graphic stays a VN item or an SVG, as the rule above says. Words stay VN texts over the scene; the slide,
-  scale and fade of the whole layer stay VN keyframes and transitions.
-- In the element list the way is `3d`, with why depth is needed. Tell the user the layer is one video to VN: a change
-  inside it is a new render (`update_3d_build`, which keeps the item's place, time and keyframes). Tell them before a
-  render that takes minutes.
-- Write the `scriptPath` of the last call into `PROGRESS.md`: VN for Windows does not list it in `get_items`.
-- Glass: `MeshPhysicalMaterial` with `transmission` refracts what is inside the scene, not the VN layers under a
-  transparent overlay (there it renders as a flat milky shape). Put what must show through the glass in the scene, on a
-  `background`.
-- Path-traced light (caustics, light bouncing inside glass, soft global light), simulations, HDRI and depth of field are
-  not possible: say so and point to Blender (`export_3d_build` saves the scene for it). Do not fake them: offer an
-  approximation and make it only on the user's yes; without one, use a plain material.
-- On an older VN, say so and offer a flat version; make it only on the user's yes.
+exploded view, or a rough camera-move or staging reference. A flat graphic stays a VN item or an SVG, as the rule above
+says. On an older VN, say so and offer a flat version; make it only on the user's yes. Before you plan or write a scene,
+read `vn-3d-builds.md`: what a scene cannot render, and how to keep the layer editable.
 
 ## Typical SVG elements
 

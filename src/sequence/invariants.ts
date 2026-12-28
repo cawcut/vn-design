@@ -10,6 +10,7 @@ export const SUPPORTED_TOOLS = new Set([
   "set_beats",
   "add_overlay",
   "add_svg",
+  "add_3d_build",
   "update_overlay",
   "set_animation",
   "add_text",
@@ -81,6 +82,7 @@ export const REVISION_TOOLS = new Set([
   "add_audio",
   "add_overlay",
   "add_svg",
+  "add_3d_build",
   "update_overlay",
   "set_animation",
   "add_text",
@@ -311,6 +313,12 @@ const TIMED_TOOLS = new Set([
   "generate_tts",
 ]);
 
+/** How the rules remember an item of a track: as the tool that puts a file there. */
+const trackOrigin = (track: unknown) => (track === "main" ? "add_clips" : "add_overlay");
+
+/** The tool a step counts as: a 3D scene is an overlay or a main-track clip like any other, so that track's rules are its own. */
+const placedAs = (s: Step) => (s.tool === "add_3d_build" ? trackOrigin(s.args.track) : s.tool);
+
 /**
  * Whether a step depends on where the clips of the main track are: it places something at a time after the start (atSec,
  * or a list of overlays, stickers or keyframes: a time of 0 comes before any transition), imports an SRT (its own times
@@ -319,8 +327,9 @@ const TIMED_TOOLS = new Set([
 function dependsOnPosition(s: Step): boolean {
   const a = s.args;
   if (s.tool === "import_srt" || s.tool === "move_clip") return true;
-  if (s.tool === "add_clips") return a.insertAt !== undefined;
-  if (!TIMED_TOOLS.has(s.tool)) return false;
+  const tool = placedAs(s);
+  if (tool === "add_clips") return a.insertAt !== undefined;
+  if (!TIMED_TOOLS.has(tool)) return false;
   const lists = [a.overlays, a.stickers, a.keyframes].flatMap((l) => (Array.isArray(l) ? l : []));
   const times = [
     a.atSec,
@@ -461,7 +470,7 @@ function recordStep(s: Step, target: RefArg | undefined, state: SequenceState): 
     state.imported = true;
   }
   if (s.tool === "set_transition" && isAiTransition(s.args)) state.aiTransition = true;
-  if (TIMED_TOOLS.has(s.tool) && dependsOnPosition(s)) state.timedPlaced = true;
+  if (TIMED_TOOLS.has(placedAs(s)) && dependsOnPosition(s)) state.timedPlaced = true;
   if (s.tool === "generate_tts" || (s.tool === "set_text_voice" && isRealVoice(s.tool, s.args.voiceId))) {
     state.voiced = true;
   }
@@ -469,11 +478,11 @@ function recordStep(s: Step, target: RefArg | undefined, state: SequenceState): 
     if (s.args.reversed === true) reversed.add(keyOf(target));
     else reversed.delete(keyOf(target));
   }
-  if (s.saveAs) origin.set(s.saveAs, s.tool);
+  if (s.saveAs) origin.set(s.saveAs, placedAs(s));
   if (s.tool === "duplicate_items" && s.saveAs) recordCopies(s.saveAs, duplicatedItems(s), state);
   if (s.tool === "move_to_track" && s.saveAs && target) {
     // The clip is on the other track now and keeps its keyframes and its direction under the new id.
-    origin.set(s.saveAs, s.args.target === "overlay" ? "add_overlay" : "add_clips");
+    origin.set(s.saveAs, trackOrigin(s.args.target));
     const from = keyOf(target);
     const to = `${s.saveAs}#0`;
     const frames = keyframed.get(from);
@@ -526,7 +535,8 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
       s.tool === "duplicate_items" &&
       duplicatedItems(s).length > 0 &&
       duplicatedItems(s).every((r) => r !== undefined && origin.get(r.$ref) === "add_clips");
-    if (state.timedPlaced && ((s.tool === "add_clips" && s.args.insertAt !== undefined) || copiesMain)) {
+    const inserts = placedAs(s) === "add_clips" && s.args.insertAt !== undefined;
+    if (state.timedPlaced && (inserts || copiesMain)) {
       v(
         "seq.insert_shift",
         `${s.tool} puts a clip into the main track after something was placed at a time: the later clips move back under it, so insert first`,
@@ -596,7 +606,7 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
     if (
       s.tool === "set_aspect_ratio" &&
       ([...origin.values()].some((o) => o === "add_clips" || o === "add_overlay") ||
-        seq.steps.slice(0, i).some((p) => p.tool === "add_clips" || p.tool === "add_overlay")) &&
+        seq.steps.slice(0, i).some((p) => placedAs(p) === "add_clips" || placedAs(p) === "add_overlay")) &&
       !later.some(hasCrop)
     ) {
       v("seq.aspect_without_crop_reset", "set_aspect_ratio clears crops; reset them afterwards");

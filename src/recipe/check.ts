@@ -5,6 +5,7 @@ import { stripBom } from "../pack/files.js";
 import type { Inputs, LoadedPack, PackInput } from "../pack/load.js";
 import { isListInput, isMediaInput } from "../pack/load.js";
 import { isObject, type Json, type Problem } from "../pack/types.js";
+import { hasVersions } from "../pack/version.js";
 import { cloneState, forgetItems, newSequenceState } from "../sequence/invariants.js";
 import { type Facts, MODES, type Mode, STAGES, type Stage, type Step } from "../sequence/types.js";
 import { expectOf, expectProblems } from "../verify/expect.js";
@@ -18,6 +19,7 @@ import {
   isVideoStylePack,
   pathsForMode,
   placeholderFacts,
+  recipeBlockCalls,
   sequenceProblems,
   simulateFacts,
 } from "./engine.js";
@@ -550,13 +552,25 @@ function dryRun(pack: LoadedPack, recipe: BuildRecipe, mode: Mode, base: DryRunB
   return out;
 }
 
+/** Blocks that need a newer VN than the skill names as its oldest. */
+function versionProblems(pack: LoadedPack, recipe: BuildRecipe): Problem[] {
+  const names = new Set(recipeBlockCalls(recipe).map((c) => c.block));
+  return [...names].flatMap((name) => {
+    const min = blockSpec(name)?.minVersion;
+    if (!min || hasVersions(pack.vn.min_version, min)) return [];
+    const message = `the recipe uses ${name}: vn.min_version needs at least Windows ${min.windows} and macOS ${min.macos}`;
+    return [{ rule: "vn.min_version", message }];
+  });
+}
+
 /** Problems with a pack's build block: its shape, its blocks and references, then a dry run of every stage. */
 export function checkRecipe(pack: LoadedPack, raw: unknown): Problem[] {
   const shape = checkShape(raw);
   if (shape.length) return shape.map(problem);
   const recipe = raw as BuildRecipe;
   const statics = [...checkBlocks(pack, recipe), ...svgColourProblems(pack, recipe)];
-  if (statics.length) return statics.map(problem);
+  const versions = versionProblems(pack, recipe);
+  if (statics.length) return [...versions, ...statics.map(problem)];
   // Dry-run in both modes, so a block that only runs in one is checked too; a recipe without modes gives the same
   // problems twice, which the set keeps once.
   const examples = Object.fromEntries(STAGES.map((st) => [st, exampleFacts(pack, st)]));
@@ -566,5 +580,5 @@ export function checkRecipe(pack: LoadedPack, raw: unknown): Problem[] {
     filledPacks: placeholderPacks(pack),
     examples,
   };
-  return [...new Set(MODES.flatMap((m) => dryRun(pack, recipe, m, base)))].map(problem);
+  return [...versions, ...[...new Set(MODES.flatMap((m) => dryRun(pack, recipe, m, base)))].map(problem)];
 }

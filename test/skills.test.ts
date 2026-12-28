@@ -140,6 +140,7 @@ describe("checkSkill", () => {
       "refine.md",
       "slice.md",
       "vendor.md",
+      "vn-3d-builds.md",
       "vn-constraints.md",
       "vn-native.md",
       "vn-svg.md",

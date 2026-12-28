@@ -31,6 +31,7 @@ import "../chunks/flows-geometry.mjs";
 import "../chunks/text-chars.mjs";
 import "../chunks/util-colour.mjs";
 import "../chunks/util-round.mjs";
+import "../chunks/pack-version.mjs";
 import {
   KNOWN_KINDS,
   isObject,
@@ -222,8 +223,7 @@ var AGENT_TOOLS = /* @__PURE__ */ new Set([
   // an SVG the agent writes as one editable overlay, only where VN items cannot make the element (references/vn-native.md)
   "add_svg",
   "update_svg",
-  // a 3D scene the agent writes, only for what is truly three-dimensional (references/vn-native.md)
-  "add_3d_build",
+  // a 3D scene the agent writes, only for what is truly three-dimensional (references/vn-3d-builds.md)
   "update_3d_build",
   "export_3d_build",
   // project housekeeping the user may ask for while refining; never steps of a built sequence

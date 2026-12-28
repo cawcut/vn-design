@@ -19,6 +19,7 @@ import "../chunks/cli-files.mjs";
 import "../chunks/text-chars.mjs";
 import "../chunks/util-colour.mjs";
 import "../chunks/util-round.mjs";
+import "../chunks/pack-version.mjs";
 import {
   isObject
 } from "../chunks/pack-types.mjs";

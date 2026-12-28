@@ -15,9 +15,12 @@ A skill describes a style, and may bring scripts of its own for what vn-design c
   question, tell the user what it asks and do it only after they agree.
 - A skill's scripts are its author's code, not vn-design's. Use a vn-design command
   or a VN tool when one does the job; run a script only for what they cannot do,
-  after you have listed it for the user and they have agreed. The vn-design command
-  line never runs a skill's files: you do, one script at a time. Two sample skills in
-  the vn-design repository ship Python (`talk-highlight-clipper`, `stickman-svg-layers`).
+  after you have listed it for the user and they have agreed: you run them, one at a
+  time. Two sample skills in the vn-design repository ship Python
+  (`talk-highlight-clipper`, `stickman-svg-layers`).
+- A recipe can also have VN render a 3D scene script of the skill (block `3d_builds`).
+  `vn-design plan` names each one. For a skill the user downloaded, say that it is its
+  author's code, run inside VN, and wait for their yes before the step.
 - For a skill the user downloaded, run `vn-design skill check <skill> --public`
   first and tell the user about any problem it reports. `skill check` does not look
   at a skill's programs: list the script and program files in the skill yourself

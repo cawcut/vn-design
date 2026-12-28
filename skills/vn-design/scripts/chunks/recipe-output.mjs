@@ -41,6 +41,9 @@ import {
   round5
 } from "./util-round.mjs";
 import {
+  MIN_3D_VERSION
+} from "./pack-version.mjs";
+import {
   isObject
 } from "./pack-types.mjs";
 import {
@@ -668,7 +671,7 @@ function strokeOf(value, at) {
 var CREDIT_RULES = "Ask the user first: call without maxCredits to get the price (credits_confirmation_required: requiredCredit and remainCredit), tell them the numbers, and call again with maxCredits at least requiredCredit only after they agree. It runs as a job: follow it with get_job and never repeat the call (it would charge again).";
 
 // src/recipe/engine.ts
-import path2 from "node:path";
+import path3 from "node:path";
 
 // src/recipe/args.ts
 var isNum = (v) => typeof v === "number" && Number.isFinite(v);
@@ -735,6 +738,100 @@ function validateArgs(spec, args, where) {
       throw new UsageError(`${at}: must be a list of at most ${MAX_LIST} items`);
   }
 }
+
+// src/recipe/blocks/3d-builds.ts
+import { readFileSync } from "node:fs";
+import path2 from "node:path";
+var MAX_SCRIPT_BYTES = 512 * 1024;
+var TRACKS = ["overlay", "main"];
+function assetName(file, assets, dir, at) {
+  const name = assets.find((a) => path2.join(dir, ...a.split("/")) === file);
+  if (name === void 0) throw new UsageError(`${at}: must be an $asset of the skill`);
+  if (!name.endsWith(".js")) throw new UsageError(`${at}: must be a .js file`);
+  return name;
+}
+function sceneText(file, params, at) {
+  const text = `const PARAMS = ${JSON.stringify(params)};
+${readFileSync(file, "utf8")}`;
+  if (Buffer.byteLength(text) > MAX_SCRIPT_BYTES)
+    throw new UsageError(`${at}: the script with its params is over 512 KB`);
+  return text;
+}
+var scene3dBlock = {
+  name: "3d_builds",
+  kind: "output",
+  minVersion: MIN_3D_VERSION,
+  args: {
+    script: { type: "string", required: true, fromInput: true },
+    // Values the script reads as PARAMS.
+    params: { type: "object" },
+    // Files the script loads as assets/<file name>.
+    assets: { type: "string[]", fromInput: true },
+    track: { type: "string", enum: [...TRACKS] },
+    // overlay: where it starts. main: the clip it goes before (the end when left out).
+    at: { type: "number", min: 0, max: MAX_SECONDS },
+    insert_at: { type: "integer", min: 0 },
+    duration: { type: "number", min: 0.1, max: 3600, required: true },
+    fps: { type: "integer", min: 1, max: 120 },
+    width: { type: "integer", min: 16, max: 3840 },
+    height: { type: "integer", min: 16, max: 3840 },
+    background: { type: "string" },
+    frame: { type: "object" },
+    opacity: { type: "number", min: 0, max: 1 },
+    rotation: { type: "number", min: -3600, max: 3600 }
+  },
+  run(a, ctx) {
+    const at = `${ctx.where} 3d_builds`;
+    const track = a.track ?? "overlay";
+    if (track === "overlay") {
+      if (a.at === void 0) throw new UsageError(`${at}.at: needed for an overlay`);
+      if (a.insert_at !== void 0) throw new UsageError(`${at}.insert_at: only for the main track`);
+    } else {
+      for (const k of ["at", "frame", "opacity", "rotation"]) {
+        if (a[k] !== void 0) throw new UsageError(`${at}.${k}: only for an overlay`);
+      }
+    }
+    if (a.width === void 0 !== (a.height === void 0))
+      throw new UsageError(`${at}: width and height go together`);
+    for (const k of ["width", "height"]) {
+      if (a[k] !== void 0 && a[k] % 2 !== 0) throw new UsageError(`${at}.${k}: must be even`);
+    }
+    if (a.frame !== void 0) checkFrame(a.frame, at);
+    const dir = ctx.pack.dir;
+    const script = assetName(a.script, ctx.pack.assets ?? [], dir, `${at}.script`);
+    const assets = a.assets === void 0 ? [] : pathList(a.assets, `${at}.assets`);
+    const params = {
+      ...a.params,
+      ...assets.length ? { files: assets.map((f) => path2.basename(f)) } : {}
+    };
+    ctx.steps.add(
+      "add_3d_build",
+      {
+        projectId: PROJECT,
+        script: sceneText(a.script, params, `${at}.script`),
+        track,
+        ...given(a, {
+          at: "atSec",
+          insert_at: "insertAt",
+          duration: "durationSec",
+          fps: "fps",
+          width: "width",
+          height: "height",
+          background: "background",
+          frame: "frame",
+          opacity: "opacity",
+          rotation: "rotation"
+        }),
+        ...assets.length ? { assets } : {}
+      },
+      { saveAs: ctx.as ?? null, rebase: "bound", scriptAsset: script }
+    );
+    ctx.notes.push(
+      `3d_builds runs the skill's script ${script} inside VN to render the scene; a long one runs as a job (follow it with get_job, do not add it again).`
+    );
+  }
+};
+var SCENE_BLOCKS = [scene3dBlock];
 
 // src/recipe/blocks/audio.ts
 var MAX_BEATS = 5e3;
@@ -2847,7 +2944,7 @@ var mediaClipsBlock = {
     }
     const how = given(a, { duration: "durationSec", trim_start: "trimStartSec", trim_end: "trimEndSec" });
     const look = a.crop === void 0 ? {} : { crop: cropOf(a.crop, `${ctx.where} media_clips.crop`, MIN_CROP) };
-    const clips = a.segments === void 0 ? paths.map((path3) => ({ path: path3, ...how, ...look })) : segmentClips(a, paths, look, `${ctx.where} media_clips.segments`);
+    const clips = a.segments === void 0 ? paths.map((path4) => ({ path: path4, ...how, ...look })) : segmentClips(a, paths, look, `${ctx.where} media_clips.segments`);
     if (a.insert_at !== void 0) {
       ctx.notes.push(
         "media_clips insert_at puts the clips before the one at that position: later clips move back, so use it before blocks that use timeline times. A list of more than 30 files goes in several calls, each placed after the last on the assumption that every file imports."
@@ -3505,8 +3602,8 @@ var pageClipsBlock = {
       "page_clips: each page is a clip on the main track as long as the page; VN has no page tool; set the transitions between the pages in the style stage with transitions, when the ids of the clips are known."
     );
     const clips = pages.map((p, i) => {
-      const path3 = media[i];
-      return path3 === void 0 ? { color: colour, durationSec: p.durationSec } : { path: path3, durationSec: p.durationSec };
+      const path4 = media[i];
+      return path4 === void 0 ? { color: colour, durationSec: p.durationSec } : { path: path4, durationSec: p.durationSec };
     });
     for (let i = 0; i < clips.length; i += MAX_CLIPS_PER_CALL) {
       ctx.steps.add(
@@ -4043,7 +4140,7 @@ var overlaysBlock = {
         }
       }
       svg = paths.some(isSvg);
-      sources = paths.map((path3) => ({ path: path3 }));
+      sources = paths.map((path4) => ({ path: path4 }));
     } else {
       const color = a.color;
       colorOf(color, `${at}.color`, { names: VN_COLORS });
@@ -4433,6 +4530,7 @@ var BLOCKS = Object.fromEntries(
     ...AUDIO_BLOCKS,
     ...OVERLAY_BLOCKS,
     ...SVG_BLOCKS,
+    ...SCENE_BLOCKS,
     ...PAGE_BLOCKS,
     ...PATCH_BLOCKS,
     ...CREDIT_BLOCKS
@@ -4445,6 +4543,9 @@ var MAX_LOOP = 500;
 var MAX_ENTRIES = 5e3;
 function blockCallsOf(entries) {
   return entries.flatMap((e) => isBlockCall(e) ? [e] : blockCallsOf(e.blocks ?? []));
+}
+function recipeBlockCalls(recipe) {
+  return Object.values(recipe?.stages ?? {}).flatMap((s) => blockCallsOf(s.blocks));
 }
 var isBlockCall = (e) => typeof e.block === "string";
 var isSlicingPack = (pack) => Array.isArray(pack.kinds) && pack.kinds.includes("clip-slicing");
@@ -4503,7 +4604,7 @@ function checkRequires(facts, paths, stage) {
 }
 function allowedFiles(env) {
   const files = /* @__PURE__ */ new Set();
-  for (const a of env.pack.assets ?? []) files.add(path2.join(env.pack.dir, ...a.split("/")));
+  for (const a of env.pack.assets ?? []) files.add(path3.join(env.pack.dir, ...a.split("/")));
   for (const v of Object.values(env.inputs))
     for (const f of Array.isArray(v) ? v : [v]) if (typeof f === "string") files.add(f);
   return files;
@@ -4687,7 +4788,7 @@ export {
   resolveValue,
   range,
   given,
-  blockCallsOf,
+  recipeBlockCalls,
   isBlockCall,
   isSlicingPack,
   isExplainerPack,

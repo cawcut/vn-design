@@ -437,9 +437,10 @@ CawCut, only when the skill enables it → other AI tools.
 
 A skill **describes**; it never **directs**.
 
-- vn-design itself never runs files from a skill. A skill may carry its own
-  programs (a script-driven skill); `skill check` does not look at them, so treat
-  them like any downloaded program and run them only from a source you trust.
+- A skill may carry code: its own programs (a script-driven skill), and 3D scene
+  scripts its recipe has VN render (`3d_builds`, `recipes.md`). `skill check` does
+  not look inside them, so treat them like any downloaded program and run them only
+  from a source you trust.
 - The VN calls an agent makes come from sequences that `vn-design build`
   generates from the recipe, using a fixed set of VN tools. A recipe cannot add
   other tools, such as ones that delete projects.

@@ -11,6 +11,7 @@ import {
 // src/pack/version.ts
 var PLATFORM_LABEL = { windows: "Windows", macos: "macOS" };
 var DEFAULT_MIN_VERSION = { windows: "0.6.4.282", macos: "1.7.0 (917)" };
+var MIN_3D_VERSION = { windows: "0.7.2.319", macos: "1.9.0" };
 var normalize = (v) => v.trim().replace(/^(\d+(?:\.\d+)*)\s*\((\d+)\)$/, "$1.$2");
 var isVersion = (text) => /^\d+(\.\d+)*$/.test(normalize(text));
 function compareVersions(a, b) {
@@ -28,6 +29,12 @@ function readWorkspaceLine(text) {
   const version = raw === void 0 ? void 0 : normalize(raw);
   const platform = /\bon (windows|macos)\b/i.exec(text)?.[1]?.toLowerCase();
   return { ...version ? { version } : {}, ...platform ? { platform } : {} };
+}
+function hasVersions(min, required) {
+  return VN_PLATFORMS.every((p) => {
+    const v = minVersionFor(min, p);
+    return v !== void 0 && isVersion(v) && compareVersions(v, required[p]) >= 0;
+  });
 }
 function checkPlatformFlag(value) {
   if (value !== void 0 && !includes(VN_PLATFORMS, value)) {
@@ -69,8 +76,10 @@ function vnVersionWarning(minVersion, run) {
 
 export {
   DEFAULT_MIN_VERSION,
+  MIN_3D_VERSION,
   compareVersions,
   readWorkspaceLine,
+  hasVersions,
   checkPlatformFlag,
   parseVnRuntime,
   minVersionText,

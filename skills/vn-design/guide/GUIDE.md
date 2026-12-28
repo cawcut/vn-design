@@ -64,9 +64,9 @@ plan yourself, see `references/create.md`), and show the user the number of VN c
 what costs credits and what uploads their media. Pass `--vn-version "<first line of get_workspace>"` so that the plan
 warns when VN is older than the skill's `vn.min_version`; tell the user about that warning.
 
-**When to wait for a yes:** only when the plan declares credits or uploads of the user's media, needs VN Pro the user lacks, or a
-choice that changes the result is still open. When the user has chosen everything the plan is made of (the look, the colours, the
-content) and it declares no credits and no uploads, show the plan as information and start at once: do not ask "start?" again.
+**When to wait for a yes:** only when the plan declares credits or uploads of the user's media, needs VN Pro the user lacks,
+runs a 3D scene script of a downloaded skill, or a choice that changes the result is still open. When the user has chosen everything the plan is made of (the look, the colours, the
+content) and none of the cases above applies, show the plan as information and start at once: do not ask "start?" again.
 A yes to a plan that lists uploads covers all of them, so do not ask about those again while you run; credits are still quoted
 per call. Put every open choice (which components, which colours, the topic) into one round of questions, not several.
 
@@ -79,7 +79,7 @@ it at the next stop.
 Pick one, read its file in full, and follow it. Read `references/vn-constraints.md`
 first in every mode, and `references/vn-native.md` in every mode that puts something on screen: VN's own items first,
 an SVG only with a reason (`references/vn-svg.md` before you draw one), a 3D scene only for what is truly
-three-dimensional (`references/vn-native.md`, "3D").
+three-dimensional (`references/vn-3d-builds.md` before you write one).
 
 | The user wants | Read | Cost and uploads |
 |---|---|---|
