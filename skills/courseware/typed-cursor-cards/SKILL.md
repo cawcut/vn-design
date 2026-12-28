@@ -2,7 +2,6 @@
 name: vn-typed-cursor-cards
 description: "A short video of text cards in a terminal look: a near black backdrop with soft light rays, a large white text that is typed out letter by letter with VN's block cursor. Use for a video in the typed-cursor-cards style."
 metadata:
-  internal: true
   version: "0.1.0"
 ---
 

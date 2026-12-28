@@ -40,8 +40,7 @@ run `npm run bundle` and commit the result; `npm test` fails while the two diffe
 
 - Put it in `skills/<category>/<name>/` and make it pass `vn-design skill check --public`.
 - Write its `SKILL.md` with `vn-design skill md skills/<category>/<name>`; `npm run guard` fails when it is missing or
-  out of date. It also hides the style from the `skills` tool until it is named (`metadata.internal`), so that
-  installing the repository gives the `vn-design` skill only.
+  out of date.
 - Every media file names its origin and its licence. Add only media you have the right to redistribute; describing a look
   needs no licence, shipping a file does.
 - Show it working: a few preview frames, or a short clip of a project built from it, in the pull request.

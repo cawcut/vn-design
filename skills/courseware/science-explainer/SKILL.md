@@ -2,7 +2,6 @@
 name: vn-science-explainer
 description: "An explainer video made of pages: each page is a picture or a colour card with a title on VN's main track, as long as the narration of that page, with the narration and its captions. Use for a video in the science-explainer style."
 metadata:
-  internal: true
   version: "0.2.0"
 ---
 

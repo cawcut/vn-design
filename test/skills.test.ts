@@ -283,17 +283,17 @@ describe("the entry skill", () => {
   });
 
   // `npx skills add cawcut/vn-design -g` installs every skill it shows without asking when an agent runs it
-  it("is the only skill the skills tool shows: every other one is hidden until it is named", async () => {
+  it("shows the skills tool every skill, so that installing the repository gives all of them", async () => {
     const files = (await listFiles(skills)).map((f) => f.rel).filter((f) => path.basename(f) === "SKILL.md");
-    const shown: string[] = [];
+    const hidden: string[] = [];
     for (const f of files) {
       const fm = parseFrontmatter(await readFile(path.join(skills, f), "utf8"));
       const metadata = fm?.metadata as { internal?: unknown } | undefined;
-      if (String(metadata?.internal) !== "true") shown.push(f);
+      if (String(metadata?.internal) === "true") hidden.push(f);
     }
     // one for each sample skill, and the entry skill
     expect(files).toHaveLength((await sampleSkillDirs()).length + 1);
-    expect(shown).toEqual(["vn-design/SKILL.md"]);
+    expect(hidden).toEqual([]);
   });
 
   it("has valid frontmatter, reaches every task through the guide and lists the tools those tasks name", async () => {

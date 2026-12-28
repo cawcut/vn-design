@@ -460,16 +460,13 @@ function renderStyleSkill(skill) {
   if (!name) return void 0;
   const { trigger, topic } = useOf(skill.name, skill.kinds);
   const summary = firstSentence(skill.summary) || `VN Design skill ${skill.name}.`;
-  const metadata = [
-    skill.internal ? "  internal: true\n" : "",
-    skill.version ? `  version: ${JSON.stringify(skill.version)}
-` : ""
-  ].join("");
+  const metadata = skill.version ? `metadata:
+  version: ${JSON.stringify(skill.version)}
+` : "";
   return `---
 name: ${name}
 description: ${JSON.stringify(`${summary} ${trigger}`)}
-${metadata ? `metadata:
-${metadata}` : ""}---
+${metadata}---
 
 ${NEEDS_ENTRY}. Do these steps in order.
 
@@ -496,8 +493,6 @@ async function styleSkillText(dir) {
   return renderStyleSkill({
     name: path7.basename(full),
     category,
-    // only beside this repository's entry skill: a style someone else shares must show without being named
-    internal: category !== void 0 && await exists(path7.join(root, ENTRY_SKILL, "SKILL.md")),
     kinds: kindsOf(manifest),
     summary: typeof manifest.summary === "string" ? manifest.summary : "",
     version: typeof manifest.version === "string" ? manifest.version : void 0,

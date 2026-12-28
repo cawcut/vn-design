@@ -2,7 +2,6 @@
 name: vn-effects-diagrams-steps
 description: "Diagrams and steps, as short scenes built from VN items. Use to add diagrams-steps effects to a video in VN."
 metadata:
-  internal: true
   version: "0.1.0"
 ---
 

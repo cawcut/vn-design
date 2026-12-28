@@ -2,7 +2,6 @@
 name: vn-panel-talk-clips
 description: "Short vertical clips cut from one long talking video: whole sentences only, a centred 9:16 crop, the clip's captions and a title, one editable VN project per clip. Use to cut short clips from a long video in the panel-talk-clips way."
 metadata:
-  internal: true
   version: "0.2.0"
 ---
 

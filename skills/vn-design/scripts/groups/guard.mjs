@@ -4,7 +4,7 @@ import {
   USER_PATH,
   checkPack,
   styleSkillText
-} from "../chunks/pack-skill-md.mjs";
+} from "../chunks/pack-public.mjs";
 import "../chunks/recipe-check.mjs";
 import "../chunks/verify-expect.mjs";
 import "../chunks/pack-data.mjs";

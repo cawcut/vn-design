@@ -117,29 +117,15 @@ describe("a skill with steps of its own", () => {
 });
 
 describe("a skill of this repository", () => {
-  it("is hidden from the skills tool until it is named", () => {
-    const skill = { name: "n", kinds: ["video-style"], summary: "One thing." };
-    const hidden = renderStyleSkill({ ...skill, internal: true }) ?? "";
-    expect(parseFrontmatter(hidden)?.metadata).toBeDefined();
-    expect(hidden).toContain("\nmetadata:\n  internal: true\n---\n");
-    expect(renderStyleSkill(skill)).not.toContain("internal");
-  });
-
-  it("is told apart by the entry skill beside its category; anyone else's style stays visible", async () => {
+  it("is not hidden from the skills tool, also when it sits beside the entry skill", async () => {
     const repo = await mkdtemp(path.join(os.tmpdir(), "vn-design-repo-"));
-    const written = async (entry: boolean) => {
-      const root = path.join(repo, entry ? "ours" : "theirs", "skills");
-      const pack = path.join(root, "grid", "demo");
-      await cp(await makePack(), pack, { recursive: true });
-      if (entry) {
-        await mkdir(path.join(root, "vn-design"), { recursive: true });
-        await writeFile(path.join(root, "vn-design", "SKILL.md"), "x");
-      }
-      expect(await main(["skill", "md", pack], memoryIo())).toBe(0);
-      return readFile(path.join(pack, "SKILL.md"), "utf8");
-    };
-    expect(await written(true)).toContain("internal: true");
-    expect(await written(false)).not.toContain("internal");
+    const root = path.join(repo, "skills");
+    const pack = path.join(root, "grid", "demo");
+    await cp(await makePack(), pack, { recursive: true });
+    await mkdir(path.join(root, "vn-design"), { recursive: true });
+    await writeFile(path.join(root, "vn-design", "SKILL.md"), "x");
+    expect(await main(["skill", "md", pack], memoryIo())).toBe(0);
+    expect(await readFile(path.join(pack, "SKILL.md"), "utf8")).not.toContain("internal");
     await rm(repo, { recursive: true, force: true });
   });
 });
