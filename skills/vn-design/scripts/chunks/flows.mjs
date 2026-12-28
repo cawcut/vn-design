@@ -9,7 +9,8 @@ import {
 import {
   SEQUENCE_FORMAT,
   STAGES,
-  parseMode
+  parseMode,
+  placedAs
 } from "./sequence-invariants.mjs";
 import {
   isFileInput,
@@ -109,6 +110,9 @@ async function buildShowreel(opts) {
             cards.push(renamed(card, variant, pack.dir, cardNames));
           }
           continue;
+        }
+        if (placedAs(step) === "add_clips") {
+          throw new UsageError(`showreel: ${variant} has a 3D scene on the main track: only cards fit a reel`);
         }
         body.push({
           ...step,

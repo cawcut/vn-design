@@ -26,7 +26,7 @@ Write these down in the skill's brief (the private work folder, not the skill) b
 | `vn-design skill check <skill> --public` | a recipe that breaks a sequence rule, a `svg_colors` original that no svg of the recipe has, default words that run past the picture, a file named by path, a stale or missing example |
 | Replay the calls in VN, one at a time | a call VN refuses (an overlay added in parallel with other edits is refused with editor_busy) |
 | `preview_frames` sheets of at most 8 frames | what the effect looks like: look at the moments the ledger names |
-| `vn-design showreel <skill> --variants a,b,c` | how the variants look side by side in one project; replay it, then export once and look at the exported frames (the export is the truth) |
+| `vn-design showreel <skill> --variants a,b,c --out reel.json` | how the variants look side by side in one project; replay it, then export once and look at the exported frames (the export is the truth) |
 | Record what you did and did not check | `verification.json`: be honest about the recolour inputs, a real logo that is not square, macOS, the export |
 
 ## 4. What VN does, measured

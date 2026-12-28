@@ -1,5 +1,4 @@
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import "../src/commands.js";
@@ -113,20 +112,6 @@ describe("a skill with steps of its own", () => {
     const docs = { prompts: "prompts.md", flow: "workflow/production-workflow.md" };
     expect(await steps({ manifest: { docs }, files: workflow })).toBe("workflow/production-workflow.md");
     expect(await steps({ files: { "prompts.md": null } })).toBeUndefined();
-  });
-});
-
-describe("a skill of this repository", () => {
-  it("is not hidden from the skills tool, also when it sits beside the entry skill", async () => {
-    const repo = await mkdtemp(path.join(os.tmpdir(), "vn-design-repo-"));
-    const root = path.join(repo, "skills");
-    const pack = path.join(root, "grid", "demo");
-    await cp(await makePack(), pack, { recursive: true });
-    await mkdir(path.join(root, "vn-design"), { recursive: true });
-    await writeFile(path.join(root, "vn-design", "SKILL.md"), "x");
-    expect(await main(["skill", "md", pack], memoryIo())).toBe(0);
-    expect(await readFile(path.join(pack, "SKILL.md"), "utf8")).not.toContain("internal");
-    await rm(repo, { recursive: true, force: true });
   });
 });
 

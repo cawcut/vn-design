@@ -559,6 +559,7 @@ export {
   newSequenceState,
   KEYFRAME_SAME_TIME,
   forgetItems,
+  placedAs,
   checkSequence,
   PROJECT,
   StepList

@@ -223,7 +223,7 @@ every user's words, colours and sizes:
 A file in `assets` is served to the script under its own name, and a user's file has a name no script can know:
 `PARAMS.files` lists the names in the order of `assets` (`assets/${PARAMS.files[0]}`). `build --out` writes each script
 beside the sequence and gives VN its path; without `--out` the step carries the text. `plan` names every script, and
-`skill check` needs `vn.min_version` of at least Windows 0.7.2.319 and macOS 1.9.0.
+`skill check` needs a `vn.min_version` new enough for 3D (`skill-spec.md`, `vn.min_version`).
 
 ## Text styles
 

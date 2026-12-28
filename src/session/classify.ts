@@ -121,8 +121,19 @@ const STOP: Classification = {
   say: "Read details, adjust the request, and tell the user if it cannot be done; do not retry it unchanged.",
 };
 
+/** How the rendered video of each 3D tool goes into the project without rendering it again. */
+const PLACE: Record<string, string> = {
+  add_3d_build:
+    "add_overlay or add_clips (with the call's time or position, frame, opacity and rotation) and use the new item as the call's",
+  update_3d_build: "replace_media on the same item",
+};
+
 /** What to do after a VN MCP call returned `code` (and, for invalid_edit, `reason`). */
 export function classifyResult(r: { tool: string; code: string; reason?: string }): Classification {
-  if (r.code === "invalid_edit") return (r.reason && INVALID_EDIT[r.reason]) || STOP;
-  return TABLE[r.code] ?? STOP;
+  const found = (r.code === "invalid_edit" ? r.reason && INVALID_EDIT[r.reason] : TABLE[r.code]) || STOP;
+  const place = PLACE[r.tool];
+  // done or still rendering: there is no finished video left to place
+  if (!place || found.action === "proceed" || found.action === "poll_job") return found;
+  const keep = `If details.sourcePath is there, the video is rendered: do not render it again, place that file with ${place}.`;
+  return { action: found.action, say: `${found.say} ${keep}` };
 }

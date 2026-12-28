@@ -317,7 +317,7 @@ const TIMED_TOOLS = new Set([
 const trackOrigin = (track: unknown) => (track === "main" ? "add_clips" : "add_overlay");
 
 /** The tool a step counts as: a 3D scene is an overlay or a main-track clip like any other, so that track's rules are its own. */
-const placedAs = (s: Step) => (s.tool === "add_3d_build" ? trackOrigin(s.args.track) : s.tool);
+export const placedAs = (s: Step) => (s.tool === "add_3d_build" ? trackOrigin(s.args.track) : s.tool);
 
 /**
  * Whether a step depends on where the clips of the main track are: it places something at a time after the start (atSec,

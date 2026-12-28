@@ -1,6 +1,7 @@
 import { UsageError } from "../cli/errors.js";
 import type { LoadedPack } from "../pack/load.js";
 import { isObject } from "../pack/types.js";
+import { placedAs } from "../sequence/invariants.js";
 import { SEQUENCE_FORMAT, type Sequence, type Stage, type Step } from "../sequence/types.js";
 import { exampleSequences, PACK_PLACEHOLDER } from "./snapshot.js";
 
@@ -117,6 +118,10 @@ export async function buildShowreel(opts: {
             cards.push(renamed(card, variant, pack.dir, cardNames));
           }
           continue;
+        }
+        // It renders its own clip, so it cannot join the one list of cards and would land after all of them.
+        if (placedAs(step) === "add_clips") {
+          throw new UsageError(`showreel: ${variant} has a 3D scene on the main track: only cards fit a reel`);
         }
         body.push({
           ...step,

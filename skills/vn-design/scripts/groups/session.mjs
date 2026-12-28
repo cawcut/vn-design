@@ -138,9 +138,16 @@ var STOP = {
   action: "stop",
   say: "Read details, adjust the request, and tell the user if it cannot be done; do not retry it unchanged."
 };
+var PLACE = {
+  add_3d_build: "add_overlay or add_clips (with the call's time or position, frame, opacity and rotation) and use the new item as the call's",
+  update_3d_build: "replace_media on the same item"
+};
 function classifyResult(r) {
-  if (r.code === "invalid_edit") return r.reason && INVALID_EDIT[r.reason] || STOP;
-  return TABLE[r.code] ?? STOP;
+  const found = (r.code === "invalid_edit" ? r.reason && INVALID_EDIT[r.reason] : TABLE[r.code]) || STOP;
+  const place = PLACE[r.tool];
+  if (!place || found.action === "proceed" || found.action === "poll_job") return found;
+  const keep = `If details.sourcePath is there, the video is rendered: do not render it again, place that file with ${place}.`;
+  return { action: found.action, say: `${found.say} ${keep}` };
 }
 
 // src/session/overlap.ts

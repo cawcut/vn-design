@@ -449,8 +449,8 @@ function checkRecipe(pack, raw) {
   if (shape.length) return shape.map(problem);
   const recipe = raw;
   const statics = [...checkBlocks(pack, recipe), ...svgColourProblems(pack, recipe)];
-  const versions = versionProblems(pack, recipe);
-  if (statics.length) return [...versions, ...statics.map(problem)];
+  const all = (found) => [...versionProblems(pack, recipe), ...found.map(problem)];
+  if (statics.length) return all(statics);
   const examples = Object.fromEntries(STAGES.map((st) => [st, exampleFacts(pack, st)]));
   const base = {
     inputs: placeholderInputs(pack),
@@ -458,7 +458,7 @@ function checkRecipe(pack, raw) {
     filledPacks: placeholderPacks(pack),
     examples
   };
-  return [...versions, ...[...new Set(MODES.flatMap((m) => dryRun(pack, recipe, m, base)))].map(problem)];
+  return all([...new Set(MODES.flatMap((m) => dryRun(pack, recipe, m, base)))]);
 }
 
 export {

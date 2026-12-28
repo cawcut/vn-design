@@ -161,8 +161,8 @@ describe("3d_builds in a skill", () => {
 });
 
 /** A skill with one style in builds/ instead of a recipe in the manifest. */
-async function variantPack(minVersion: unknown = MIN_3D) {
-  const dir = await scenePack(scene, minVersion);
+async function variantPack(minVersion: unknown = MIN_3D, block: Record<string, unknown> = scene) {
+  const dir = await scenePack(block, minVersion);
   const file = path.join(dir, "manifest.json");
   const { build: recipe, ...manifest } = JSON.parse(await readFile(file, "utf8")) as { build: BuildRecipe };
   const card = { block: "color_clip", as: "page", color: "#000000", duration: 4 };
@@ -204,5 +204,12 @@ describe("3d_builds in a variant", () => {
     const args = reel.steps.find((s) => s.tool === "add_3d_build")?.args as { path: string; script?: string };
     expect(args.script).toBeUndefined();
     expect(await readFile(args.path, "utf8")).toContain("const PARAMS = ");
+  });
+
+  it("is refused in a showreel on the main track, where it would land out of order", async () => {
+    const dir = await variantPack(MIN_3D, { ...scene, at: undefined, track: "main" });
+    const io = memoryIo({ cwd: dir });
+    expect(await main(["showreel", dir, "--stages", "rough"], io)).not.toBe(0);
+    expect(io.err.join("")).toContain("3D scene on the main track");
   });
 });

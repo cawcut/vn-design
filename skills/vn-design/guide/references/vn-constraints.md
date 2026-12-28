@@ -20,7 +20,7 @@ A skill describes a style, and may bring scripts of its own for what vn-design c
   (`talk-highlight-clipper`, `stickman-svg-layers`).
 - A recipe can also have VN render a 3D scene script of the skill (block `3d_builds`).
   `vn-design plan` names each one. For a skill the user downloaded, say that it is its
-  author's code, run inside VN, and wait for their yes before the step.
+  author's code, run inside VN, and wait for their yes to the plan before the step.
 - For a skill the user downloaded, run `vn-design skill check <skill> --public`
   first and tell the user about any problem it reports. `skill check` does not look
   at a skill's programs: list the script and program files in the skill yourself

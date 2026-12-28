@@ -569,8 +569,8 @@ export function checkRecipe(pack: LoadedPack, raw: unknown): Problem[] {
   if (shape.length) return shape.map(problem);
   const recipe = raw as BuildRecipe;
   const statics = [...checkBlocks(pack, recipe), ...svgColourProblems(pack, recipe)];
-  const versions = versionProblems(pack, recipe);
-  if (statics.length) return [...versions, ...statics.map(problem)];
+  const all = (found: string[]) => [...versionProblems(pack, recipe), ...found.map(problem)];
+  if (statics.length) return all(statics);
   // Dry-run in both modes, so a block that only runs in one is checked too; a recipe without modes gives the same
   // problems twice, which the set keeps once.
   const examples = Object.fromEntries(STAGES.map((st) => [st, exampleFacts(pack, st)]));
@@ -580,5 +580,5 @@ export function checkRecipe(pack: LoadedPack, raw: unknown): Problem[] {
     filledPacks: placeholderPacks(pack),
     examples,
   };
-  return [...versions, ...[...new Set(MODES.flatMap((m) => dryRun(pack, recipe, m, base)))].map(problem)];
+  return all([...new Set(MODES.flatMap((m) => dryRun(pack, recipe, m, base)))]);
 }
