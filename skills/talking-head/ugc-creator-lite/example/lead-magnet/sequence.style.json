@@ -1,0 +1,366 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "ugc-creator-lite",
+  "packVersion": "0.3.1",
+  "flow": "lead-magnet",
+  "stage": "style",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 1",
+        "atSec": 1.4592,
+        "durationSec": 1.4288,
+        "color": "#FFDE29",
+        "x": 0.5,
+        "y": 0.43,
+        "fontSize": 31
+      },
+      "saveAs": "style1",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 2",
+        "atSec": 4.6108,
+        "durationSec": 2.856,
+        "color": "#FFFFFF",
+        "x": 0.5,
+        "y": 0.42,
+        "fontSize": 30
+      },
+      "saveAs": "style2",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 3",
+        "atSec": 7.9152,
+        "durationSec": 2.6496,
+        "color": "#FFFFFF",
+        "x": 0.5,
+        "y": 0.23,
+        "fontSize": 29
+      },
+      "saveAs": "style3",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 4",
+        "atSec": 19.502,
+        "durationSec": 1.175,
+        "color": "#FFDE29",
+        "x": 0.5,
+        "y": 0.43,
+        "fontSize": 26
+      },
+      "saveAs": "style4",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 5",
+        "atSec": 20.7428,
+        "durationSec": 1.175,
+        "color": "#FFDE29",
+        "x": 0.5,
+        "y": 0.43,
+        "fontSize": 26
+      },
+      "saveAs": "style5",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 6",
+        "atSec": 21.9836,
+        "durationSec": 1.175,
+        "color": "#FFDE29",
+        "x": 0.5,
+        "y": 0.43,
+        "fontSize": 26
+      },
+      "saveAs": "style6",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 7",
+        "atSec": 23.2244,
+        "durationSec": 1.175,
+        "color": "#FFDE29",
+        "x": 0.5,
+        "y": 0.43,
+        "fontSize": 26
+      },
+      "saveAs": "style7",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s08",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 8",
+        "atSec": 24.4652,
+        "durationSec": 1.175,
+        "color": "#FFDE29",
+        "x": 0.5,
+        "y": 0.43,
+        "fontSize": 26
+      },
+      "saveAs": "style8",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s09",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 9",
+        "atSec": 30.104,
+        "durationSec": 2.0604,
+        "color": "#FFFFFF",
+        "x": 0.5,
+        "y": 0.4,
+        "fontSize": 28
+      },
+      "saveAs": "style9",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s10",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 10",
+        "atSec": 32.96432,
+        "durationSec": 2.0604,
+        "color": "#FFFFFF",
+        "x": 0.5,
+        "y": 0.4,
+        "fontSize": 28
+      },
+      "saveAs": "style10",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s11",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 11",
+        "atSec": 35.82464,
+        "durationSec": 2.0604,
+        "color": "#FFFFFF",
+        "x": 0.5,
+        "y": 0.4,
+        "fontSize": 28
+      },
+      "saveAs": "style11",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s12",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 12",
+        "atSec": 43,
+        "durationSec": 4.32,
+        "color": "#FFDE29",
+        "x": 0.5,
+        "y": 0.42,
+        "fontSize": 28
+      },
+      "saveAs": "style12",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s13",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 13",
+        "atSec": 48.7048,
+        "durationSec": 1.56,
+        "color": "#FFFFFF",
+        "x": 0.5,
+        "y": 0.41,
+        "fontSize": 27
+      },
+      "saveAs": "style13",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s14",
+      "tool": "import_srt",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "srtPaths": [
+          "<skill>/example/lead-magnet/speech.srt"
+        ],
+        "color": "#FFFFFF",
+        "x": 0.5,
+        "y": 0.59,
+        "fontSize": 22,
+        "strokeColor": "#111111",
+        "strokeWidth": 1
+      },
+      "saveAs": "style14",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s15",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1.52,
+          5.42,
+          9.24,
+          14.48,
+          22.98,
+          33.74,
+          43.8,
+          49.36
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "styled",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "revision"
+  ],
+  "notes": [
+    "No title font preset: VN's default font is used."
+  ]
+}

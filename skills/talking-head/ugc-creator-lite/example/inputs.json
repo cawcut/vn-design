@@ -1,0 +1,25 @@
+{
+  "host": "host.mp4",
+  "speech": "speech.srt",
+  "lessons_proof": [
+    "proof-01.mp4",
+    "proof-02.mp4",
+    "proof-03.mp4",
+    "proof-04.mp4",
+    "proof-05.mp4",
+    "proof-06.mp4",
+    "proof-07.mp4",
+    "proof-08.mp4",
+    "proof-09.mp4",
+    "proof-10.mp4"
+  ],
+  "lessons_labels": [
+    "Title 1",
+    "Title 2",
+    "Title 3",
+    "Title 4",
+    "Title 5",
+    "Title 6",
+    "Title 7"
+  ]
+}

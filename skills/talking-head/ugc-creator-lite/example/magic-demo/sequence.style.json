@@ -1,0 +1,411 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "ugc-creator-lite",
+  "packVersion": "0.3.1",
+  "flow": "magic-demo",
+  "stage": "style",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 1",
+        "atSec": 0,
+        "durationSec": 4,
+        "color": "#FFDA32",
+        "x": 0.5,
+        "y": 0.75,
+        "fontSize": 32
+      },
+      "saveAs": "style1",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 2",
+        "atSec": 4,
+        "durationSec": 3,
+        "color": "#FFDA32",
+        "x": 0.5,
+        "y": 0.75,
+        "fontSize": 32
+      },
+      "saveAs": "style2",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 3",
+        "atSec": 7,
+        "durationSec": 3,
+        "color": "#FFDA32",
+        "x": 0.5,
+        "y": 0.75,
+        "fontSize": 32
+      },
+      "saveAs": "style3",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 4",
+        "atSec": 10,
+        "durationSec": 3,
+        "color": "#FFDA32",
+        "x": 0.5,
+        "y": 0.75,
+        "fontSize": 32
+      },
+      "saveAs": "style4",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 5",
+        "atSec": 13,
+        "durationSec": 2.04,
+        "color": "#FFDA32",
+        "x": 0.5,
+        "y": 0.75,
+        "fontSize": 32
+      },
+      "saveAs": "style5",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 6",
+        "atSec": 16,
+        "durationSec": 3,
+        "color": "#FFFFFF",
+        "x": 0.5,
+        "y": 0.066,
+        "fontSize": 26
+      },
+      "saveAs": "style6",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 7",
+        "atSec": 19,
+        "durationSec": 1.6,
+        "color": "#FFFFFF",
+        "x": 0.5,
+        "y": 0.066,
+        "fontSize": 26
+      },
+      "saveAs": "style7",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s08",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 8",
+        "atSec": 20.6,
+        "durationSec": 1.4,
+        "color": "#FFDA32",
+        "x": 0.5,
+        "y": 0.066,
+        "fontSize": 26
+      },
+      "saveAs": "style8",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s09",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 9",
+        "atSec": 22,
+        "durationSec": 1.8,
+        "color": "#FFDA32",
+        "x": 0.5,
+        "y": 0.066,
+        "fontSize": 26
+      },
+      "saveAs": "style9",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s10",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 10",
+        "atSec": 23.8,
+        "durationSec": 3.2,
+        "color": "#FFDA32",
+        "x": 0.5,
+        "y": 0.066,
+        "fontSize": 26
+      },
+      "saveAs": "style10",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s11",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 11",
+        "atSec": 27,
+        "durationSec": 3,
+        "color": "#FFDA32",
+        "x": 0.5,
+        "y": 0.066,
+        "fontSize": 26
+      },
+      "saveAs": "style11",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s12",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 12",
+        "atSec": 30,
+        "durationSec": 4,
+        "color": "#FFDA32",
+        "x": 0.5,
+        "y": 0.066,
+        "fontSize": 26
+      },
+      "saveAs": "style12",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s13",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 13",
+        "atSec": 34,
+        "durationSec": 1.8,
+        "color": "#FFFFFF",
+        "x": 0.5,
+        "y": 0.75,
+        "fontSize": 32
+      },
+      "saveAs": "style13",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s14",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 14",
+        "atSec": 35.8,
+        "durationSec": 3.2,
+        "color": "#FFDA32",
+        "x": 0.5,
+        "y": 0.75,
+        "fontSize": 32
+      },
+      "saveAs": "style14",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s15",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Title 15",
+        "atSec": 39,
+        "durationSec": 4,
+        "color": "#FFDA32",
+        "x": 0.5,
+        "y": 0.75,
+        "fontSize": 32
+      },
+      "saveAs": "style15",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s16",
+      "tool": "import_srt",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "srtPaths": [
+          "<skill>/example/magic-demo/speech.srt"
+        ],
+        "color": "#FFFFFF",
+        "x": 0.5,
+        "y": 0.895,
+        "fontSize": 18,
+        "strokeColor": "#111111",
+        "strokeWidth": 1
+      },
+      "saveAs": "style16",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s17",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          2,
+          7,
+          11.5,
+          16,
+          26.5,
+          36.5,
+          41
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "styled",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "revision"
+  ],
+  "notes": [
+    "No title font preset: VN's default font is used."
+  ]
+}

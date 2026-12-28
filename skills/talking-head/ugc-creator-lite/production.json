@@ -1,0 +1,194 @@
+{
+  "version": 2,
+  "voiceFirst": true,
+  "master": "wave",
+  "slots": [
+    {
+      "start": 0,
+      "end": 4,
+      "role": "host",
+      "asset": "hook"
+    },
+    {
+      "start": 4,
+      "end": 7,
+      "role": "variant",
+      "asset": "angle",
+      "proof": 1,
+      "parent": "wave"
+    },
+    {
+      "start": 7,
+      "end": 10,
+      "role": "variant",
+      "asset": "location",
+      "proof": 2,
+      "parent": "wave"
+    },
+    {
+      "start": 10,
+      "end": 13,
+      "role": "variant",
+      "asset": "motion",
+      "proof": 3,
+      "parent": "wave"
+    },
+    {
+      "start": 13,
+      "end": 16,
+      "role": "host",
+      "asset": "reveal"
+    },
+    {
+      "start": 16,
+      "end": 19,
+      "role": "ui",
+      "asset": "select",
+      "proof": 4
+    },
+    {
+      "start": 19,
+      "end": 20.6,
+      "role": "ui",
+      "asset": "add",
+      "proof": 5
+    },
+    {
+      "start": 20.6,
+      "end": 21.15,
+      "role": "ui",
+      "asset": "angle-ui",
+      "proof": 6
+    },
+    {
+      "start": 21.15,
+      "end": 22,
+      "role": "variant",
+      "asset": "angle",
+      "proof": 7,
+      "parent": "wave"
+    },
+    {
+      "start": 22,
+      "end": 22.7,
+      "role": "ui",
+      "asset": "light-ui",
+      "proof": 8
+    },
+    {
+      "start": 22.7,
+      "end": 23.8,
+      "role": "variant",
+      "asset": "light",
+      "proof": 9,
+      "parent": "wave"
+    },
+    {
+      "start": 23.8,
+      "end": 24.8,
+      "role": "ui",
+      "asset": "motion-ui",
+      "proof": 10
+    },
+    {
+      "start": 24.8,
+      "end": 27,
+      "role": "variant",
+      "asset": "motion",
+      "proof": 11,
+      "parent": "wave"
+    },
+    {
+      "start": 27,
+      "end": 28,
+      "role": "ui",
+      "asset": "location-ui",
+      "proof": 12
+    },
+    {
+      "start": 28,
+      "end": 30,
+      "role": "variant",
+      "asset": "location",
+      "proof": 13,
+      "parent": "wave"
+    },
+    {
+      "start": 30,
+      "end": 34,
+      "role": "ui",
+      "asset": "batch",
+      "proof": 14
+    },
+    {
+      "start": 34,
+      "end": 35.8,
+      "role": "master",
+      "asset": "wave",
+      "proof": 15
+    },
+    {
+      "start": 35.8,
+      "end": 36.6,
+      "role": "variant",
+      "asset": "angle",
+      "proof": 16,
+      "parent": "wave"
+    },
+    {
+      "start": 36.6,
+      "end": 37.4,
+      "role": "variant",
+      "asset": "light",
+      "proof": 17,
+      "parent": "wave"
+    },
+    {
+      "start": 37.4,
+      "end": 38.2,
+      "role": "variant",
+      "asset": "motion",
+      "proof": 18,
+      "parent": "wave"
+    },
+    {
+      "start": 38.2,
+      "end": 39,
+      "role": "variant",
+      "asset": "location",
+      "proof": 19,
+      "parent": "wave"
+    },
+    {
+      "start": 39,
+      "end": 43,
+      "role": "host",
+      "asset": "cta"
+    }
+  ],
+  "ui": {
+    "match": "Only matching phone screenshots. Check all four corners at full scale.",
+    "frame": {
+      "x": 0.213,
+      "y": 0.125,
+      "width": 0.574,
+      "height": 0.702
+    },
+    "mask": {
+      "shape": "rectangle",
+      "width": 0.991,
+      "height": 0.99,
+      "x": 0.5,
+      "y": 0.5,
+      "cornerRadius": 35,
+      "feather": 0,
+      "rotation": 0
+    }
+  },
+  "checks": [
+    "Use A-roll for direct address. For B-roll, film or generate a separate silent take with natural blinks, a small wave and a closed-mouth smile. Keep narration on a separate track. Review the take before using it as the common source for angle, lighting, camera motion and location edits. Match the gesture across cuts. Muting a talking clip leaves the speech movements visible.\n\nAt review, watch with the sound off for mouth shapes, fingers and occlusion, then turn the narration on and see that each effect lands on its key word. Put a voice only on A-roll and the separate narration. Show the user the silent take first and quote later paid changes separately. With no silent footage yet, bridge with a short action or a freeze frame and say what that does to the pacing.",
+    "Use A-roll for direct address. For B-roll, film or generate a separate silent take with natural blinks, a small wave and a closed-mouth smile. Keep narration on a separate track. Review the take before using it as the common source for angle, lighting, camera motion and location edits. Match the gesture across cuts. Muting a talking clip leaves the speech movements visible.\n\nAt review, watch with the sound off for mouth shapes, fingers and occlusion, then turn the narration on and see that each effect lands on its key word. Put a voice only on A-roll and the separate narration. Show the user the silent take first and quote later paid changes separately. With no silent footage yet, bridge with a short action or a freeze frame and say what that does to the pacing.",
+    "Use A-roll for direct address. For B-roll, film or generate a separate silent take with natural blinks, a small wave and a closed-mouth smile. Keep narration on a separate track. Review the take before using it as the common source for angle, lighting, camera motion and location edits. Match the gesture across cuts. Muting a talking clip leaves the speech movements visible.\n\nAt review, watch with the sound off for mouth shapes, fingers and occlusion, then turn the narration on and see that each effect lands on its key word. Put a voice only on A-roll and the separate narration. Show the user the silent take first and quote later paid changes separately. With no silent footage yet, bridge with a short action or a freeze frame and say what that does to the pacing."
+  ],
+  "prompt": "Use A-roll for direct address. For B-roll, film or generate a separate silent take with natural blinks, a small wave and a closed-mouth smile. Keep narration on a separate track. Review the take before using it as the common source for angle, lighting, camera motion and location edits. Match the gesture across cuts. Muting a talking clip leaves the speech movements visible.\n\nAt review, watch with the sound off for mouth shapes, fingers and occlusion, then turn the narration on and see that each effect lands on its key word. Put a voice only on A-roll and the separate narration. Show the user the silent take first and quote later paid changes separately. With no silent footage yet, bridge with a short action or a freeze frame and say what that does to the pacing."
+}

@@ -1,0 +1,28 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "ugc-creator-lite",
+  "packVersion": "0.3.1",
+  "flow": "authority-breakdown",
+  "stage": "setup",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "create_project",
+      "args": {
+        "title": "Authority Breakdown",
+        "aspectRatio": "9:16"
+      },
+      "saveAs": "project",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "revision"
+  ],
+  "notes": []
+}
