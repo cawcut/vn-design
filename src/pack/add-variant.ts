@@ -155,7 +155,12 @@ export async function addVariant(packDir: string, raw: unknown): Promise<{ varia
   for (const a of b.assets ?? []) assets = replaceBy(assets, a, "path");
   manifest.assets = assets;
   let inputs = (Array.isArray(manifest.inputs) ? manifest.inputs.filter(isObject) : []) as Json[];
-  for (const i of b.inputs ?? []) inputs = replaceBy(inputs, i, "id");
+  for (const i of b.inputs ?? []) {
+    // an input that names its styles keeps them, and gains this one, when the bundle says nothing about them
+    const styles = inputs.find((e) => e.id === i.id)?.variants;
+    const keep = i.variants === undefined && Array.isArray(styles);
+    inputs = replaceBy(inputs, keep ? { ...i, variants: [...new Set([...styles, id])] } : i, "id");
+  }
   manifest.inputs = inputs;
   writes.push({ file: "manifest.json", text: asJson(manifest) });
 

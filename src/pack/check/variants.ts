@@ -1,7 +1,7 @@
 import path from "node:path";
-import { checkRecipe } from "../../recipe/check.js";
+import { inspectRecipe } from "../../recipe/check.js";
 import { isPackJsonPath, readJson } from "../files.js";
-import { loadPack } from "../load.js";
+import { inputsFor, loadPack } from "../load.js";
 import { isObject, type Json, type Problem } from "../types.js";
 
 const problem = (message: string): Problem => ({ rule: "build.invalid", message });
@@ -11,16 +11,20 @@ const ID = /^[a-z0-9][a-z0-9-]*$/;
  * The variants of a pack (manifest.variants): a list of { id, use, build } where build is a recipe file in the pack.
  * A pack has variants or a build block, not both; every recipe is checked as a build block is.
  */
-export async function checkVariants(packDir: string, manifest: Json): Promise<Problem[]> {
+export async function checkVariants(
+  packDir: string,
+  manifest: Json,
+): Promise<{ problems: Problem[]; warnings: Problem[] }> {
   const raw = manifest.variants;
-  if (raw === undefined) return [];
+  const warnings: Problem[] = [];
+  if (raw === undefined) return { problems: [], warnings };
   if (!Array.isArray(raw) || raw.length === 0) {
-    return [problem("variants: must be a list of { id, use, build }")];
+    return { problems: [problem("variants: must be a list of { id, use, build }")], warnings };
   }
   const problems: Problem[] = [];
   if (manifest.build !== undefined) problems.push(problem("variants: a skill has variants or a build block, not both"));
   const seen = new Set<string>();
-  // the inputs, tokens and presets a recipe refers to are the pack's own, shared by every variant
+  // the tokens and presets a recipe refers to are shared by every variant; so are the inputs that name no styles
   const base = await loadPack(packDir);
   for (const [i, v] of raw.entries()) {
     const at = `variants[${i}]`;
@@ -50,8 +54,11 @@ export async function checkVariants(packDir: string, manifest: Json): Promise<Pr
       continue;
     }
     // a dry run borrows the example facts of this style (example/<style>/facts.<stage>.json) before the shared ones
-    const own = { ...base, variant: String(id) };
-    problems.push(...checkRecipe(own, recipe).map((p) => problem(`variant ${String(id)}: ${p.message}`)));
+    const own = { ...base, variant: String(id), inputs: inputsFor(base.inputs, String(id)) };
+    const found = inspectRecipe(own, recipe);
+    const named = (message: string) => `variant ${String(id)}: ${message}`;
+    problems.push(...found.problems.map((p) => problem(named(p.message))));
+    warnings.push(...found.warnings.map((p) => ({ ...p, message: named(p.message) })));
   }
-  return problems;
+  return { problems, warnings };
 }

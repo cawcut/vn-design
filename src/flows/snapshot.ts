@@ -24,7 +24,7 @@ const exampleDir = (pack: LoadedPack) =>
 const exampleFile = (pack: LoadedPack, name: string) => path.join(exampleDir(pack), name);
 const exampleRel = (pack: LoadedPack, name: string) =>
   pack.variant === undefined ? `example/${name}` : `example/${pack.variant}/${name}`;
-async function readExample(pack: LoadedPack, name: string): Promise<unknown> {
+export async function readExample(pack: LoadedPack, name: string): Promise<unknown> {
   // only a file that is not there is replaced by the shared one: a broken file of the style is not hidden
   if (pack.variant !== undefined && (await readText(exampleFile(pack, name))) === undefined) {
     return readJson(path.join(pack.dir, "example", name));

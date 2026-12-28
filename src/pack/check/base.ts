@@ -48,19 +48,13 @@ export function generationPaths(assets: Json[]): string[] {
   return assets.filter((a) => a.for_generation && typeof a.path === "string" && a.path).map((a) => a.path as string);
 }
 
-/** 1-3 generation references when the CawCut layer is on, none when it is off. */
+/** No asset may be marked for generation while the CawCut layer is off. The number of references is CawCut's own business. */
 export function checkGeneration(manifest: Json, gen: string[]): Problem[] {
-  if (usesCawcut(manifest)) {
-    return gen.length >= 1 && gen.length <= 3
-      ? []
-      : [{ rule: "generation.count", message: `for_generation should be 1-3 assets, found ${gen.length}` }];
-  }
-  return gen.length
-    ? [
-        {
-          rule: "generation.disabled",
-          message: `the CawCut layer is disabled but ${gen.length} assets are marked for_generation (expected 0)`,
-        },
-      ]
-    : [];
+  if (usesCawcut(manifest) || gen.length === 0) return [];
+  return [
+    {
+      rule: "generation.disabled",
+      message: `the CawCut layer is disabled but ${gen.length} assets are marked for_generation (expected 0)`,
+    },
+  ];
 }
