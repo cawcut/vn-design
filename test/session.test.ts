@@ -60,6 +60,8 @@ describe("classifyResult", () => {
     const r = classifyResult({ tool, code });
     expect(r.action).toBe(action);
     expect(r.say).toContain("details.sourcePath");
+    // the general advice says to retry: the note says what a retry must not be
+    expect(r.say).toContain(`do not call ${tool} again`);
     expect(r.say).toMatch(place);
   });
 

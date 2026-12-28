@@ -110,7 +110,7 @@ Stages in order: `setup`, `rough`, `style`, `export`. For each:
      follow "Cost, privacy and Pro" in `vn-constraints.md`. A quoted step that also
      uploads: say so when you give the price.
    - On an error, run `vn-design session classify --tool <tool> --code <code>
-     [--reason <reason>]` and do what it says. `job_not_found` does not mean the work
+     [--reason <reason>]` and do what it says (for a job that failed, `<tool>` is the call that started it). `job_not_found` does not mean the work
      failed: read the item's status or the output before starting it again.
    - `preview_frames` steps: look at the frames; say if something is off.
 3. Record every fact in the sequence's `needsFacts`, and read its `notes`.

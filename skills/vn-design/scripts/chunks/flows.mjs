@@ -27,7 +27,8 @@ import {
 } from "./pack-types.mjs";
 import {
   readText,
-  stripBom
+  stripBom,
+  writeFileEnsured
 } from "./pack-files.mjs";
 import {
   parseCommandArgs
@@ -38,7 +39,6 @@ import {
 } from "./cli-main.mjs";
 
 // src/flows/commands.ts
-import { writeFile } from "node:fs/promises";
 import path from "node:path";
 
 // src/flows/showreel.ts
@@ -230,15 +230,17 @@ function sequenceText(seq) {
   if (seq.needsFacts.length) lines.push(`record facts: ${seq.needsFacts.join(", ")}`);
   return lines.join("\n");
 }
-async function writeScripts(seq, out) {
+async function writeSequence(seq, out) {
   const stem = out.replace(/\.json$/i, "");
   for (const s of seq.steps) {
     const { script, ...args } = s.args;
     if (s.scriptAsset === void 0 || typeof script !== "string") continue;
     const file = `${stem}.${s.id}.js`;
-    await writeFile(file, script);
+    await writeFileEnsured(file, script);
     s.args = { ...args, path: file };
   }
+  await writeFileEnsured(out, `${JSON.stringify(seq, null, 2)}
+`);
 }
 var build = async (args, io) => {
   const { values, positionals } = parseCommandArgs(
@@ -267,9 +269,7 @@ var build = async (args, io) => {
   const seq = buildSequence({ pack, inputs, facts, stage, mode });
   if (typeof values.out !== "string") return { exit: 0, result: seq, text: sequenceText(seq) };
   const out = path.resolve(io.cwd, values.out);
-  await writeScripts(seq, out);
-  await writeFile(out, `${JSON.stringify(seq, null, 2)}
-`);
+  await writeSequence(seq, out);
   const summary = { out, stage, steps: seq.steps.length, needsFacts: seq.needsFacts, notes: seq.notes };
   return { exit: 0, result: summary, text: `wrote ${out}
 ${sequenceText(seq)}` };
@@ -319,9 +319,7 @@ var showreel = async (args, io) => {
   });
   if (typeof values.out !== "string") return { exit: 0, result: reel, text: showreelText(reel) };
   const out = path.resolve(io.cwd, values.out);
-  await writeScripts(reel, out);
-  await writeFile(out, `${JSON.stringify(reel, null, 2)}
-`);
+  await writeSequence(reel, out);
   return {
     exit: 0,
     result: { out, scenes: reel.scenes, totalSec: reel.totalSec, steps: reel.steps.length },

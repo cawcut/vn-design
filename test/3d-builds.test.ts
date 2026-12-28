@@ -158,6 +158,15 @@ describe("3d_builds in a skill", () => {
     expect(args.path).toBe(path.join(dir, "rough.s01.js"));
     expect(await readFile(args.path, "utf8")).toContain('const PARAMS = {"color":"#2563EB","turns":1};');
   });
+
+  it("makes the folder of --out for the sequence and its scripts", async () => {
+    const dir = await scenePack();
+    await writeFile(path.join(dir, "inputs.json"), JSON.stringify({ title: "#2563EB" }));
+    await writeFile(path.join(dir, "facts.json"), JSON.stringify({ projectId: "p" }));
+    const argv = ["build", dir, "--stage", "rough", "--inputs", "inputs.json", "--facts", "facts.json"];
+    expect(await main([...argv, "--out", "work/rough.json"], memoryIo({ cwd: dir }))).toBe(0);
+    expect(await readFile(path.join(dir, "work", "rough.s01.js"), "utf8")).toContain("const PARAMS = ");
+  });
 });
 
 /** A skill with one style in builds/ instead of a recipe in the manifest. */

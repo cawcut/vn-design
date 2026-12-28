@@ -146,7 +146,7 @@ function classifyResult(r) {
   const found = (r.code === "invalid_edit" ? r.reason && INVALID_EDIT[r.reason] : TABLE[r.code]) || STOP;
   const place = PLACE[r.tool];
   if (!place || found.action === "proceed" || found.action === "poll_job") return found;
-  const keep = `If details.sourcePath is there, the video is rendered: do not render it again, place that file with ${place}.`;
+  const keep = `If details.sourcePath is there, the video is rendered: do not call ${r.tool} again (that renders it again), place that file with ${place}.`;
   return { action: found.action, say: `${found.say} ${keep}` };
 }
 

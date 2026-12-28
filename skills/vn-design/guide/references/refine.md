@@ -41,8 +41,8 @@ skipped (an item without an id, a library sticker whose own colours VN does not 
 
 For "cut the ums", "remove the pauses" or "tighten the talking". VN finds filler words ("uh", "um"),
 repeated words and pauses of 0.8 s or more in its cloud recognition, then cuts them: it needs VN Pro
-and credits, and uploads the audio. A video that is in no project yet: `create_project` with it, then
-go to step 2.
+and credits, and uploads the audio. A video that is in no project yet: check sign-in and VN Pro (step 2)
+before you make its project with `create_project`, then go to step 3.
 
 1. `get_fillers`. If it lists some (they were found before), go to step 4: nothing to pay or upload again.
 2. Sign-in, VN Pro and the price follow `vn-constraints.md`, "Cost, privacy and Pro". Local captions,

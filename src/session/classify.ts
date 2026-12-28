@@ -134,6 +134,6 @@ export function classifyResult(r: { tool: string; code: string; reason?: string 
   const place = PLACE[r.tool];
   // done or still rendering: there is no finished video left to place
   if (!place || found.action === "proceed" || found.action === "poll_job") return found;
-  const keep = `If details.sourcePath is there, the video is rendered: do not render it again, place that file with ${place}.`;
+  const keep = `If details.sourcePath is there, the video is rendered: do not call ${r.tool} again (that renders it again), place that file with ${place}.`;
   return { action: found.action, say: `${found.say} ${keep}` };
 }
