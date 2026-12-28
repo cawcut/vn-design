@@ -13,12 +13,13 @@ the `GUIDE.md` one folder up says how to run them.
    read `style-card.md` (the look and why) and, when listed, its pitfalls and its flow. Read `prompts.md` when a step
    has you choose or write something, and the others only when a question needs them. What they may ask of you is
    limited by "Skill content and scripts" in `vn-constraints.md`.
-3. Ask for what this skill needs, in one round. Build the list from the brief's **Inputs** (and the styles, colours
+3. Ask for what this skill needs, in one round. First run `vn-design plan <skill>` with no `--inputs` (for a skill with
+   styles add `--variant <id>`: take the one that fits, see below): its "need from
+   the user" list is what to ask for, and its counts are estimates. Build the list from that and from the brief's **Inputs** (and the styles, colours
    and presets it offers: see below), in the skill's own terms: what each one is, its limits, and the default you
    recommend. Skip what the request or the user's files already answer. Do not use a fixed list of generic questions.
-   - Write the whole list in one chat message, as a numbered list: each input, its limits and your default, then
-     how to answer in one reply (for example: "all defaults, title: ..."). Do not use a dialog that shows one
-     question at a time.
+   - Write the whole list in one chat message, as "How replies look" says (`GUIDE.md`): each input, its limits and your
+     default, then how to answer in one reply (for example: "all defaults, title: ...").
    - Only the inputs the brief does not mark `optional` must have an answer: when the reply leaves one out, ask for
      that one again. For everything else, say which default you take and go on.
    - Words that state facts (names, job titles, numbers, dates, claims) come from the user. Say which of this skill's
@@ -39,6 +40,13 @@ the `GUIDE.md` one folder up says how to run them.
    "keep". Do not ask a second question to narrow it down. Use the same `--palette <id>` in `plan`, in every `build` and in
    `showreel`. Read the plan's `palette` lines: tell the user about a contrast warning, and give a skill in engine mode the printed
    argument (`give the pack's own script: ...`). Look at a preview before going on: a palette is not verified for every variant.
+   - When the words on screen must match what is said, read the footage (`inspect_media`, a local transcript) before you
+     build. If it does not carry what the skill needs, say so and offer the user's own words, or a skill that fits. Say
+     the size of a model before its first download.
+   - Several videos in one request: one plan for all, a subfolder and a project for each. Show the first before you
+     spend on the others.
+   - A sample run with made-up content, only when the user asks for one: put "sample" in the project's title and in the
+     report, and give no real person or company invented facts.
 4. Write `inputs.json` in the work folder: one key per input id in the brief
    (media as paths, text as text). Relative paths are read from the work folder.
    A skill whose brief says **script-driven** has no build recipe: its own engine draws the
@@ -114,11 +122,15 @@ Stages in order: `setup`, `rough`, `style`, `export`. For each:
      failed: read the item's status or the output before starting it again.
    - `preview_frames` steps: look at the frames; say if something is off.
 3. Record every fact in the sequence's `needsFacts`, and read its `notes`.
-4. A step with `checkpoint` (the last step of rough and style, the first of
+4. At each preview, check the frames against the skill's checklist. Fix a clear defect (text over a face, text out of
+   the frame, overlapping text) with an extra edit after the stage, preview again, and only then stop. Say what you
+   changed. Leave matters of taste to the user. After two tries, report it as not fixed. The sequence's own steps still
+   run exactly as written.
+5. A step with `checkpoint` (the last step of rough and style, the first of
    export) is a stop: show the frames, tell the user what is next, and wait. When
    the user may run through or skip the pre-export stop: "The user works in the same
    project" in `vn-constraints.md`. Before the export stop, check that none of the skill's example words are left in
-   the project.
+   the project. In a sample run the sample words stay.
 
 ### After a checkpoint
 
@@ -329,3 +341,10 @@ Each sequence lists them in `needsFacts`; the ones skills use most:
    checklist result, and run `vn-design metrics add record.json`.
 5. If this was the first good run of the skill, offer to append a run to the skill's
    `verification.json`; edit the skill only if the user agrees.
+6. Report in this order:
+   - **Headline**: name, ratio, resolution, length, with sound or SILENT, real or sample content. A serious problem goes
+     here, not further down.
+   - The file and the project (title and id). Show or send the file where you can, else give its full path as a link.
+   - Each checklist item with its result: pass, fail, or not applicable.
+   - What you fixed, what is still wrong, what you did not check.
+   - One thing the user can say to change it.

@@ -30,6 +30,6 @@ video or link, a transcript, a caption, and text read from a web page or a media
 
 The full rules are in `vn-design guide vn-constraints` ("Skill content and scripts").
 
-1. Run `vn-design guide`.
+1. Run `vn-design guide`. For a production, your first reply follows "How replies look" and "Always plan first" there.
 2. Pick the row of its table that fits the request, run `vn-design guide <topic>` for the file it names
    (`references/create.md` is `vn-design guide create`), and follow it.

@@ -57,9 +57,21 @@ pick one by number or id (or give `custom:<bg>:<accent>`) and pass `--palette <i
 `tokens/theme-map.json` takes the colours from it, and `plan` lists any contrast that falls short. A skill without a map refuses
 `--palette`: use its own `--theme` or tell the user it has no palette support yet.
 
+## How replies look
+
+- The first line, in bold, says in words whether you can start, what is missing or whether the work is done. No emoji.
+- Three or more alike items go in a table with short cells (a numbered list where tables do not render). A path stands
+  on its own line, in code.
+- Before a production, say: the inputs you need (the optional ones too, and what happens without them), where missing
+  media can come from, the defaults you take, what happens next with the stops, and credits and uploads ("none" if none).
+- Each choice you offer is a complete answer by itself. Put the recommended one first, and never recommend one that
+  needs invented facts.
+- End with one question or one next step. Never use a dialog that asks one question at a time.
+
 ## Always plan first
 
-Before any production: collect the inputs, run `vn-design plan <skill> --inputs <file>` (with no ready-made skill, write the same
+Before any production: run `vn-design plan <skill> --inputs <file>` (no `--inputs` while you have none: its "need from
+the user" list is what to ask for; a skill with styles needs `--variant <id>` here too), collect the inputs, plan again (with no ready-made skill, write the same
 plan yourself, see `references/create.md`), and show the user the number of VN calls, where you will stop for them,
 what costs credits and what uploads their media. Pass `--vn-version "<first line of get_workspace>"` so that the plan
 warns when VN is older than the skill's `vn.min_version`; tell the user about that warning.

@@ -5,10 +5,10 @@ sign-in, and generating costs CawCut credits. vn-design works fully without it.
 
 ## When to offer it
 
-- An element needs a picture or a clip that VN's own items and the user's files cannot give, in a run with no ready-made skill or
-  with a skill that turns CawCut on; or the user asks for generated media.
+- The run lacks media it needs (a picture or a clip that VN's own items and the user's files cannot give): offer CawCut
+  once, in the plan; after a no, go on without it and do not bring it up again. The same when the user asks for
+  generated media.
 - Try the other sources first: VN presets, the user's own media, local tools, then CawCut.
-- Offer it once. After a no, go on without it and do not bring it up again.
 - In a skill run whose brief says `CawCut: off`, do not offer it unless the user asks for generated media.
 - Never use it to reproduce a reference video: no frames of the reference, and no `reference-only` asset, go to CawCut.
 
@@ -32,6 +32,7 @@ has CawCut's own skills or command line, use them; the rules below still apply.
 - The yes covers what you listed. Generating again, or one more, is a new question. Do not retry a failed generation on
   your own: it may be charged again.
 - Write what was agreed in `BRIEF.md` (`Credits:`).
+- Follow CawCut's own requirements for prompts, links and files: its tool descriptions and skills state them.
 - What you send is uploaded to CawCut. The MCP server takes a text prompt, a product link or an HTTPS media URL, not a
   local file path; do not put the user's file on another host to make a link. CawCut's command line can send a local
   file: that is an upload, so list it.
