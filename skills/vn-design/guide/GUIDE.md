@@ -2,8 +2,8 @@
 
 vn-design makes **editable VN projects** with you as the designer: from an idea you decide the look and build the
 project from VN's own items (colour clips, texts, shapes, captions, animations, keyframes, transitions and effects), with
-an animated SVG only for what VN cannot make; from a **skill** (a saved,
-reusable look) you follow its recipe. You make every VN MCP call yourself, one step at a time; the `vn-design` command
+a 3D scene only for what is truly three-dimensional and an animated SVG only for what else VN cannot make;
+from a **skill** (a saved, reusable look) you follow its recipe. You make every VN MCP call yourself, one step at a time; the `vn-design` command
 line only computes plans and call sequences from local files. The user watches and edits the same project in VN Desktop
 while you work. The project is the result; a saved style is optional.
 
@@ -78,7 +78,8 @@ it at the next stop.
 
 Pick one, read its file in full, and follow it. Read `references/vn-constraints.md`
 first in every mode, and `references/vn-native.md` in every mode that puts something on screen: VN's own items first,
-an SVG only with a reason (`references/vn-svg.md` before you draw one).
+an SVG only with a reason (`references/vn-svg.md` before you draw one), a 3D scene only for what is truly
+three-dimensional (`references/vn-native.md`, "3D").
 
 | The user wants | Read | Cost and uploads |
 |---|---|---|

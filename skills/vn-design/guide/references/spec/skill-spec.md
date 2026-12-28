@@ -141,7 +141,9 @@ every input it declares.
   macOS 1.8.0 or later, so those skills say `{ "windows": "0.7.0.298", "macos": "1.8.0" }`; the other skills say
   `0.6.4.282` and `1.7.0 (917)`. `skill init` fills in the object form for the other skills. A version is numbers joined by
   dots; the build that macOS writes in brackets counts as the last part (`1.7.0 (917)` is `1.7.0.917`), and `plan --vn-version`
-  compares VN's own version with it and warns when VN is older than the skill's minimum.
+  compares VN's own version with it and warns when VN is older than the skill's minimum. A skill that calls
+  `add_3d_build`, or ships a clip rendered from a scene its author may render again, needs VN for Windows 0.7.2.319
+  and macOS 1.9.0 or later.
 - `verified_on`: `null` until a run is recorded; then the VN version of the last entry
   of `runs` in `verification.json`, whatever its `result` (read the `result` and the
   `not_checked` list before relying on it). It is kept by hand: `skill check` does not

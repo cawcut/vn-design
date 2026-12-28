@@ -93,6 +93,11 @@ describe("checkSkill", () => {
     expect(checkSkill("vn-design-pack-making", text)).toEqual([]);
   });
 
+  it("lets a skill list VN's 3D tools", () => {
+    const text = good.replace("get_job, search_resources", "add_3d_build, update_3d_build, export_3d_build");
+    expect(checkSkill("vn-design-produce", text)).toEqual([]);
+  });
+
   it("tools the references use must be listed too, and every reference must be linked", () => {
     const refs = [
       { name: "produce.md", text: "Call `set_animation` for each cell." },
