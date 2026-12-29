@@ -81,20 +81,6 @@
       "license": "free to use and ship with this pack"
     },
     {
-      "path": "example/preview.mp4",
-      "module": "video-style",
-      "category": "example",
-      "source_time_sec": null,
-      "shows": "silent 854x480 preview of the v2.0 replica (13.3 s)",
-      "use": [
-        "visual reference"
-      ],
-      "rights": "reusable",
-      "for_generation": false,
-      "origin": "our own build from the pack author's own media, 2026-11-26",
-      "license": "free to use and ship with this pack"
-    },
-    {
       "path": "reusable/recipe.json",
       "module": "video-style",
       "category": "recipe",

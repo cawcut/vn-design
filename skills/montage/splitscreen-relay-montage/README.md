@@ -5,7 +5,7 @@
 **In one sentence**: a dynamic split-screen montage on black, built from beat-grid segments: slanted strips → bands → columns → six cells → photo flash → film-strip marquee → zoom-in blur ending. About 13 s, 16:9, tempo taken from your own music.
 
 ## Start here
-1. `example/contact-sheet.jpg` and `example/preview.mp4`: what the result looks like (silent demo built with the v2.0.0 rules from the skill author's own media)
+1. `example/contact-sheet.jpg`: what the result looks like (the silent 13 s preview video is not shipped in the repo; the demo built with the v2.0.0 rules from the skill author's own media)
 2. `style-card.md`: the authoritative rules: music grid, timeline, motion parameters, preflight, audio, checklist
 3. `prompts.md`: the VN agent prompt, questions to ask, operation order
 

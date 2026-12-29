@@ -267,19 +267,6 @@
       "for_generation": false
     },
     {
-      "path": "example/demo/reference.mp4",
-      "module": "core",
-      "category": "example",
-      "source_time_sec": null,
-      "shows": "11.9 s reference video rendered from the demo timeline (1280x720, 30 fps)",
-      "use": [
-        "acceptance check",
-        "visual reference"
-      ],
-      "rights": "reusable",
-      "for_generation": false
-    },
-    {
       "path": "example/sheets/crouch.png",
       "module": "core",
       "category": "example-sheet",
