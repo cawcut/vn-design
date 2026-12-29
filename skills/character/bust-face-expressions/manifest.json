@@ -559,18 +559,6 @@
       "shows": "the demo as one SVG with a group per frame, switched by SMIL, for add_svg",
       "origin": "made with engine/reference.py",
       "license": "CC0-1.0"
-    },
-    {
-      "path": "example/bust-demo/out/reference.mp4",
-      "module": "core",
-      "rights": "reusable",
-      "for_generation": false,
-      "use": [
-        "example reference video"
-      ],
-      "shows": "reference video of the demo timeline (16:9, 12 fps)",
-      "origin": "made with engine/reference.py",
-      "license": "CC0-1.0"
     }
   ],
   "build": {

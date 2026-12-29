@@ -440,20 +440,6 @@
       "license": "free to use and ship with this pack"
     },
     {
-      "path": "cover.gif",
-      "module": "video-style",
-      "category": "preview",
-      "source_time_sec": null,
-      "shows": "First 20 s of a video built with this pack from VN colour blocks only (no footage, no photos), exported from VN",
-      "use": [
-        "readme cover"
-      ],
-      "rights": "reusable",
-      "for_generation": false,
-      "origin": "exported from a VN project built with this pack from VN's own colour blocks, 2026-12-11",
-      "license": "free to use and ship with this pack"
-    },
-    {
       "path": "tools/selftest.js",
       "module": "video-style",
       "category": "tools",

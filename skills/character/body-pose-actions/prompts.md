@@ -107,7 +107,7 @@ extra structures, onlookers, obstacle position or height changing, hand passing 
 (All of the `out/`, `out-skeleton/`, `out-outline/`, `out-tube/`, `out-greybox/` and `out-pillar/` folders above are generated, not shipped: create them with `python3 -m engine.build my-timeline.json out/ --video`, or `python3 -m engine.build my-timeline.json out-skeleton/ --style skeleton --video` for the skeleton version; chunks come with `--max-seg`, see flow.md.)
 
 ## How to verify (a must the first time)
-1. Use this skill's `example/demo/reference.mp4` (walk, run, sit down, stand up) to generate a 4-6 second clip, doing only the walk and run segments at first.
+1. Render the demo reference video first (`python3 -m engine.build example/timeline-demo.json out/ --style flat --video`, 11.9 s: walk, run, sit down, stand up; it is not shipped in the repo) and use its `out/reference.mp4` to generate a 4-6 second clip, doing only the walk and run segments at first.
 2. First generate the same small sample with the colour version and with the skeleton version, and compare which is closer to the reference; pull 6-8 frames and compare with the reference video: whether facing, torso lean, arm swing and flight phases agree; whether the feet slide.
 3. For anything that does not agree, first strengthen that sentence in the prompt (for example "arms bent at right angles and swinging widely"), and only then consider switching the reference video to the `--joints` version (with white joint dots, so the skeleton is clearer).
 4. Write the conclusion back to `style-card.md` section 10 and `vn.verification` in `manifest.json`.

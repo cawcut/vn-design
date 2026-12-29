@@ -1,9 +1,5 @@
 # Through the Year - Year-in-Review Mini-Vlog Style Replication Skill v2.2.0
 
-<p align="center"><img src="cover.gif" alt="The first 20 seconds of a year-in-review mini-vlog built only from VN colour blocks: a year knockout rolls to 2026 and zooms through the digits, a serif title card says And with that the 2026 season comes to an end, then colour blocks cut every 0.3 seconds under four corner labels" width="480"></p>
-
-<sub>The cover is the first 20 s of a video built with this skill from VN's own colour blocks only (no footage, no photos), exported from VN.</sub>
-
 Build a roughly 36-second year-in-review mini-vlog in VN: **year knockout roll-in opening -> zoom "through" the digits into the picture -> title card + narration -> fast cuts on the beat -> fade to black.**
 
 **Skill name**: `through-the-year-recap` (kind `video-style`).
