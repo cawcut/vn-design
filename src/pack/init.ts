@@ -112,7 +112,7 @@ function manifest(name: string, kinds: string[], cawcut: boolean, date: string):
       reusable: "ours; safe to use in output and to ship",
     },
     for_generation_legend:
-      "true = recommended CawCut generation reference (1-3 per node, only when cawcut.enabled); false = analysis and acceptance check only",
+      "true = recommended CawCut generation reference (only when cawcut.enabled); false = analysis and acceptance check only",
     assets: [],
   };
 }

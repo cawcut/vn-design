@@ -2,8 +2,7 @@
 name: vn-talk-lime
 description: "Overlay animations for talking-head videos: eleven 16:9 variants (cards, charts, lists, keywords, 2.5D cutout) built from VN native items. Use to add talk-lime effects to a video in VN."
 metadata:
-  internal: true
-  version: "0.2.1"
+  version: "0.2.2"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

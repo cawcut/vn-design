@@ -2,8 +2,7 @@
 name: vn-hook-opening-kit
 description: "Hook opening skill for VN: 3-5 s promo heads (impact title, suspense question, brand wall, number hook) in 16:9 and 9:16, with 2.5D text behind and in front of a cut-out speaker, a face guard. Use for a video in the hook-opening-kit style."
 metadata:
-  internal: true
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

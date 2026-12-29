@@ -41,7 +41,7 @@ restyle or delete, and you can change anything in VN.
 
 ## Quick start
 
-Four short steps (the third only for a ready-made skill), about a minute once VN is installed. You end up with a VN project and, when you export, an mp4.
+Three short steps, about a minute once VN is installed. You end up with a VN project and, when you export, an mp4.
 
 **1. [Get VN](https://vlognow.me/download/) and turn on its MCP server.** Install it, then open **Auto Edit** -> **MCP Server**
 and turn it on. Keep VN open while the agent works. More about the server: [VN MCP](https://vlognow.me/mcp).
@@ -58,22 +58,20 @@ or run the command yourself:
 npx skills add cawcut/vn-design -g
 ```
 
-This installs one skill, `vn-design`. With it the agent can make a video, change one, cut clips from a long one, explain
-a script, remake a reference and save a look as a new skill.
+When you run it yourself, the tool shows a list of skills: press Space on **Select All**, then Enter. This installs
+`vn-design` and every skill under [Made with VN-Design](#made-with-vn-design). With `vn-design` the agent can make a
+video, change one, cut clips from a long one, explain a script, remake a reference and save a look as a new skill.
 
-The skill carries its own command line, so there is nothing else to install. Update installed skills with
+`vn-design` carries its own command line, so there is nothing else to install. Update installed skills with
 `npx skills update`, and remove one with `npx skills remove <name> -g`.
 
-**3. Install the skills you want.** The ones under [Made with VN-Design](#made-with-vn-design) do not come with step 2.
-Each is named `vn-<folder name>`. Name `vn-design` with it, so that it is never missing, for example:
+To install only some, name them, with `vn-design` among them:
 
 ```sh
 npx skills add cawcut/vn-design --skill vn-design vn-talk-lime -g
 ```
 
-A set of effects is `vn-effects-<name>`, as in `vn-effects-logo-stings`. Skip this step to let the agent design the look itself.
-
-**4. Ask for a video.** Say what you want in plain words: pick a row from [Five ways to make a video](#five-ways-to-make-a-video)
+**3. Ask for a video.** Say what you want in plain words: pick a row from [Five ways to make a video](#five-ways-to-make-a-video)
 and change the topic or the path.
 
 **Optional: generate pictures and clips with [CawCut](https://www.cawcut.com/).** VN-Design works without it. Use it
@@ -222,7 +220,7 @@ video is made the same way and others can use it.
 |  | Best for | Say this |
 |---|---|---|
 | **From an idea** | A topic, an outline or a script, and no footage. The agent writes down the look, shows you the plan and builds each scene from VN's own items. | `Make a 30 second explainer about how tides form, 16:9, a clean white studio look, English voice.` |
-| **In a skill's look** | Your own photos, clips or words in a look that is already worked out; install the skill first. [sample skills](docs/sample-skills.md). | `Make a video with city-grid-beat from this photo: /path/to/photo.jpg` |
+| **In a skill's look** | Your own photos, clips or words in a look that is already worked out. [sample skills](docs/sample-skills.md). | `Make a video with city-grid-beat from this photo: /path/to/photo.jpg` |
 | **Remake a reference video** | A video you have the right to remake, rebuilt one to one as an editable VN project and scored against the original. | `Remake this video in VN one to one: /path/to/reference.mp4` |
 | **Clips from a long video** | A talk, a podcast or an interview cut into vertical clips that start and end on a sentence, with captions. | `Cut vertical clips from this talk, with captions: /path/to/talk.mp4` |
 | **Explainer from a script** | A script and your recording (or VN's voice): one page for each step, timed by the narration. | `Turn this script and my recording into an explainer video: /path/to/script.md /path/to/recording.m4a` |
@@ -317,8 +315,9 @@ What it measures stays in a work folder, never in a skill: see [the FAQ](#faq).
 ## Permissions
 
 VN-Design runs only on your computer: the command line reads and writes local files, and the agent makes every VN MCP
-call. It never runs files from a skill. One command goes to the network: `vn-design install` fetches skills from
-GitHub with the `skills` tool (`DISABLE_TELEMETRY=1` turns off that tool's usage reporting), run through `npx`.
+call. A skill can carry code, such as a 3D scene script that VN renders; `plan` names each scene script. One command goes to
+the network: `vn-design install` fetches skills from GitHub with the `skills` tool (`DISABLE_TELEMETRY=1` turns off
+that tool's usage reporting), run through `npx`.
 
 The command line is the script `scripts/vn-design.mjs` of the `vn-design` skill. In Claude Code, you can let the agent
 run it without asking each time by allowing `node <path to the skill>/scripts/vn-design.mjs *`. That includes `install`,

@@ -35,4 +35,4 @@ The layout, sizes and colours were read from the `vfx-text-cursor` template of [
 
 ## Status
 
-Version 0.1.0, built from the template's source. One Windows run (2026-12-03, VN 0.5.2.230) is recorded in [verification.json](verification.json) as partial; macOS is not checked. Known gaps against the template: the cursor is VN's own block (the colour of the text, gone when the typing ends), the pink and cyan edges of the text, the pink glow and the blinking pink cursor are not made, one word of the text cannot be pink, and the light rays do not move.
+Version 0.1.1, built from the template's source. One Windows run (2026-12-03, VN 0.5.2.230) is recorded in [verification.json](verification.json) as partial; macOS is not checked. Known gaps against the template: the cursor is VN's own block (the colour of the text, gone when the typing ends), the pink and cyan edges of the text, the pink glow and the blinking pink cursor are not made, one word of the text cannot be pink, and the light rays do not move.

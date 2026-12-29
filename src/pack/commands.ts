@@ -41,7 +41,9 @@ const packInit: Command = async (args, io) => {
     args,
     {
       kind: { type: "string", multiple: true },
+      // --cawcut is the default now; it is still accepted
       cawcut: { type: "boolean", default: false },
+      "no-cawcut": { type: "boolean", default: false },
       source: { type: "string" },
       language: { type: "string", default: "" },
       "no-copy": { type: "boolean", default: false },
@@ -52,7 +54,7 @@ const packInit: Command = async (args, io) => {
     {
       name: positionals[0] as string,
       kinds: (values.kind as PackKind[] | undefined) ?? [],
-      cawcut: values.cawcut === true,
+      cawcut: values["no-cawcut"] !== true,
       source: values.source as string | undefined,
       language: values.language as string,
       noCopy: values["no-copy"] === true,

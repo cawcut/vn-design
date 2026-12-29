@@ -1,37 +1,9 @@
 import { KNOWN_KINDS } from "../pack/types.js";
-import { SUPPORTED_TOOLS } from "../sequence/invariants.js";
 
 type Value = string | boolean | string[] | { [key: string]: Value };
 type Frontmatter = Record<string, Value>;
 
 const NEEDS = ["node", "ffmpeg"];
-/** VN tools skills use directly besides the ones sequences contain. */
-const AGENT_TOOLS = new Set([
-  "get_job",
-  "search_resources",
-  "get_resource",
-  "get_workspace",
-  "get_guide",
-  // read-only: explains what get_items lists as unsupported, never used to plan an edit
-  "get_item_raw",
-  // an SVG the agent writes as one editable overlay, only where VN items cannot make the element (references/vn-native.md)
-  "add_svg",
-  "update_svg",
-  // project housekeeping the user may ask for while refining; never steps of a built sequence
-  "undo",
-  "list_projects",
-  "cancel_job",
-  "import_fonts",
-  "duplicate_project",
-  "rename_project",
-  "trash_project",
-  "restore_project",
-  // measuring tools a skill may use; they are never steps of a built sequence
-  "extract_frame",
-  "detect_scenes",
-  "analyze_audio",
-  "transcribe_media",
-]);
 const MAX_DESCRIPTION = 1024;
 
 function scalar(raw: string): Value {
@@ -78,23 +50,12 @@ export function parseFrontmatter(text: string): Frontmatter | null {
 
 const list = (v: Value | undefined): string[] => (Array.isArray(v) ? v : []);
 
-/** The VN tools a text names in backticks, each once, in the order they first appear. */
-export function toolsNamed(text: string): string[] {
-  const names = [...text.matchAll(/`([a-z][a-z0-9_]*)`/g)].map((m) => m[1] as string);
-  return [...new Set(names)].filter((t) => SUPPORTED_TOOLS.has(t) || AGENT_TOOLS.has(t));
-}
-
 /**
  * Problems with the entry skill's frontmatter: its name (its folder's), its description and the `vn:` block vn-design
  * reads. `guide` is the text of the GUIDE.md beside it: the references are the guide's, and it is the guide that has to
  * name them.
  */
-export function checkSkill(
-  folder: string,
-  text: string,
-  references: { name: string; text: string }[] = [],
-  guide = "",
-): string[] {
+export function checkSkill(folder: string, text: string, references: string[] = [], guide = ""): string[] {
   const fm = parseFrontmatter(text);
   if (!fm) return ["SKILL.md has no frontmatter block"];
   const problems: string[] = [];
@@ -112,28 +73,9 @@ export function checkSkill(
   for (const k of list(vn.kinds)) {
     if (!(KNOWN_KINDS as readonly string[]).includes(k)) problems.push(`vn.kinds: unknown kind ${k}`);
   }
-  const listed = new Set<string>();
-  for (const t of list(vn.tools)) {
-    if (listed.has(t)) problems.push(`vn.tools: ${t} is listed twice`);
-    listed.add(t);
-    if (!SUPPORTED_TOOLS.has(t) && !AGENT_TOOLS.has(t))
-      problems.push(`vn.tools: ${t} is not a VN tool vn-design supports`);
-  }
-  // A tool the text tells the agent to call must be in the list, or the skill's own rules cannot be checked against it.
-  const body = text.replace(/^---\r?\n[\s\S]*?\r?\n---/, "");
-  const texts = [
-    { where: "the text", text: body },
-    { where: "GUIDE.md", text: guide },
-    ...references.map((r) => ({ where: `references/${r.name}`, text: r.text })),
-  ];
-  for (const { where, text: t } of texts) {
-    for (const tool of toolsNamed(t)) {
-      if (!listed.has(tool)) problems.push(`vn.tools: ${tool} is used in ${where} but not listed`);
-    }
-  }
   // A reference nobody points to is never read.
-  for (const r of references) {
-    if (!guide.includes(`references/${r.name}`)) problems.push(`references/${r.name} is not mentioned in GUIDE.md`);
+  for (const name of references) {
+    if (!guide.includes(`references/${name}`)) problems.push(`references/${name} is not mentioned in GUIDE.md`);
   }
   for (const k of ["may_spend_credits", "may_upload_media"]) {
     if (typeof vn[k] !== "boolean") problems.push(`vn.${k} must be true or false`);

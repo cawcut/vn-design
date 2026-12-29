@@ -25,8 +25,8 @@ Measured in a run, not only read from the tool description:
 
 - Scripts, links, animation that waits for a click or another event, CSS filter animation, `<foreignObject>` (HTML
   inside an SVG): `add_svg` lists these in `ignored`.
-- An `<image>` that is not a `data:` URL. Video inside an SVG. Shaders, 3D and WebGL: say so to the user; do not fake
-  them with something else.
+- An `<image>` that is not a `data:` URL. Video inside an SVG. Shaders: say so to the user; do not fake them with
+  something else. 3D and WebGL do not go in an SVG: what is truly three-dimensional is a 3D scene (`vn-native.md`, "3D").
 - Fonts VN does not have (`missingFonts` names them). Text wrapping: write each line as its own `<tspan x=... dy=...>`.
 - `pathLength`: VN's renderer ignores it. Draw a stroke on with its real length: `stroke-dasharray="L L"` and an
   `animate` of `stroke-dashoffset` from `L` to 0 (a line: its length; a circle: 2 x pi x r; a polyline: the sum of its segments).

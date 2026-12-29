@@ -2,8 +2,7 @@
 name: vn-feature-promo-cards
 description: "A 40 s vertical feature promo: word-by-word captions under floating cards with soft shadows, a counter, a progress card, an editor mock, input tiles, a brand card, a saved-style card with three reels. Use for a video in the feature-promo-cards style."
 metadata:
-  internal: true
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

@@ -1,5 +1,6 @@
 import path from "node:path";
 import { isDir } from "../files.js";
+import { variantsOf } from "../load.js";
 import { kindsOf } from "../manifest.js";
 import {
   INPUT_TYPES,
@@ -60,11 +61,18 @@ function checkInputs(m: Json): Problem[] {
       },
     ];
   }
-  return inputs.flatMap((item, i) =>
-    isObject(item) && ["id", "role", "type"].every((k) => item[k])
+  const styles = variantsOf(m.variants).map((v) => v.id);
+  return inputs.flatMap((item, i): Problem[] => {
+    if (!isObject(item) || !["id", "role", "type"].every((k) => item[k])) {
+      return [{ rule: "inputs.item", message: `inputs[${i}] needs id, role and type` }];
+    }
+    const only = item.variants;
+    if (only === undefined) return [];
+    const known = Array.isArray(only) && only.length > 0 && only.every((id) => styles.includes(id));
+    return known
       ? []
-      : [{ rule: "inputs.item" as const, message: `inputs[${i}] needs id, role and type` }],
-  );
+      : [{ rule: "inputs.variants", message: `inputs[${i}].variants: must list ids of manifest.variants` }];
+  });
 }
 
 /** Warnings on input types the spec does not know (a misspelt type would be read as text). */

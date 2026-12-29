@@ -1,6 +1,6 @@
 {
   "pack": "datachart-motion-kit",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "spec_version": "2.1",
   "kind": [
     "video-style"
@@ -56,14 +56,14 @@
     }
   ],
   "cawcut": {
-    "enabled": false,
+    "enabled": true,
     "references": []
   },
   "rights_legend": {
     "reference-only": "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
     "reusable": "ours; safe to use in output and to ship"
   },
-  "for_generation_legend": "true = recommended CawCut generation reference (1-3 per node, only when cawcut.enabled); false = analysis and acceptance check only",
+  "for_generation_legend": "true = recommended CawCut generation reference (only when cawcut.enabled); false = analysis and acceptance check only",
   "assets": [
     {
       "path": "00-style-board/style-board9_replicas.jpg",

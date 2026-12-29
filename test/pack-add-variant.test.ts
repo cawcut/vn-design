@@ -160,3 +160,17 @@ describe("skill add-variant: one variant's files go into the shared files of the
     expect(after).toContain("| `glow` | a glow that follows the spoken word |");
   });
 });
+
+describe("skill add-variant and the styles an input names", () => {
+  it("keeps them, and adds the variant, when the bundle names none", async () => {
+    const dir = await copy();
+    await addVariant(dir, bundle("glow"));
+    const file = path.join(dir, "manifest.json");
+    const manifest = JSON.parse(await readFile(file, "utf8"));
+    manifest.inputs.find((i: { id: string }) => i.id === "glow").variants = ["other"];
+    await writeFile(file, JSON.stringify(manifest));
+    await addVariant(dir, bundle("glow"));
+    const after = JSON.parse(await readFile(file, "utf8"));
+    expect(after.inputs.find((i: { id: string }) => i.id === "glow").variants).toEqual(["other", "glow"]);
+  });
+});

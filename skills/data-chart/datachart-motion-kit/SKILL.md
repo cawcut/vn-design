@@ -2,8 +2,7 @@
 name: vn-datachart-motion-kit
 description: "Dark-background neon-accent data-chart motion graphics. Use for a video in the datachart-motion-kit style."
 metadata:
-  internal: true
-  version: "1.3.2"
+  version: "1.3.3"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

@@ -2,8 +2,7 @@
 name: vn-effects-graphic-looks
 description: "Full-frame graphic looks made of VN items and animated SVG, inspired by the graphic-looks category of an open-source Remotion library: the same kinds of look and the same order of motion. Use to add graphic-looks effects to a video in VN."
 metadata:
-  internal: true
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

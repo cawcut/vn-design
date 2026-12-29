@@ -2,8 +2,7 @@
 name: vn-effects-logo-stings
 description: "Logo stings that animate your own logo picture and a few words, built from VN items and animated SVG, inspired by the logo-stings category of an open-source Remotion library. Use to add logo-stings effects to a video in VN."
 metadata:
-  internal: true
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

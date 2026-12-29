@@ -1,6 +1,6 @@
 {
   "pack": "bust-face-expressions",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "spec_version": "2.1",
   "kind": [
     "video-style"
@@ -36,7 +36,7 @@
     }
   ],
   "cawcut": {
-    "enabled": false,
+    "enabled": true,
     "references": []
   },
   "rights_legend": {

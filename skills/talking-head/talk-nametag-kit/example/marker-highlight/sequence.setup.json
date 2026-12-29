@@ -1,7 +1,7 @@
 {
   "format": "vn-design.sequence/1",
   "pack": "talk-nametag-kit",
-  "packVersion": "0.3.0",
+  "packVersion": "0.3.1",
   "flow": "marker-highlight",
   "stage": "setup",
   "steps": [

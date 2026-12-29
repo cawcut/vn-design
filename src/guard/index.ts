@@ -98,21 +98,16 @@ async function scanStyleSkills(root: string): Promise<Finding[]> {
   return findings;
 }
 
-/** The entry skill's SKILL.md: valid frontmatter, whose vn block names every VN tool it and the guide call. */
+/** The entry skill's SKILL.md: valid frontmatter, and a guide that names every one of its reference files. */
 async function scanEntrySkill(root: string, files: string[]): Promise<Finding[]> {
   const file = `skills/${ENTRY_SKILL}/SKILL.md`;
   const text = await readText(path.join(root, ...file.split("/")));
   if (text === undefined) return [];
   const guide = await readText(path.join(root, ...GUIDE.split("/"), "GUIDE.md"));
   const prefix = `${GUIDE}/references/`;
-  const references = await Promise.all(
-    files
-      .filter((f) => f.startsWith(prefix) && f.endsWith(".md") && !f.slice(prefix.length).includes("/"))
-      .map(async (f) => ({
-        name: f.slice(prefix.length),
-        text: (await readText(path.join(root, ...f.split("/")))) ?? "",
-      })),
-  );
+  const references = files
+    .filter((f) => f.startsWith(prefix) && f.endsWith(".md") && !f.slice(prefix.length).includes("/"))
+    .map((f) => f.slice(prefix.length));
   return checkSkill(ENTRY_SKILL, text, references, guide).map((message) => ({
     rule: "skill.frontmatter",
     file,

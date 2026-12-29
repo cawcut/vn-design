@@ -9,6 +9,8 @@ One folder for each task, outside any skill and outside this repository (for exa
 Tell the user where it is. Everything you write down, and everything you measure from a reference, stays there.
 Use material from another folder on the machine only when the user names it: a similar earlier project is not an answer to
 "is this task done".
+You may list candidate files (path, size, length, date) from the VN workspace or a folder the user named; use none
+before the user confirms it. When the user says to start over, keep the old work folder and make a new one beside it.
 
 The files are the memory. A session that starts from nothing continues the work by reading, in this order: `BRIEF.md`,
 `PROGRESS.md`, then the file of the mode:
@@ -71,6 +73,7 @@ should look at and the limits you know of ("VN cannot do X, so Y").
 |---|---|
 | What costs credits, what is uploaded, what VN refuses | `vn-constraints.md` |
 | Which VN item makes an element, and when an SVG is allowed | `vn-native.md`, then `vn-svg.md` |
+| When a 3D scene is right, and how to make one | `vn-native.md` ("3D"), then `vn-3d-builds.md` |
 | Which transition, animation or effect matches what I see in a reference | `recreate.md` section 4 |
 | How to measure a reference video (cuts, motion, colour, sound) | `recreate.md`, and `formats/analysis-files.md` for the output |
 | How to plan and build a video from an idea | `create.md` |

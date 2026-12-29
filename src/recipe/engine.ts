@@ -46,6 +46,11 @@ export function blockCallsOf(entries: RecipeEntry[]): BlockCall[] {
   return entries.flatMap((e) => (isBlockCall(e) ? [e] : blockCallsOf(e.blocks ?? [])));
 }
 
+/** Every block call of every stage of a recipe. */
+export function recipeBlockCalls(recipe: BuildRecipe | null | undefined): BlockCall[] {
+  return Object.values(recipe?.stages ?? {}).flatMap((s) => blockCallsOf(s.blocks));
+}
+
 /** Whether a stage entry is a block call (it names a block) and not a let, for_each or assert. */
 export const isBlockCall = (e: RecipeEntry): e is BlockCall => typeof e.block === "string";
 

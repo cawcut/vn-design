@@ -68,6 +68,9 @@ clips and text, not to main-track clips. For a look (`fx`, `filter`, `clip_blur`
 saw as the query and read `get_resource` before you pick. Where no preset fits, build it from VN items with keyframes (a shape that
 grows, a colour block that slides, a mask that opens); an SVG only for what `vn-native.md` gives a reason for. Say what VN cannot do and what you did instead; do not claim an effect was made when it was not.
 
+A shot with real depth (a turning object, a camera moving through space) can be a 3D scene (`vn-native.md`, "3D"; `vn-3d-builds.md`),
+listed as `3d` in `ELEMENTS.md`; compare its frames with the reference as for any element.
+
 ## 5. Build, check, compare
 
 1. Build from `ELEMENTS.md`: colour clips on the main track for each background, then each element as its own VN item (texts, shapes,

@@ -17,6 +17,7 @@ import {
   isVideoStylePack,
   pathsForMode,
   placeholderFacts,
+  recipeBlockCalls,
   sequenceProblems,
   simulateFacts
 } from "./recipe-output.mjs";
@@ -31,6 +32,9 @@ import {
   isListInput,
   isMediaInput
 } from "./pack-load.mjs";
+import {
+  hasVersions
+} from "./pack-version.mjs";
 import {
   isObject
 } from "./pack-types.mjs";
@@ -367,14 +371,36 @@ function exampleFacts(pack, stage) {
   }
   return {};
 }
-function dryRun(pack, recipe, mode, base) {
-  const { inputs, filledPacks } = base;
-  let facts = placeholderFacts({
+function startFacts(pack, mode) {
+  return placeholderFacts({
     slicing: isSlicingPack(pack),
     explainer: isExplainerPack(pack),
     video: isVideoStylePack(pack),
     mode
   });
+}
+function bareRunProblems(pack, recipe, mode, base) {
+  const chosen = base.filledPacks[0] ?? pack;
+  let facts = startFacts(pack, mode);
+  for (const stage of STAGES) {
+    if (!recipe.stages[stage]) continue;
+    try {
+      facts = { ...base.examples[stage], ...facts };
+      const { steps } = evaluateStage({ pack: chosen, recipe, inputs: base.defaultInputs, facts, mode }, stage);
+      facts = simulateFacts(steps, facts);
+    } catch (e) {
+      if (!(e instanceof UsageError)) throw e;
+      const why = e.message;
+      return [
+        `build.stages.${stage}: fails without the optional inputs (make the input required, give it variants, or skip it with $default): ${why}`
+      ];
+    }
+  }
+  return [];
+}
+function dryRun(pack, recipe, mode, base) {
+  const { inputs, filledPacks } = base;
+  let facts = startFacts(pack, mode);
   const state = newSequenceState();
   const out = [];
   const all = [];
@@ -431,12 +457,22 @@ function dryRun(pack, recipe, mode, base) {
   }
   return out;
 }
-function checkRecipe(pack, raw) {
+function versionProblems(pack, recipe) {
+  const names = new Set(recipeBlockCalls(recipe).map((c) => c.block));
+  return [...names].flatMap((name) => {
+    const min = blockSpec(name)?.minVersion;
+    if (!min || hasVersions(pack.vn.min_version, min)) return [];
+    const message = `the recipe uses ${name}: vn.min_version needs at least Windows ${min.windows} and macOS ${min.macos}`;
+    return [{ rule: "vn.min_version", message }];
+  });
+}
+function inspectRecipe(pack, raw) {
   const shape = checkShape(raw);
-  if (shape.length) return shape.map(problem);
+  if (shape.length) return { problems: shape.map(problem), warnings: [] };
   const recipe = raw;
   const statics = [...checkBlocks(pack, recipe), ...svgColourProblems(pack, recipe)];
-  if (statics.length) return statics.map(problem);
+  const all = (found) => [...versionProblems(pack, recipe), ...found.map(problem)];
+  if (statics.length) return { problems: all(statics), warnings: [] };
   const examples = Object.fromEntries(STAGES.map((st) => [st, exampleFacts(pack, st)]));
   const base = {
     inputs: placeholderInputs(pack),
@@ -444,12 +480,15 @@ function checkRecipe(pack, raw) {
     filledPacks: placeholderPacks(pack),
     examples
   };
-  return [...new Set(MODES.flatMap((m) => dryRun(pack, recipe, m, base)))].map(problem);
+  const problems = all([...new Set(MODES.flatMap((m) => dryRun(pack, recipe, m, base)))]);
+  if (problems.length || !pack.inputs.some((i) => i.optional)) return { problems, warnings: [] };
+  const bare = [...new Set(MODES.flatMap((m) => bareRunProblems(pack, recipe, m, base)))];
+  return { problems, warnings: bare.map((message) => ({ rule: "build.optional", message })) };
 }
 
 export {
   placeholderCount,
   placeholderInputs,
   exampleFacts,
-  checkRecipe
+  inspectRecipe
 };

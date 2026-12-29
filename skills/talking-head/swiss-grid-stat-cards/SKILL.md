@@ -2,8 +2,7 @@
 name: vn-swiss-grid-stat-cards
 description: "A talking-head video in a swiss-grid look: a light grey page with a fine navy grid, the speaker in a frame that moves to the free side at each callout, stat cards with a gold edge. Use for a video in the swiss-grid-stat-cards style."
 metadata:
-  internal: true
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

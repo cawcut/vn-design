@@ -2,8 +2,7 @@
 name: vn-city-grid-beat
 description: "One photo cut into a 3x3 grid; the cells appear one by one on the beat, then the whole photo holds. Use for a video in the city-grid-beat style."
 metadata:
-  internal: true
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

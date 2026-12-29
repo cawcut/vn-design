@@ -20,8 +20,6 @@ export interface StyleSkill {
   steps?: string;
   /** The category folder, for a pack under skills/<category>/ of this repository. */
   category?: string;
-  /** Hidden from the skills tool until it is named, so that installing the repository gives the entry skill only. */
-  internal?: boolean;
 }
 
 /**
@@ -88,15 +86,12 @@ export function renderStyleSkill(skill: StyleSkill): string | undefined {
   if (!name) return undefined;
   const { trigger, topic } = useOf(skill.name, skill.kinds);
   const summary = firstSentence(skill.summary) || `VN Design skill ${skill.name}.`;
-  const metadata = [
-    skill.internal ? "  internal: true\n" : "",
-    skill.version ? `  version: ${JSON.stringify(skill.version)}\n` : "",
-  ].join("");
+  const metadata = skill.version ? `metadata:\n  version: ${JSON.stringify(skill.version)}\n` : "";
   // a JSON string is a quoted YAML scalar: quotes and colons in the summary cannot break the frontmatter
   return `---
 name: ${name}
 description: ${JSON.stringify(`${summary} ${trigger}`)}
-${metadata ? `metadata:\n${metadata}` : ""}---
+${metadata}---
 
 ${NEEDS_ENTRY}. Do these steps in order.
 
@@ -126,8 +121,6 @@ export async function styleSkillText(dir: string): Promise<string | undefined> {
   return renderStyleSkill({
     name: path.basename(full),
     category,
-    // only beside this repository's entry skill: a style someone else shares must show without being named
-    internal: category !== undefined && (await exists(path.join(root, ENTRY_SKILL, "SKILL.md"))),
     kinds: kindsOf(manifest),
     summary: typeof manifest.summary === "string" ? manifest.summary : "",
     version: typeof manifest.version === "string" ? manifest.version : undefined,

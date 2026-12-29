@@ -47,6 +47,8 @@ export interface Step {
   upload: boolean;
   /** Pass the latest revision as expectedRevision (only tools that accept it). */
   revision: boolean;
+  /** The skill's script this step has VN run (an asset name); the plan lists it. */
+  scriptAsset?: string;
   note?: string;
 }
 

@@ -2,8 +2,7 @@
 name: vn-showreel-hud-promo
 description: "15 s 9:16 showreel promo: nine flat colour scenes (ink, orange, cream) cut on a 120 BPM beat, each a small motion-graphics gesture of geometry and big type. Use for a video in the showreel-hud-promo style."
 metadata:
-  internal: true
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

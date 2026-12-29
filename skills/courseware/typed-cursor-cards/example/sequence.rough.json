@@ -1,7 +1,7 @@
 {
   "format": "vn-design.sequence/1",
   "pack": "typed-cursor-cards",
-  "packVersion": "0.1.0",
+  "packVersion": "0.1.1",
   "flow": "typed-cursor-cards",
   "stage": "rough",
   "steps": [

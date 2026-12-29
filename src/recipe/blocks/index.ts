@@ -1,4 +1,5 @@
 import type { BlockSpec } from "../types.js";
+import { SCENE_BLOCKS } from "./3d-builds.js";
 import { AUDIO_BLOCKS } from "./audio.js";
 import { CLIP_BLOCKS } from "./clips.js";
 import { COMPUTE_BLOCKS } from "./compute.js";
@@ -28,6 +29,7 @@ export const BLOCKS: Record<string, BlockSpec> = Object.fromEntries(
     ...AUDIO_BLOCKS,
     ...OVERLAY_BLOCKS,
     ...SVG_BLOCKS,
+    ...SCENE_BLOCKS,
     ...PAGE_BLOCKS,
     ...PATCH_BLOCKS,
     ...CREDIT_BLOCKS,

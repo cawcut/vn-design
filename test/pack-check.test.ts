@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkPack } from "../src/pack/check/index.js";
+import { loadPack } from "../src/pack/load.js";
 import { baseManifest, type MakePackOptions, makePack } from "./helpers/pack.js";
 
 const vn = (patch: Record<string, unknown>) => ({ ...(baseManifest().vn as object), ...patch });
@@ -65,11 +66,6 @@ const cases: Case[] = [
     rule: "asset.module_unknown",
     message: "unknown module on asset reusable/logo.png: ads",
     pack: { manifest: { assets: [asset({ module: "ads" })] } },
-  },
-  {
-    rule: "generation.count",
-    message: "for_generation should be 1-3 assets, found 0",
-    pack: { manifest: { cawcut: { enabled: true, references: [] } } },
   },
   {
     rule: "generation.disabled",
@@ -261,22 +257,23 @@ describe("public rules only run with --public", () => {
 });
 
 describe("cawcut layer", () => {
-  it("accepts 1-3 for_generation assets when enabled", async () => {
+  it("accepts a for_generation asset when enabled", async () => {
     const dir = await makePack({
       manifest: { cawcut: { enabled: true, references: [] }, assets: [asset({ for_generation: true })] },
     });
     expect((await checkPack(dir, { public: false })).ok).toBe(true);
   });
 
-  it("rejects 4 for_generation assets when enabled", async () => {
+  it("accepts no for_generation asset when enabled", async () => {
+    const dir = await makePack({ manifest: { cawcut: { enabled: true, references: [] } } });
+    expect((await checkPack(dir, { public: false })).ok).toBe(true);
+  });
+
+  it("accepts any number of for_generation assets when enabled", async () => {
     const assets = [1, 2, 3, 4].map((i) => asset({ path: `reusable/${i}.png`, for_generation: true }));
     const files = Object.fromEntries([1, 2, 3, 4].map((i) => [`reusable/${i}.png`, "x"]));
     const dir = await makePack({ manifest: { cawcut: { enabled: true, references: [] }, assets }, files });
-    const r = await checkPack(dir, { public: false });
-    expect(r.problems).toContainEqual({
-      rule: "generation.count",
-      message: "for_generation should be 1-3 assets, found 4",
-    });
+    expect((await checkPack(dir, { public: false })).ok).toBe(true);
   });
 });
 
@@ -331,5 +328,57 @@ describe("review focus", () => {
     await writeFile(path.join(dir, "docs", "n.md"), "a?Expires=1");
     const r = await checkPack(dir, { public: true });
     expect(r.problems).toContainEqual({ rule: "public.signed_url", message: "possible signed URL in docs/n.md" });
+  });
+});
+
+describe("inputs of one style", () => {
+  const variants = [
+    { id: "a", use: "Use it for a.", build: "builds/a.json" },
+    { id: "b", use: "Use it for b.", build: "builds/b.json" },
+  ];
+  const input = { id: "clip", role: "a clip", type: "video", count: 1, variants: ["b"] };
+  const files = { "builds/a.json": "{}", "builds/b.json": "{}" };
+
+  it("loads an input only for the styles that name it", async () => {
+    const dir = await makePack({ manifest: { variants, inputs: [input] }, files });
+    expect((await loadPack(dir, "a")).inputs).toEqual([]);
+    expect((await loadPack(dir, "b")).inputs.map((i) => i.id)).toEqual(["clip"]);
+    expect((await loadPack(dir)).inputs.map((i) => i.id)).toEqual(["clip"]);
+  });
+
+  it("refuses a style the manifest does not have", async () => {
+    const dir = await makePack({ manifest: { variants, inputs: [{ ...input, variants: ["c"] }] }, files });
+    const r = await checkPack(dir, { public: false });
+    expect(r.problems).toContainEqual({
+      rule: "inputs.variants",
+      message: "inputs[0].variants: must list ids of manifest.variants",
+    });
+  });
+});
+
+describe("an input that is not really optional", () => {
+  const build = {
+    name: "demo",
+    params: {},
+    stages: {
+      setup: {
+        requires: [],
+        record: [],
+        blocks: [
+          { block: "create_project", title: { $input: "title" }, aspect: "9:16" },
+          { block: "media_clips", paths: { $input: "clip" }, duration: 2, as: "main" },
+        ],
+      },
+    },
+  };
+  const inputs = [
+    { id: "title", role: "title", type: "text", count: 1 },
+    { id: "clip", role: "a clip", type: "video", count: 1, optional: true },
+  ];
+
+  it("is a warning, not a problem", async () => {
+    const r = await checkPack(await makePack({ manifest: { inputs, build } }), { public: false });
+    expect(r.problems.filter((p) => p.rule.startsWith("build."))).toEqual([]);
+    expect(r.warnings.map((w) => w.rule)).toContain("build.optional");
   });
 });

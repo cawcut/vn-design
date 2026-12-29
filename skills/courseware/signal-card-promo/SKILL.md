@@ -2,8 +2,7 @@
 name: vn-signal-card-promo
 description: "A short promo of section cards in a bold dark look: a big number and a row of section names at the top, an orange card that is revealed from the right with a small line and a very large title. Use for a video in the signal-card-promo style."
 metadata:
-  internal: true
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 This skill needs `vn-design`. Do these steps in order.

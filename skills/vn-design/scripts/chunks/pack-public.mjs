@@ -1,5 +1,5 @@
 import {
-  checkRecipe
+  inspectRecipe
 } from "./recipe-check.mjs";
 import {
   checkDataFiles
@@ -10,12 +10,14 @@ import {
 import {
   docsOf,
   hasRecipe,
+  inputsFor,
   kindsOf,
   loadPack,
   normalizeAssetPath,
   readManifest,
   specVersion,
-  usesCawcut
+  usesCawcut,
+  variantsOf
 } from "./pack-load.mjs";
 import {
   EFFECT_PREFIX,
@@ -91,15 +93,13 @@ function generationPaths(assets) {
   return assets.filter((a) => a.for_generation && typeof a.path === "string" && a.path).map((a) => a.path);
 }
 function checkGeneration(manifest, gen) {
-  if (usesCawcut(manifest)) {
-    return gen.length >= 1 && gen.length <= 3 ? [] : [{ rule: "generation.count", message: `for_generation should be 1-3 assets, found ${gen.length}` }];
-  }
-  return gen.length ? [
+  if (usesCawcut(manifest) || gen.length === 0) return [];
+  return [
     {
       rule: "generation.disabled",
       message: `the CawCut layer is disabled but ${gen.length} assets are marked for_generation (expected 0)`
     }
-  ] : [];
+  ];
 }
 
 // src/pack/check/native.ts
@@ -275,9 +275,16 @@ function checkInputs(m) {
       }
     ];
   }
-  return inputs.flatMap(
-    (item, i) => isObject(item) && ["id", "role", "type"].every((k) => item[k]) ? [] : [{ rule: "inputs.item", message: `inputs[${i}] needs id, role and type` }]
-  );
+  const styles = variantsOf(m.variants).map((v) => v.id);
+  return inputs.flatMap((item, i) => {
+    if (!isObject(item) || !["id", "role", "type"].every((k) => item[k])) {
+      return [{ rule: "inputs.item", message: `inputs[${i}] needs id, role and type` }];
+    }
+    const only = item.variants;
+    if (only === void 0) return [];
+    const known = Array.isArray(only) && only.length > 0 && only.every((id) => styles.includes(id));
+    return known ? [] : [{ rule: "inputs.variants", message: `inputs[${i}].variants: must list ids of manifest.variants` }];
+  });
 }
 function checkInputTypes(m) {
   const inputs = Array.isArray(m.inputs) ? m.inputs : [];
@@ -327,9 +334,10 @@ var problem = (message) => ({ rule: "build.invalid", message });
 var ID = /^[a-z0-9][a-z0-9-]*$/;
 async function checkVariants(packDir, manifest) {
   const raw = manifest.variants;
-  if (raw === void 0) return [];
+  const warnings = [];
+  if (raw === void 0) return { problems: [], warnings };
   if (!Array.isArray(raw) || raw.length === 0) {
-    return [problem("variants: must be a list of { id, use, build }")];
+    return { problems: [problem("variants: must be a list of { id, use, build }")], warnings };
   }
   const problems = [];
   if (manifest.build !== void 0) problems.push(problem("variants: a skill has variants or a build block, not both"));
@@ -361,10 +369,13 @@ async function checkVariants(packDir, manifest) {
       problems.push(problem(`${at}.build: ${build} is missing or is not a JSON object`));
       continue;
     }
-    const own = { ...base, variant: String(id) };
-    problems.push(...checkRecipe(own, recipe).map((p) => problem(`variant ${String(id)}: ${p.message}`)));
+    const own = { ...base, variant: String(id), inputs: inputsFor(base.inputs, String(id)) };
+    const found = inspectRecipe(own, recipe);
+    const named = (message) => `variant ${String(id)}: ${message}`;
+    problems.push(...found.problems.map((p) => problem(named(p.message))));
+    warnings.push(...found.warnings.map((p) => ({ ...p, message: named(p.message) })));
   }
-  return problems;
+  return { problems, warnings };
 }
 
 // src/pack/check/index.ts
@@ -394,8 +405,14 @@ async function checkPack(packDir, opts) {
   problems.push(...await checkStructure(packDir, manifest, assets));
   const data = await checkDataFiles(packDir, manifest);
   problems.push(...data.problems);
-  if (manifest.build !== void 0) problems.push(...checkRecipe(await loadPack(packDir), manifest.build));
-  problems.push(...await checkVariants(packDir, manifest));
+  if (manifest.build !== void 0) {
+    const found = inspectRecipe(await loadPack(packDir), manifest.build);
+    problems.push(...found.problems);
+    warnings.push(...found.warnings);
+  }
+  const variants = await checkVariants(packDir, manifest);
+  problems.push(...variants.problems);
+  warnings.push(...variants.warnings);
   warnings.push(...data.warnings, ...checkInputTypes(manifest));
   const svgs = await checkReusableSvgs(packDir);
   warnings.push(...svgs.warnings);
@@ -460,16 +477,13 @@ function renderStyleSkill(skill) {
   if (!name) return void 0;
   const { trigger, topic } = useOf(skill.name, skill.kinds);
   const summary = firstSentence(skill.summary) || `VN Design skill ${skill.name}.`;
-  const metadata = [
-    skill.internal ? "  internal: true\n" : "",
-    skill.version ? `  version: ${JSON.stringify(skill.version)}
-` : ""
-  ].join("");
+  const metadata = skill.version ? `metadata:
+  version: ${JSON.stringify(skill.version)}
+` : "";
   return `---
 name: ${name}
 description: ${JSON.stringify(`${summary} ${trigger}`)}
-${metadata ? `metadata:
-${metadata}` : ""}---
+${metadata}---
 
 ${NEEDS_ENTRY}. Do these steps in order.
 
@@ -496,8 +510,6 @@ async function styleSkillText(dir) {
   return renderStyleSkill({
     name: path7.basename(full),
     category,
-    // only beside this repository's entry skill: a style someone else shares must show without being named
-    internal: category !== void 0 && await exists(path7.join(root, ENTRY_SKILL, "SKILL.md")),
     kinds: kindsOf(manifest),
     summary: typeof manifest.summary === "string" ? manifest.summary : "",
     version: typeof manifest.version === "string" ? manifest.version : void 0,

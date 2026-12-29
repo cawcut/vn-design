@@ -34,4 +34,4 @@ The layout, sizes and colours were read from the `frame-electric-studio` templat
 
 ## Status
 
-Version 0.1.0, built from the template's source. One run on Windows with VN 0.5.2.230 is recorded in `verification.json` as partial. Known gaps against the template: only the blue panel opens, the lines of the quote rise in two groups, and the colour of the quote changes by line. macOS is not checked.
+Version 0.1.1, built from the template's source. One run on Windows with VN 0.5.2.230 is recorded in `verification.json` as partial. Known gaps against the template: only the blue panel opens, the lines of the quote rise in two groups, and the colour of the quote changes by line. macOS is not checked.

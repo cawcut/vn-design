@@ -16,6 +16,14 @@ export interface PackInput {
   constraints?: Json;
   /** Inputs are required unless marked optional. */
   optional?: boolean;
+  /** For a pack with variants: the styles that use this input (none: all of them). */
+  variants?: string[];
+}
+
+/** The inputs a style uses: those that name no styles, and those that name it. Without a style, all of them. */
+export function inputsFor(inputs: PackInput[], variant: string | undefined): PackInput[] {
+  if (variant === undefined) return inputs;
+  return inputs.filter((i) => !Array.isArray(i.variants) || i.variants.includes(variant));
 }
 
 /** An input value: one path or text, or a list of them for list inputs. */
@@ -192,7 +200,7 @@ export async function loadPack(dir: string, variant?: string, theme?: string): P
     version: String(manifest.version ?? "0"),
     summary: typeof manifest.summary === "string" ? manifest.summary : "",
     kinds: kindsOf(manifest),
-    inputs: list(manifest.inputs) as unknown as PackInput[],
+    inputs: inputsFor(list(manifest.inputs) as unknown as PackInput[], variant),
     vn: isObject(manifest.vn) ? manifest.vn : {},
     cawcut: isObject(manifest.cawcut) && manifest.cawcut.enabled === true,
     tokens,

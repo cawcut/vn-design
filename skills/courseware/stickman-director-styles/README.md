@@ -49,4 +49,4 @@ The names and looks of the styles come from the references of [stickman-video-di
 
 ## Status
 
-Version 0.2.0: animated SVG stick-figure layers over VN cards. The SVG scenes were run in VN (see `verification.json`). The colours of the styles `colorful` and `retro-tv` and the caption colours are the skill's own choices (the references give no values); the analog finish of `retro-tv` is VN's effect Retro 04 (preset `analog_fx`).
+Version 0.2.1: animated SVG stick-figure layers over VN cards. The SVG scenes were run in VN (see `verification.json`). The colours of the styles `colorful` and `retro-tv` and the caption colours are the skill's own choices (the references give no values); the analog finish of `retro-tv` is VN's effect Retro 04 (preset `analog_fx`).

@@ -33,4 +33,4 @@ Not an edit of footage and not a caption style. No music is included; add your o
 
 ## VN version
 
-The cube burst was made with VN's three.js scene support (Windows 0.7.2.313, macOS 1.9.0 or newer). The skill ships it as a rendered clip, so replaying the recipe does not call the 3D tools, but the minimum version is kept at that level so a skill author can regenerate the clip.
+The cube burst was made with VN's three.js scene support (needs Windows 0.7.2.319, macOS 1.9.0 or newer). The skill ships it as a rendered clip, so replaying the recipe does not call the 3D tools, but the minimum version is kept at that level so a skill author can regenerate the clip.

@@ -26,6 +26,7 @@ var SUPPORTED_TOOLS = /* @__PURE__ */ new Set([
   "set_beats",
   "add_overlay",
   "add_svg",
+  "add_3d_build",
   "update_overlay",
   "set_animation",
   "add_text",
@@ -91,6 +92,7 @@ var REVISION_TOOLS = /* @__PURE__ */ new Set([
   "add_audio",
   "add_overlay",
   "add_svg",
+  "add_3d_build",
   "update_overlay",
   "set_animation",
   "add_text",
@@ -246,11 +248,14 @@ var TIMED_TOOLS = /* @__PURE__ */ new Set([
   "set_cover",
   "generate_tts"
 ]);
+var trackOrigin = (track) => track === "main" ? "add_clips" : "add_overlay";
+var placedAs = (s) => s.tool === "add_3d_build" ? trackOrigin(s.args.track) : s.tool;
 function dependsOnPosition(s) {
   const a = s.args;
   if (s.tool === "import_srt" || s.tool === "move_clip") return true;
-  if (s.tool === "add_clips") return a.insertAt !== void 0;
-  if (!TIMED_TOOLS.has(s.tool)) return false;
+  const tool = placedAs(s);
+  if (tool === "add_clips") return a.insertAt !== void 0;
+  if (!TIMED_TOOLS.has(tool)) return false;
   const lists = [a.overlays, a.stickers, a.keyframes].flatMap((l) => Array.isArray(l) ? l : []);
   const times = [
     a.atSec,
@@ -354,7 +359,7 @@ function recordStep(s, target, state) {
     state.imported = true;
   }
   if (s.tool === "set_transition" && isAiTransition(s.args)) state.aiTransition = true;
-  if (TIMED_TOOLS.has(s.tool) && dependsOnPosition(s)) state.timedPlaced = true;
+  if (TIMED_TOOLS.has(placedAs(s)) && dependsOnPosition(s)) state.timedPlaced = true;
   if (s.tool === "generate_tts" || s.tool === "set_text_voice" && isRealVoice(s.tool, s.args.voiceId)) {
     state.voiced = true;
   }
@@ -362,10 +367,10 @@ function recordStep(s, target, state) {
     if (s.args.reversed === true) reversed.add(keyOf(target));
     else reversed.delete(keyOf(target));
   }
-  if (s.saveAs) origin.set(s.saveAs, s.tool);
+  if (s.saveAs) origin.set(s.saveAs, placedAs(s));
   if (s.tool === "duplicate_items" && s.saveAs) recordCopies(s.saveAs, duplicatedItems(s), state);
   if (s.tool === "move_to_track" && s.saveAs && target) {
-    origin.set(s.saveAs, s.args.target === "overlay" ? "add_overlay" : "add_clips");
+    origin.set(s.saveAs, trackOrigin(s.args.target));
     const from = keyOf(target);
     const to = `${s.saveAs}#0`;
     const frames = keyframed.get(from);
@@ -408,7 +413,8 @@ function checkSequence(seq, opts) {
       );
     }
     const copiesMain = s.tool === "duplicate_items" && duplicatedItems(s).length > 0 && duplicatedItems(s).every((r) => r !== void 0 && origin.get(r.$ref) === "add_clips");
-    if (state.timedPlaced && (s.tool === "add_clips" && s.args.insertAt !== void 0 || copiesMain)) {
+    const inserts = placedAs(s) === "add_clips" && s.args.insertAt !== void 0;
+    if (state.timedPlaced && (inserts || copiesMain)) {
       v(
         "seq.insert_shift",
         `${s.tool} puts a clip into the main track after something was placed at a time: the later clips move back under it, so insert first`
@@ -462,7 +468,7 @@ function checkSequence(seq, opts) {
     if (s.tool === "replace_media" && target && !later.some((l) => hasCrop(l) && sameRef(l.args.itemId, target))) {
       v("seq.replace_without_crop", "replace_media clears the crop: set one for the new picture after it");
     }
-    if (s.tool === "set_aspect_ratio" && ([...origin.values()].some((o) => o === "add_clips" || o === "add_overlay") || seq.steps.slice(0, i).some((p) => p.tool === "add_clips" || p.tool === "add_overlay")) && !later.some(hasCrop)) {
+    if (s.tool === "set_aspect_ratio" && ([...origin.values()].some((o) => o === "add_clips" || o === "add_overlay") || seq.steps.slice(0, i).some((p) => placedAs(p) === "add_clips" || placedAs(p) === "add_overlay")) && !later.some(hasCrop)) {
       v("seq.aspect_without_crop_reset", "set_aspect_ratio clears crops; reset them afterwards");
     }
     if (REVISION_TOOLS.has(s.tool) !== s.revision) {
@@ -546,13 +552,13 @@ export {
   CALLOUT_KINDS,
   parseMode,
   isRefArg,
-  SUPPORTED_TOOLS,
   PREVIEW_MAX_SIZE,
   MAX_OVERLAYS_PER_CALL,
   cloneState,
   newSequenceState,
   KEYFRAME_SAME_TIME,
   forgetItems,
+  placedAs,
   checkSequence,
   PROJECT,
   StepList

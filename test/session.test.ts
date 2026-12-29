@@ -50,6 +50,26 @@ describe("classifyResult", () => {
       /never delete projects/,
     );
   });
+  it.each([
+    ["add_3d_build", "revision_conflict", "resync_retry", /add_overlay or add_clips/],
+    ["add_3d_build", "editor_busy", "ask_user", /add_overlay or add_clips/],
+    ["add_3d_build", "project_busy", "wait", /add_overlay or add_clips/],
+    ["update_3d_build", "revision_conflict", "resync_retry", /replace_media/],
+    ["update_3d_build", "editor_busy", "ask_user", /replace_media/],
+  ])("keeps the render when %s answers %s", (tool, code, action, place) => {
+    const r = classifyResult({ tool, code });
+    expect(r.action).toBe(action);
+    expect(r.say).toContain("details.sourcePath");
+    // the general advice says to retry: the note says what a retry must not be
+    expect(r.say).toContain(`do not call ${tool} again`);
+    expect(r.say).toMatch(place);
+  });
+
+  it("speaks of the render after any failed 3D call, and of no other tool or outcome", () => {
+    expect(classifyResult({ tool: "add_3d_build", code: "invalid_edit" }).say).toContain("details.sourcePath");
+    expect(classifyResult({ tool: "add_3d_build", code: "running" }).say).not.toContain("sourcePath");
+    expect(classifyResult({ tool: "add_overlay", code: "editor_busy" }).say).not.toContain("sourcePath");
+  });
 });
 
 function step(id: string, extra: Partial<Step>): Step {
