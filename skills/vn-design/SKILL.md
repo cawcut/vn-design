@@ -16,10 +16,19 @@ connect to VN (an `mcp.py`, a `curl` call); if the tools are missing, tell the u
 
 ## Optional VN Skill Store
 
-On install or first use, offer the public Store once if missing. Check `vn-design store setup --agent codex`
-(or `--agent claude-code`). Only with explicit permission to add https://skill.vlognow.me/mcp at user scope,
-repeat with `--apply`. Skip existing connections, conflicts, disabled entries and prior declines. Never
-request a token. If unavailable, offer manual setup and continue. Restart the session if needed.
+On install or first use, check both Store connections with `vn-design store setup --agent codex`
+(or `--agent claude-code`). Show the missing entries: public https://skill.vlognow.me/mcp for
+discovery and local vn-design-local (Node stdio) for file operations. Explain scope and ask before
+registering the missing entries together with `--apply`. Never replace disabled or conflicting entries.
+Skip prior declines. No Store token is needed. Continue without setup if unavailable or declined.
+Start a new session if needed.
+
+Prefer local MCP tools when available. Use list_installed_skills for inventory and check_updates
+for read-only version comparison. Choose download_skill to save a ZIP only, install_skill for
+installation, or update_skill to replace a managed installation with a backup. Preview with slug
+and the requested scope (download always uses the working directory). Verify the absolute path
+matches the intended project. Ask for approval before repeating with the exact confirmVersion.
+If paths differ or the tools are unavailable, use the CLI in the requested folder instead.
 
 For a requested skill, check `vn-design store list` first. Use the target agent and scope throughout
 (`--agent codex|claude-code --scope project|user`). If missing, use Store MCP search_skills or

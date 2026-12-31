@@ -1,7 +1,7 @@
-import { lstat, mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { link, lstat, mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { UsageError } from "../cli/errors.js";
-import { extract } from "./archive.js";
+import { extract, verifyChecksum } from "./archive.js";
 import { download, origin, type Receipt, type Release } from "./client.js";
 
 export const validSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -110,4 +110,26 @@ export async function install(root: string, item: Release, update: boolean, conf
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
+}
+
+// Publish the verified file atomically. A concurrent download or an existing
+// symlink must never be overwritten.
+export async function saveZip(cwd: string, item: Release, confirmed?: string) {
+  const { version, slug, sha256 } = item;
+  if (!validSlug.test(slug) || item.origin !== origin) throw new UsageError("Invalid Store identity");
+  const path = join(cwd, `${slug}.zip`);
+  if (await stat(path)) throw new UsageError(`Destination already exists: ${path}`);
+  if (!confirmed) return { status: "confirmation-required", path, version, sha256 };
+  if (confirmed !== version) throw new UsageError("Published version changed. Review again.");
+  const bytes = await download(item);
+  verifyChecksum(bytes, sha256);
+  const temp = await mkdtemp(join(cwd, ".vn-download-"));
+  try {
+    const staged = join(temp, "package.zip");
+    await writeFile(staged, bytes, { flag: "wx" });
+    await link(staged, path);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+  return { status: "downloaded", path, version, sha256 };
 }

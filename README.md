@@ -314,9 +314,17 @@ What it measures stays in a work folder, never in a skill: see [the FAQ](#faq).
 
 ## Find and install Store skills
 
-When installing VN Design for an agent, offer to connect the public VN Skill Store once.
-Run `vn-design store setup --agent codex` to check. If missing, show the user-wide URL
-`https://skill.vlognow.me/mcp` and ask before adding `--apply`. No Store token is required.
+When installing VN Design for an agent, offer both Store connections together.
+
+| Server | Transport | Purpose |
+|---|---|---|
+| `vn-skill-store` | Public HTTPS | Search, details, guides and feedback |
+| `vn-design-local` | Local stdio via `vn-design mcp` | Download, install, inventory, version checks and updates |
+
+The local server runs the installed copy of VN Design with Node. Keep its scripts folder intact.
+If you move it or replace Node, inspect the client configuration and correct the launcher path.
+
+Run `vn-design store setup --agent codex` to check. Show the URL, local command and scope. Ask before adding `--apply` to register missing servers. No Store token is required.
 Use `--agent claude-code` for Claude Code. Skip existing or disabled entries and name conflicts.
 If the client CLI is unavailable, offer the URL for manual setup. Continue if declined.
 A bare `npx skills add` copies files. The agent can also offer setup on first use.
@@ -327,12 +335,21 @@ Run the bundled commands with `node <vn-design folder>/scripts/vn-design.mjs` in
 vn-design store list
 vn-design store search "interview" --agent codex --output video
 vn-design store info vn-talk-highlight-clipper
+vn-design store download vn-talk-highlight-clipper
 vn-design store install vn-talk-highlight-clipper
 vn-design store check
 vn-design store update vn-talk-highlight-clipper
 ```
 
-Install and update show the target first. After approval repeat with `--confirm <exact-version>`.
+Download, install and update show the target first. After approval repeat with `--confirm <exact-version>`.
+Download saves only a SHA-256 verified `<slug>.zip` in the working directory and refuses to replace a file.
+Install fetches its own verified archive, so skip the standalone download if you only need installation.
+
+The local tools are `download_skill`, `install_skill`, `list_installed_skills`, `check_updates` and
+`update_skill`. For writes, preview with `slug`, verify the absolute destination, then repeat with
+`confirmVersion` after user approval. Project paths resolve relative to the MCP process working
+directory. If it differs from your project, run the CLI from the correct folder instead.
+
 Use `--scope project` (default) or `--scope user`. Codex uses .agents/skills in the project and
 ~/.codex/skills for the user. Claude Code uses .claude/skills. For manifest-only resources use
 `--resource` to select .vn-store/resources. Setup defaults to user scope and supports project
@@ -351,7 +368,7 @@ Separately, `vn-design install` fetches skills from GitHub with the `skills` too
 that tool's usage reporting), run through `npx`.
 
 The command line is the script `scripts/vn-design.mjs` of the `vn-design` skill. In Claude Code, you can let the agent
-run it without asking each time by allowing `node <path to the skill>/scripts/vn-design.mjs *`. That includes `store setup --apply`, `store install`, `store update` and `install`,
+run it without asking each time by allowing `node <path to the skill>/scripts/vn-design.mjs *`. That includes `store setup --apply`, `store download`, `store install`, `store update` and `install`,
 which adds skills to your agent; to be asked for it, allow single commands such as `... vn-design.mjs skill brief *`
 instead. Keep confirmations on for every other command, and do not "always allow" anything inside a skill's folder.
 

@@ -3,7 +3,7 @@ import { UsageError } from "../cli/errors.js";
 import type { Io } from "../cli/io.js";
 import { registerCommand } from "../cli/main.js";
 import { release, tool } from "./client.js";
-import { install, inventory, location, validSlug } from "./local.js";
+import { install, inventory, location, saveZip, validSlug } from "./local.js";
 import { setup } from "./setup.js";
 
 export async function store(argv: string[], io: Io) {
@@ -30,8 +30,9 @@ export async function store(argv: string[], io: Io) {
     return JSON.parse((await tool("search_skills", filters)).content[0].text);
   }
   const slug = positionals[0];
-  if (["install", "info", "update"].includes(action ?? "")) {
+  if (["download", "install", "info", "update"].includes(action ?? "")) {
     if (!slug || !validSlug.test(slug) || positionals.length !== 1) throw new UsageError("Supply one Store slug");
+    if (action === "download") return saveZip(io.cwd, await release(slug), v.confirm);
     if (action === "info") return release(slug);
   } else if (positionals.length) throw new UsageError("Unexpected arguments");
   const agent = v.agent ?? "codex";
@@ -71,6 +72,6 @@ export async function store(argv: string[], io: Io) {
     if (v.confirm === item.version) await location(base, folder, true);
     return install(root, item, action === "update", v.confirm);
   }
-  throw new UsageError("store setup|search|info|list|install|check|update");
+  throw new UsageError("store setup|search|info|list|download|install|check|update");
 }
 registerCommand("store", async (args, io) => ({ exit: 0, result: await store(args, io) }));

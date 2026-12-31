@@ -4,6 +4,10 @@ import { join } from "node:path";
 import { crc32, inflateRawSync } from "node:zlib";
 import { UsageError } from "../cli/errors.js";
 
+export function verifyChecksum(zip: Buffer, sha: string) {
+  if (createHash("sha256").update(zip).digest("hex") !== sha) throw new UsageError("Store ZIP checksum mismatch");
+}
+
 export const limit = 128 * 1024 * 1024;
 function check(ok: unknown): asserts ok {
   if (!ok) throw new UsageError("Unsafe, unsupported or corrupt Store ZIP");
@@ -12,7 +16,7 @@ function check(ok: unknown): asserts ok {
 // Read only ordinary single-disk Store archives. Never delegate paths, links or
 // file modes to an external extractor. The destination must be a fresh directory.
 export async function extract(zip: Buffer, sha: string, dir: string, resource = false) {
-  if (createHash("sha256").update(zip).digest("hex") !== sha) throw new UsageError("Store ZIP checksum mismatch");
+  verifyChecksum(zip, sha);
   const end = zip.lastIndexOf(Buffer.from("504b0506", "hex"));
   check(
     end >= 0 &&
