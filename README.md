@@ -312,15 +312,46 @@ What it measures stays in a work folder, never in a skill: see [the FAQ](#faq).
 
 </details>
 
+## Find and install Store skills
+
+When installing VN Design for an agent, offer to connect the public VN Skill Store once.
+Run `vn-design store setup --agent codex` to check. If missing, show the user-wide URL
+`https://skill.vlognow.me/mcp` and ask before adding `--apply`. No Store token is required.
+Use `--agent claude-code` for Claude Code. Skip existing or disabled entries and name conflicts.
+If the client CLI is unavailable, offer the URL for manual setup. Continue if declined.
+A bare `npx skills add` copies files. The agent can also offer setup on first use.
+
+Run the bundled commands with `node <vn-design folder>/scripts/vn-design.mjs` in place of `vn-design`.
+
+```sh
+vn-design store list
+vn-design store search "interview" --agent codex --output video
+vn-design store info vn-talk-highlight-clipper
+vn-design store install vn-talk-highlight-clipper
+vn-design store check
+vn-design store update vn-talk-highlight-clipper
+```
+
+Install and update show the target first. After approval repeat with `--confirm <exact-version>`.
+Use `--scope project` (default) or `--scope user`. Codex uses .agents/skills in the project and
+~/.codex/skills for the user. Claude Code uses .claude/skills. For manifest-only resources use
+`--resource` to select .vn-store/resources. Setup defaults to user scope and supports project
+scope only for Claude Code. Search also accepts `--tag` and `--category` slugs.
+
+A receipt records the Store origin, slug, version and SHA-256. Updates keep a sibling backup outside
+the skills directory. An installation without a matching receipt cannot be overwritten. Review any
+version difference before updating, including possible rollbacks. Keep local changes in the backup.
+Use the original installer for a GitHub installation of VN Design.
+
 ## Permissions
 
 VN-Design runs only on your computer: the command line reads and writes local files, and the agent makes every VN MCP
-call. A skill can carry code, such as a 3D scene script that VN renders; `plan` names each scene script. One command goes to
-the network: `vn-design install` fetches skills from GitHub with the `skills` tool (`DISABLE_TELEMETRY=1` turns off
+call. A skill can carry code, such as a 3D scene script that VN renders; `plan` names each scene script. Store commands contact skill.vlognow.me for queries, published versions and ZIPs. Checks send only managed slugs. Setup invokes the agent CLI to list or add servers.
+Separately, `vn-design install` fetches skills from GitHub with the `skills` tool (`DISABLE_TELEMETRY=1` turns off
 that tool's usage reporting), run through `npx`.
 
 The command line is the script `scripts/vn-design.mjs` of the `vn-design` skill. In Claude Code, you can let the agent
-run it without asking each time by allowing `node <path to the skill>/scripts/vn-design.mjs *`. That includes `install`,
+run it without asking each time by allowing `node <path to the skill>/scripts/vn-design.mjs *`. That includes `store setup --apply`, `store install`, `store update` and `install`,
 which adds skills to your agent; to be asked for it, allow single commands such as `... vn-design.mjs skill brief *`
 instead. Keep confirmations on for every other command, and do not "always allow" anything inside a skill's folder.
 

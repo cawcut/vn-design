@@ -45,6 +45,7 @@ var COMMAND_MODULES = {
   guard: [() => import("../groups/guard.mjs")],
   guide: [() => import("../groups/guide.mjs")],
   install: [() => import("../groups/install.mjs")],
+  store: [() => import("../groups/store.mjs")],
   metrics: [() => import("../groups/metrics.mjs")],
   palette: [() => import("../groups/palette.mjs")],
   plan: [() => import("../groups/plan.mjs")],
