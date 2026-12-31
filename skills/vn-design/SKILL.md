@@ -23,18 +23,29 @@ registering the missing entries together with `--apply`. Never replace disabled 
 Skip prior declines. No Store token is needed. Continue without setup if unavailable or declined.
 Start a new session if needed.
 
-Prefer local MCP tools when available. Use list_installed_skills for inventory and check_updates
-for read-only version comparison. Choose download_skill to save a ZIP only, install_skill for
-installation, or update_skill to replace a managed installation with a backup. Preview with slug
-and the requested scope (download always uses the working directory). Verify the absolute path
-matches the intended project. Ask for approval before repeating with the exact confirmVersion.
-If paths differ or the tools are unavailable, use the CLI in the requested folder instead.
+Check the requested agent and scope first with local `list_installed_skills` or
+`vn-design store list --agent <agent> --scope <scope>`. Reuse a suitable installation.
+For a read-only version comparison, use `check_updates`. A difference may be a rollback.
 
-For a requested skill, check `vn-design store list` first. Use the target agent and scope throughout
-(`--agent codex|claude-code --scope project|user`). If missing, use Store MCP search_skills or
-`vn-design store search <keywords>` with short nonprivate terms. Retry in English if needed. Show up to
-three compatible options with preview links. Use `vn-design store info <slug>` for requirements.
-Discovery needs no running VN Desktop. Never install during search.
+If the skill is missing, use the public Store MCP tool `search_skills` with short nonprivate
+keywords and relevant filters, or run `vn-design store search <keywords>`. Retry in English
+if needed. Show up to three compatible options with preview links. Never install during search.
+Discovery needs no running VN Desktop.
+
+Pass the selected result's exact Store slug to `get_skill`, for example
+`{"slug":"vn-talk-highlight-clipper"}`. If the user provides a slug, look it up directly.
+The CLI fallback is `vn-design store info <slug>`. Review the published version, compatible
+agents, inputs, requirements and installation method before offering a download or installation.
+For external setup, follow the linked guide. Stop for an unverified archive. For a Store ZIP,
+use `get_install_guide` for package instructions and verify the release matches the selection.
+
+Prefer local MCP tools when available. Choose `download_skill` to save a ZIP only,
+`install_skill` for installation, or `update_skill` to replace a managed installation with a
+backup. Preview with the slug and requested scope (download takes only the slug and uses the
+working directory). Verify the absolute path matches the intended project. Ask for approval
+before repeating with the exact `confirmVersion`. If paths differ or the tools are unavailable,
+use the CLI in the requested folder instead. Keep the same agent and scope for CLI operations
+(`--agent codex|claude-code --scope project|user`).
 
 Show the target with `vn-design store install <slug>`. After approval repeat with `--confirm <version>`.
 Use `--resource` only for manifest-only resources, regardless of listing category. For updates use
