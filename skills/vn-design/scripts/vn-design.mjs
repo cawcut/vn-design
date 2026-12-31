@@ -17,4 +17,8 @@ function nodeIo() {
 }
 
 // src/cli.ts
-process.exitCode = await main(process.argv.slice(2), nodeIo());
+var args = process.argv.slice(2);
+if (args[0] === "mcp") {
+  const { serve } = await import("./chunks/stdio-7PH2DG7M.mjs");
+  await serve(args.slice(1), nodeIo());
+} else process.exitCode = await main(args, nodeIo());

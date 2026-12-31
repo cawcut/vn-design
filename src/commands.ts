@@ -19,3 +19,4 @@ import "./svg/commands.js";
 import "./verify/commands.js";
 import "./video/commands.js";
 import "./vn/commands.js";
+import "./store/commands.js";
